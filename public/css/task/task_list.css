@@ -1,0 +1,144 @@
+.task-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+    padding: 10px;
+}
+.task-card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid #f0f0f0;
+}
+.task-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+.task-card.completed {
+    opacity: 0.75;
+    background: #f8fdf8;
+    border-left: 4px solid #2ecc71;
+}
+.task-card-body {
+    padding: 20px;
+    flex: 1;
+}
+.task-title {
+    font-size: 18px;
+    font-weight: 600px;
+    margin: 0 0 10px 0;
+    color: #2c3e50;
+}
+.task-desc {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 12px;
+    line-height: 1.5;
+    min-height: 40px;
+}
+.task-type {
+    display: inline-block;
+    background: #eef2ff;
+    color: #3b4d79;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-bottom: 12px;
+    font-weight: 500;
+}
+.task-reward {
+    background: #f1f5f9;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    text-align: center;
+}
+.reward-amount {
+    font-size: 20px;
+    font-weight: bold;
+    color:#2ecc71;
+}
+.reward-unit {
+    font-size: 12px;
+    color: #666;
+    margin-left: 4px;
+}
+.task-stats {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 12px;
+}
+.task-action {
+    padding: 0 20px 20px 20xp;
+}
+.task-action .btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.btn-primary {
+    background: #3498db;
+    color: #ffffff;
+}
+.btn-primary:hover {
+    background: #2980b9;
+}
+.btn-primary:disabled {
+    background: #95a5a6;
+    cursor: not-allowed;
+}
+.btn-completed {
+    background: #ecf9f1;
+    color: #27ae60;
+    border: 1px solid #a3e4b8;
+    cursor: default;
+}
+.spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: #ffffff;
+    animation: spin 1s linear infinite;
+    vertical-align: middle;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+.empty-state-box {
+    text-align: center;
+    padding: 40px 20px;
+    color: #888;
+    font-size: 16px;
+    background: #f9f9f9;
+    border-radius: 12px;
+    margin: 20px 0;
+}
+.page-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+.page-header h2 {
+    font-size: 24px;
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+.page-header p {
+    color: #777;
+    font-size: 14px;
+}

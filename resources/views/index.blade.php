@@ -1,0 +1,116 @@
+@extends('layout.app')
+
+@section('title', 'Home')
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/index_style.css') }}">
+<link rel="stylesheet" href="{{ asset('css/popup-style.css') }}">
+@endpush
+
+@section('content')
+<div class="container">
+    <header class="main-header">
+            <div class="top-bar">
+                <div class="top-icons">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <div class="logo">Gamer<span>Coins</span></div>
+                <div class="top-icons">
+                    <i class="fas fa-bell"></i>
+                </div>
+            </div>
+            <div class="user-card">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <img src="" alt="avatar">
+                        <div class="online-status"></div>
+                    </div>
+                    <div class="user-details">
+                        <h3>Welcome, Dear User</h3>
+                        <p class="user-id">ID: {{ $user->id ?? '---' }}</p>
+                    </div>
+                </div>
+            
+                <div class="balance-section">
+                    <div class="balance-label">Balance</div>
+                    <div class="balance-amount">
+                        {{-- تغییر: استفاده از متغیر محاسبه‌شده به سکه --}}
+                        <span class="coin-amount"><small class="hidden-small">$</small>{{ number_format($balanceInUsd ?? 0) }} <small>$</small></span>
+                    </div>
+                </div>
+            
+            </div>
+    </header>
+
+    <div class="container-s">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-num">{{ $completedTasksCount }}</span>
+                <span class="stat-desc">Successfull Tasks</span>
+            </div>
+
+            <div class="stat-item">
+                <span class="stat-num">{{ $referralsCount }}</span>
+                <span class="stat-desc">Referrals</span>
+            </div>
+
+            
+        </div>
+
+        <div class="invite">
+            <div class="referral-box">
+                <label class="referral-label">Your referral link</label>
+                <div class="input-group">
+                    <input type="text" id="refLink" value="{{ route('register',['ref' => $referral_code]) }}" readonly>
+                    <button type="button" onclick="copyLink()">
+                        <i class="fas fa-copy"></i>Copy</button>
+                    </div>
+                    <p class="referral-hint">Share this link with friends and earn rewards when they join and complete tasks.</p>
+
+                    
+                    <a href="/referrals">Go to page</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="tutorial-container">
+            <a href="#" class="tutorial-card">
+                <div class="play-icon"></div>
+                <div class="tutorial-text">
+                    <h4>How to use Naqdino</h4>
+                    <p>How to complete tasks and withdraw money?</p>
+                </div>
+            </a>
+            <a href="#" class="tutorial-card">
+                <div class="play-icon"></div>
+                <div class="tutorial-text">
+                    <h4>How to use Naqdino</h4>
+                    <p>How to complete tasks and withdraw money?</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div> 
+
+{{-- @include('partials.notification-popup') --}}
+
+    <script>
+        // اصلاح نام تابع و بهبود کپی
+        function copyLink(){
+            var copyText = document.getElementById("refLink");
+            if(copyText && copyText.value){
+                copyText.select();
+                copyText.setSelectionRange(0, 99999);
+                navigator.clipboard.writeText(copyText.value).then(() => {
+                    alert("Invitation link copied successfully!");
+                }).catch(err => {
+                    alert("Error copying the link.");
+                });
+            }
+        }
+    </script>
+
+    @include('partials.notification-popup')
+
+    @include('layout.bottom-menu')
+@endsection

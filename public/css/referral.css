@@ -1,0 +1,83 @@
+.total-rewards-box {
+    background: #ecfdf5;
+    padding: 8px 16px;
+    border-radius: 12px;
+    text-align: center;
+    color: #059669;
+    font-size: 14px;
+}
+.referral-link-box {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 20px 0;
+}
+.referral-link-box .input-group {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+.referral-link-box input {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 13px;
+}
+.referral-link-box button {
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+.referral-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+.referral-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+.ref-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.ref-avatar {
+    font-size: 28px;
+}
+.ref-status {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+}
+.ref-status.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+.ref-status.active {
+    background: #dbeafe;
+    color: #1e40af;
+}
+.ref-status.rewarded {
+    background: #d1fae5;
+    color: #065f46;
+}
+.ref-status.rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.ref-reward {
+    font-weight: bold;
+    color: #2ecc71;
+}

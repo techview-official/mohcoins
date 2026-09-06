@@ -1,0 +1,115 @@
+.user-management-card {
+    background: #000000;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+}
+.card-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.page-title {
+    color: #2c3e50;
+    margin: 0;
+}
+.page-title i {
+    margin-left: 8px;
+}
+.search-input {
+    border: 1px solid rgba(0,0,0,0.2);
+    border-radius: 8px;
+    padding: 4px 8px;
+    width: 200px;
+    height: 35px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+.search-input:focus {
+    border-color: #030013;
+}
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    border-radius: 10px 10px 0 0;
+    overflow: hidden;
+}
+.users-table honesty,
+.users-table thead tr {
+    background-color: #030013;
+    border-bottom: 2px solid #dee2e6;
+    color: #ffffff;
+}
+.users-table th {
+    padding: 12px;
+    text-align: right;
+}
+.users-table tbody tr {
+    border-bottom: 1px solid #dee1e6;
+    color: #555555;
+    transition: background-color 0.2s;
+}
+.users-table tbody tr:hover {
+    background-color: rgba(255,255,255,0.05);
+}
+.users-table td {
+    padding: 12px;
+}
+.user-name {
+    font-weight: bold;
+}
+.user-email {
+    text-align: left;
+}
+.user-balance {
+    color: #2ecc71;
+    font-weight: bold;
+    text-align: center;
+}
+.badge {
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    display: inline-block;
+}
+.badge-active {
+    background: #2ecc71;
+    color: white;
+}
+.badge-banned {
+    background: #e74c3c;
+    color: white;
+}
+.badge-default {
+    background: #95a5a6;
+    color: white;
+}
+.referral-count-badge {
+    background: #f1f2f6;
+    color: #2f3542;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 13px;
+    display: inline-block;
+}
+.referrer-badge {
+    background: #e1f5fe;
+    color: #0288d1;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    display: inline-block;
+}
+.referrer-badge i {
+    margin-left: 5px;
+}
+.direct-user-text {
+    color: #aaaaaa;
+    font-size: 12px;
+}
+.text-center {
+    text-align: center;
+}

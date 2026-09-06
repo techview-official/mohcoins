@@ -1,0 +1,57 @@
+body {
+    font-family: Tahoma, sans_serif;
+    background-color: #0f172a;
+    color: #f8fafc;
+    margin: 0;
+    display: flex;
+    /* justify-content: center; */
+    /* align-items: center; */
+}
+.admin-container {
+    width: 100%;
+    max-width: 800px;
+}
+h1 {
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+.glass-table-wrapper {
+    background: rgba(30, 41, 59, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255,0.08);
+    border-radius: 16px;
+    padding: 15px;
+    box-shadow: 0 8px 32px 0 rgba(0,0,0,0.37);
+    overflow-x: auto;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: right;
+}
+th, td {
+    padding: 12px 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 14px;
+}
+th {
+    color: #94a3b8;
+    font-weight: bold;
+}
+td { color: #e2e8f0; }
+.btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 12px;
+    transition: 0.2s;
+    font-family: inherit;
+}
+.btn-approve { background-color: #10b981; color: white; margin-left: 5px; }
+.btn-approve:hover { background-color: #059669; }
+.btn-reject { background-color: #ef4444; color: white; }
+.btn-reject:hover { background-color: #dc2626; }
+.empty-state { text-align: center; color: #015ad8; padding: 30px; }

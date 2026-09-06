@@ -1,0 +1,79 @@
+.transaction-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+}
+.transaction-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    transition: transform 0.15s;
+    border-left: 5px solid transparent;
+}
+.transaction-card.tx-deposit {
+    border-left-color: #2ecc71;
+}
+.transaction-card.tx-withdraw {
+    border-left-color: #e74c3c;
+}
+.transaction-card:hover {
+    transform: translateX(5px);
+}
+.tx-icon {
+    font-size: 24px;
+    font-weight: bold;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #f1f5f9;
+    color: #333;
+}
+.tx-details {
+    flex: 1;
+}
+.tx-description {
+    font-size: 15px;
+    font-weight: 500;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.tx-ref {
+    font-size: 11px;
+    color: #6366f1;
+    background: #e0e7ff;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-weight: normal;
+}
+.tx-date {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 4px;
+}
+.tx-amount {
+    font-weight: 700;
+    font-size: 16px;
+    white-space: nowrap;
+}
+.tx-deposit .tx-amount {
+    color: #059669;
+}
+.tx-withdraw .tx-amount {
+    color: #dc2626;
+}
+.tx-amount small {
+    font-weight: 400;
+    font-size: 11px;
+    opacity: 0.8;
+}

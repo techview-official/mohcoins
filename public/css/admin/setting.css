@@ -1,0 +1,261 @@
+/* متغیرهای اصلی سیستم - هماهنگ با تم پروژه شما */
+:root {
+    --primary-color: #4f46e5;
+    --primary-hover: #4338ca;
+    --bg-card: #161212;
+    --bg-nav: #1c222f;          /* رنگ سایدبار داخلی تنظیمات */
+    --bg-nav-hover: #252e3e;    /* رنگ هاور دکمه‌ها */
+    --text-main: #eaeff5;
+    --text-muted: #6d6a6a;
+    --border-color: #2d3035;
+    --input-bg: #272a2c;
+    --input-focus: #e0e7ff;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --radius: 12px;
+}
+
+/* ساختار کلی صفحه (توزیع سایدبار ناوبری و باکس محتوا کنار هم) */
+.settings-container {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    /* padding: 2rem 1rem; */
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* منوی دکمه‌های ناوبری تب‌ها */
+.settings-nav {
+    display: flex;
+    flex-direction: column;
+    width: 260px;
+    background: var(--bg-nav);
+    border-radius: var(--radius);
+    overflow: hidden;
+    /* padding: 10px; */
+    box-shadow: var(--shadow);
+}
+
+/* استایل دکمه‌های منو */
+.nav-item {
+    background: transparent;
+    border: none;
+    padding: 14px 18px;
+    cursor: pointer;
+    color: #a0aec0;
+    font-size: 0.95rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    width: 100%;
+    text-align: right;
+}
+
+/* حالت هاور دکمه‌های منو */
+.nav-item:hover {
+    background: var(--bg-nav-hover);
+    color: #ffffff;
+}
+
+/* استایل دکمه تب فعال (زمانی که کلیک شده است) */
+.nav-item.active {
+    background: var(--primary-color);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+/* باکس اصلی محتوای فرم‌ها */
+.settings-content {
+    flex: 1;
+}
+
+/* کارت فرم‌ها (باکس سفید رنگ) */
+.settings-card {
+    background-color: var(--bg-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    width: 100%;
+    padding: 2.5rem;
+    border: 1px solid var(--border-color);
+}
+
+/* هدر داخل کارت فرم */
+.settings-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 1.5rem;
+}
+
+.header-icon {
+    background-color: #eef2ff;
+    color: var(--primary-color);
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+.header-text h2 {
+    color: var(--text-main);
+    font-size: 1.5rem;
+    margin: 0 0 0.25rem 0;
+    font-weight: 700;
+}
+
+.header-text p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+/* ساختار المان‌های فرم */
+.settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-group label {
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 4px;
+}
+
+.label-icon {
+    color: var(--text-muted);
+    font-size: 1rem;
+}
+
+/* بخش اینپوت‌ها */
+.input-wrapper {
+    display: flex;
+    position: relative;
+    align-items: center;
+}
+
+.input-wrapper input {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 3.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    background-color: var(--input-bg);
+    color: var(--text-main);
+    font-size: 1.1rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.input-wrapper input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px var(--input-focus);
+}
+
+.input-addon {
+    position: absolute;
+    left: 14px;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    pointer-events: none;
+}
+
+.form-hint {
+    color: var(--text-muted);
+    font-size: 0.825rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    line-height: 1.4;
+    margin-top: 2px;
+}
+
+.form-hint i {
+    color: var(--primary-color);
+}
+
+/* دکمه ذخیره و اکشن‌ها */
+.form-actions {
+    margin-top: 1rem;
+    border-top: 1px solid var(--border-color);
+    padding-top: 1.5rem;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn-submit {
+    background-color: var(--primary-color);
+    color: #ffffff;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: var(--radius);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 6px rgba(79, 70, 229, 0.15);
+}
+
+.btn-submit:hover {
+    background-color: var(--primary-hover);
+    box-shadow: 0 6px 12px rgba(79, 70, 229, 0.2);
+}
+
+.btn-submit:active {
+    transform: scale(0.98);
+}
+
+/* رفع خطای اسپلینگ چرخنده لودینگ و زیباسازی آن */
+.settings-loading {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 80px 40px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 1rem;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.settings-loading i {
+    color: var(--primary-color);
+    font-size: 2rem;
+}
+
+/* حذف فلش‌های پیش‌فرض اینپوت‌های عددی */
+input::-webkit-outer-spin-button, 
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+/* input[type=number] {
+    -moz-appearance: textfield;
+} */

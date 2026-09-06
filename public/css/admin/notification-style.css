@@ -1,0 +1,149 @@
+/* ==========================================================================
+   ۹. استایل مدیریت کاربران مشکوک (Suspicious Users)
+   ========================================================================== */
+
+/* باکس اصلی کارت کاربران */
+.user-management-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 2rem;
+}
+
+/* هدر کارت با چیدمان دو طرفه */
+.card-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1.2rem;
+    margin-bottom: 1.5rem;
+}
+
+.page-title {
+    color: var(--text-main);
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.page-title i {
+    color: #ef4444; /* رنگ قرمز برای آیکون اعلان مشکوک */
+}
+
+/* سیستم نشان‌ها (Badges) */
+.badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.badge-inactive {
+    background: rgba(156, 163, 175, 0.15);
+    color: var(--text-muted);
+}
+
+.badge-banned {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+/* باکس وضعیت خالی (Empty State) */
+.empty-state-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.empty-state-box i {
+    font-size: 3rem;
+    color: #10b981; /* سبز برای حالت بدون مشکل */
+    margin-bottom: 1rem;
+}
+
+.empty-state-box p {
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* استایل جدول کاربران (کاملاً ریسپانسیو و سبک) */
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left; /* هماهنگ با زبان انگلیسی متن جدول شما */
+}
+
+.users-table th {
+    background-color: var(--bg-nav);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 14px 16px;
+    border-bottom: 2px solid var(--border-color);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.users-table td {
+    padding: 14px 16px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+
+/* هاور روی ردیف‌های جدول برای تجربه کاربری بهتر */
+.users-table tbody tr:hover {
+    background-color: var(--bg-nav-hover);
+    transition: background-color 0.2s ease;
+}
+
+/* استایل‌های اختصاصی ستون‌ها */
+.user-name {
+    font-weight: 600;
+    color: #ffffff !important;
+}
+
+.user-email {
+    color: var(--text-muted);
+}
+
+.user-balance {
+    font-family: monospace; /* نمایش منظم‌تر اعداد مالی */
+    font-weight: 600;
+    color: #f59e0b; /* رنگ نارنجی/طلایی برای برجسته کردن موجودی */
+}
+
+/* اسکرول بار افقی خودکار برای موبایل جهت جلوگیری از به هم ریختن صفحه */
+@media (max-width: 768px) {
+    .user-management-card {
+        padding: 1.2rem;
+    }
+    
+    .card-header-flex {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .users-table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}

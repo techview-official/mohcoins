@@ -1,0 +1,220 @@
+<div class="partial-section">
+
+    <div class="settings-header settings-header-flex">
+        <div class="header-text">
+            <h2>Payment Gateway</h2>
+            <p>Manage your NOWPayments crypto payout gateway</p>
+        </div>
+    </div>
+
+    {{-- ====================== NOWPAYMENTS ====================== --}}
+    @php
+        $gateway = $gateways[0] ?? null;
+        $config = $gateway['config'] ?? [];
+
+        $code = 'nowpayments';
+        $isActive = (bool)($config['is_active'] ?? false);
+        $name = 'NOWPayments';
+
+        $apiKey = $config['api_key'] ?? '';
+        $apiSecret = $config['api_secret'] ?? '';
+        $uid = $config['additional_config']['uid'] ?? '';
+    @endphp
+
+    <div class="settings-grid">
+
+        <div class="grid-card gateway-card {{ $isActive ? 'active-border' : 'inactive-border' }}"
+             data-gateway-card
+             data-code="nowpayments">
+
+            {{-- ================= DISPLAY MODE ================= --}}
+            <div class="gateway-display">
+
+                <div class="card-status-badge-gateway {{ $isActive ? 'status-active' : 'status-inactive' }}">
+                    {{ $isActive ? 'Active' : 'Inactive' }}
+                </div>
+
+                <div class="card-main-info">
+                    <i class="fa-solid fa-building-columns card-avatar-icon"></i>
+
+                    <div>
+                        <h3>NOWPAYMENTS</h3>
+                        <small class="gateway-name">
+                            NOWPayments Crypto Payout Gateway
+                        </small>
+                    </div>
+                </div>
+
+                <div class="card-details">
+
+                    <div class="detail-item">
+                        <span>Gateway:</span>
+                        <strong>NOWPayments</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>API Endpoint:</span>
+                        <strong>
+                            https://api.nowpayments.io/v1/payout
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>API Key:</span>
+                        <strong>
+                            {{ $apiKey ? '••••••••' : 'Not configured' }}
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>API Secret:</span>
+                        <strong>
+                            {{ $apiSecret ? '••••••••' : 'Not configured' }}
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Merchant UID:</span>
+                        <strong>
+                            {{ $uid ?: 'N/A' }}
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div class="card-actions-area">
+
+                    <button type="button"
+                            class="action-btn edit-btn gateway-edit-btn">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+
+                    @if($gateway)
+                        <form action="{{ route('admin.settings.gateways.delete', 'nowpayments') }}"
+                              method="POST"
+                              class="delete-ajax-form">
+
+                            @csrf
+                            @method('DELETE')
+
+                            <button type="submit"
+                                    class="action-btn delete-btn">
+
+                                <i class="fas fa-trash"></i>
+                                Delete
+
+                            </button>
+
+                        </form>
+                    @endif
+
+                </div>
+
+            </div>
+
+
+            {{-- ================= EDIT MODE ================= --}}
+            <div class="gateway-edit-form" style="display:none;">
+
+                <div class="gateway-edit-header">
+                    <h3>Edit NOWPayments</h3>
+                </div>
+
+                <form action="{{ route('admin.settings.gateways.save') }}"
+                      method="POST"
+                      class="gateway-update-form">
+
+                    @csrf
+
+                    {{-- Gateway ثابت است --}}
+                    <input type="hidden"
+                           name="code"
+                           value="nowpayments">
+
+                    <div class="form-group">
+                        <label>Gateway</label>
+
+                        <input type="text"
+                               value="NOWPayments"
+                               readonly>
+                    </div>
+
+
+                    {{-- Endpoint فقط نمایشی است --}}
+                    <div class="form-group">
+                        <label>API Endpoint</label>
+
+                        <input type="text"
+                               value="https://api.nowpayments.io/v1/payout"
+                               readonly>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>API Key</label>
+
+                        <input type="text"
+                               name="api_key"
+                               value="{{ $apiKey }}"
+                               required>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>API Secret</label>
+
+                        <input type="password"
+                               name="api_secret"
+                               value="{{ $apiSecret }}"
+                               required>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>Merchant UID</label>
+
+                        <input type="text"
+                               name="uid"
+                               value="{{ $uid }}">
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox"
+                                   name="is_active"
+                                   value="1"
+                                   {{ $isActive ? 'checked' : '' }}>
+
+                            Active Gateway
+                        </label>
+                    </div>
+
+
+                    <div class="form-actions-row">
+
+                        <button type="submit"
+                                class="btn-submit">
+
+                            Save Changes
+
+                        </button>
+
+                        <button type="button"
+                                class="action-btn edit-btn gateway-cancel-btn">
+
+                            Cancel
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
