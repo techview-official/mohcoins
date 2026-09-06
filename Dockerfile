@@ -25,10 +25,12 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 COPY . .
 
-ENV COMPOSER_ALLOW_SUPERUSER=1
-RUN composer config --no-plugins allow-plugins.true true
+RUN cp -n .env.example .env || true
 
-RUN composer install --no-dev --optimize-autoloader --no-interaction
+ENV COMPOSER_ALLOW_SUPERUSER=1
+ENV COMPOSER_MEMORY_LIMIT=-1
+
+RUN php -d memory_limit=-1 /usr/bin/composer install --no-dev --optimize-autoloader --no-interaction --no-plugins --no-scripts
 
 RUN mkdir -p storage/framework/cache \
     storage/framework/sessions \
@@ -37,4 +39,4 @@ RUN mkdir -p storage/framework/cache \
 
 EXPOSE 10000
 
-CMD php artisan migrate --force && php artisan config:cache && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
+CMD php artisan migrate --force && php artisan package:discover --ansi && php artisan config:cache && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
