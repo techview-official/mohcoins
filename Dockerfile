@@ -23,8 +23,7 @@ RUN apt-get update && apt-get install -y \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# کپی کردن مستقیم تمام فایل‌ها به مسیر WORKDIR
-COPY . /var/www/html
+COPY . .
 
 RUN cp -n .env.example .env || true
 
@@ -40,7 +39,4 @@ RUN mkdir -p storage/framework/cache \
 
 EXPOSE 10000
 
-# دادن دسترسی اجرایی به فایل artisan و اجرای مستقیم آن از مسیر اصلی
-RUN chmod +x /var/www/html/artisan
-
-CMD php /var/www/html/artisan config:cache && php /var/www/html/artisan serve --host=0.0.0.0 --port=${PORT:-10000}
+CMD ["sh", "-c", "php artisan config:cache && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]
