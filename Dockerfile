@@ -30,7 +30,7 @@ RUN cp -n .env.example .env || true
 ENV COMPOSER_ALLOW_SUPERUSER=1
 ENV COMPOSER_MEMORY_LIMIT=-1
 
-RUN php -d memory_limit=-1 /usr/bin/composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+RUN php -d memory_limit=-1 /usr/bin/composer install --no-dev --optimize-autoloader --no-interaction --no-scripts --prefer-dist
 
 RUN mkdir -p storage/framework/cache \
     storage/framework/sessions \
@@ -39,4 +39,4 @@ RUN mkdir -p storage/framework/cache \
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "php artisan config:cache && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]
+CMD ["sh", "-c", "php artisan clear-compiled && php artisan package:discover --ansi && php artisan config:cache && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]
