@@ -13,7 +13,7 @@ RUN apk add --no-cache \
     icu-dev \
     $PHPIZE_DEPS
 
-# PHP extensions required by Laravel/project
+# PHP extensions
 RUN docker-php-ext-install \
     pdo_mysql \
     bcmath \
@@ -27,16 +27,22 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # Application
 WORKDIR /var/www/html
+
 COPY . /var/www/html
 
-# Install production dependencies
+# Install Composer dependencies
+# --no-scripts is temporary so we can see the real Laravel error separately
 RUN composer install \
     --no-dev \
     --optimize-autoloader \
     --no-interaction \
-    --prefer-dist
+    --prefer-dist \
+    --no-scripts
 
-# Laravel permissions
+# Run Laravel package discovery separately
+RUN php artisan package:discover --ansi
+
+# Create required Laravel directories
 RUN mkdir -p \
     /var/www/html/storage/framework/cache \
     /var/www/html/storage/framework/sessions \
@@ -44,14 +50,15 @@ RUN mkdir -p \
     /var/log/supervisor \
     /run/nginx
 
+# Permissions
 RUN chown -R www-data:www-data \
     /var/www/html/storage \
     /var/www/html/bootstrap/cache
 
-# Nginx configuration
+# Nginx
 COPY docker/nginx/default.conf /etc/nginx/http.d/default.conf
 
-# Supervisor configuration
+# Supervisor
 COPY docker/supervisord.conf /etc/supervisord.conf
 
 EXPOSE 80
