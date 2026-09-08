@@ -25,13 +25,14 @@ RUN docker-php-ext-install \
 # Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Application
+# Laravel application
 WORKDIR /var/www/html
 
 COPY . /var/www/html
 
 # Install Composer dependencies
-# --no-scripts is temporary so we can see the real Laravel error separately
+# Scripts are disabled temporarily so package:discover
+# can be executed separately and show its real error.
 RUN composer install \
     --no-dev \
     --optimize-autoloader \
@@ -39,10 +40,10 @@ RUN composer install \
     --prefer-dist \
     --no-scripts
 
-# Run Laravel package discovery separately
-RUN php artisan package:discover --ansi
+# Laravel package discovery
+RUN php artisan package:discover --ansi 2>&1
 
-# Create required Laravel directories
+# Required Laravel directories
 RUN mkdir -p \
     /var/www/html/storage/framework/cache \
     /var/www/html/storage/framework/sessions \
@@ -55,10 +56,10 @@ RUN chown -R www-data:www-data \
     /var/www/html/storage \
     /var/www/html/bootstrap/cache
 
-# Nginx
+# Nginx configuration
 COPY docker/nginx/default.conf /etc/nginx/http.d/default.conf
 
-# Supervisor
+# Supervisor configuration
 COPY docker/supervisord.conf /etc/supervisord.conf
 
 EXPOSE 80
