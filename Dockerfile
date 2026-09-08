@@ -1,42 +1,59 @@
-FROM php:8.3-cli
+FROM php:8.3-fpm-alpine
 
-WORKDIR /var/www/html
-
-RUN apt-get update && apt-get install -y \
-    git \
-    unzip \
-    libzip-dev \
-    libicu-dev \
-    libonig-dev \
-    libpng-dev \
-    libjpeg-dev \
-    libfreetype6-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install \
-    pdo_mysql \
-    mbstring \
-    intl \
+# System packages
+RUN apk add --no-cache \
+    nginx \
+    supervisor \
+    curl \
     zip \
+    unzip \
+    libpng-dev \
+    libxml2-dev \
+    oniguruma-dev \
+    icu-dev \
+    $PHPIZE_DEPS
+
+# PHP extensions required by Laravel/project
+RUN docker-php-ext-install \
+    pdo_mysql \
     bcmath \
     gd \
-    && rm -rf /var/lib/apt/lists/*
+    mbstring \
+    xml \
+    intl
 
+# Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-COPY . .
+# Application
+WORKDIR /var/www/html
+COPY . /var/www/html
 
-RUN cp -n .env.example .env || true
+# Install production dependencies
+RUN composer install \
+    --no-dev \
+    --optimize-autoloader \
+    --no-interaction \
+    --prefer-dist
 
-ENV COMPOSER_ALLOW_SUPERUSER=1
-ENV COMPOSER_MEMORY_LIMIT=-1
+# Laravel permissions
+RUN mkdir -p \
+    /var/www/html/storage/framework/cache \
+    /var/www/html/storage/framework/sessions \
+    /var/www/html/storage/framework/views \
+    /var/log/supervisor \
+    /run/nginx
 
-RUN php -d memory_limit=-1 /usr/bin/composer install --no-dev --optimize-autoloader --no-interaction --no-scripts --prefer-dist
+RUN chown -R www-data:www-data \
+    /var/www/html/storage \
+    /var/www/html/bootstrap/cache
 
-RUN mkdir -p storage/framework/cache \
-    storage/framework/sessions \
-    storage/framework/views \
-    && chmod -R 775 storage bootstrap/cache
+# Nginx configuration
+COPY docker/nginx/default.conf /etc/nginx/http.d/default.conf
 
-EXPOSE 10000
+# Supervisor configuration
+COPY docker/supervisord.conf /etc/supervisord.conf
 
-CMD ["sh", "-c", "php artisan clear-compiled && php artisan package:discover --ansi && php artisan config:cache && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]
+EXPOSE 80
+
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisord.conf"]
