@@ -1,6 +1,5 @@
 FROM php:8.3-fpm-alpine
 
-# System packages
 RUN apk add --no-cache \
     nginx \
     supervisor \
@@ -13,7 +12,6 @@ RUN apk add --no-cache \
     icu-dev \
     $PHPIZE_DEPS
 
-# PHP extensions required by Laravel
 RUN docker-php-ext-install \
     pdo_mysql \
     bcmath \
@@ -22,17 +20,15 @@ RUN docker-php-ext-install \
     xml \
     intl
 
-# Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Laravel application
 WORKDIR /var/www/html
 
 COPY . /var/www/html
 
-# Install Composer dependencies
-# Scripts are disabled because Laravel package:discover
-# is currently failing during the Docker build.
+# Remove stale Laravel service/package cache
+RUN rm -f bootstrap/cache/*.php
+
 RUN composer install \
     --no-dev \
     --optimize-autoloader \
@@ -40,7 +36,6 @@ RUN composer install \
     --prefer-dist \
     --no-scripts
 
-# Required Laravel directories
 RUN mkdir -p \
     /var/www/html/storage/framework/cache \
     /var/www/html/storage/framework/sessions \
@@ -48,15 +43,11 @@ RUN mkdir -p \
     /var/log/supervisor \
     /run/nginx
 
-# Laravel permissions
 RUN chown -R www-data:www-data \
     /var/www/html/storage \
     /var/www/html/bootstrap/cache
 
-# Nginx configuration
 COPY docker/nginx/default.conf /etc/nginx/http.d/default.conf
-
-# Supervisor configuration
 COPY docker/supervisord.conf /etc/supervisord.conf
 
 EXPOSE 80
