@@ -22,6 +22,6 @@
     </div>
 </div>
 @include('partials.notification-popup')
-@include('layout.bottom-menu')
+
 
 @endsection
