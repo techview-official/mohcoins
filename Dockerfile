@@ -13,7 +13,7 @@ RUN apk add --no-cache \
     icu-dev \
     $PHPIZE_DEPS
 
-# PHP extensions
+# PHP extensions required by Laravel
 RUN docker-php-ext-install \
     pdo_mysql \
     bcmath \
@@ -31,17 +31,14 @@ WORKDIR /var/www/html
 COPY . /var/www/html
 
 # Install Composer dependencies
-# Scripts are disabled temporarily so package:discover
-# can be executed separately and show its real error.
+# Scripts are disabled because Laravel package:discover
+# is currently failing during the Docker build.
 RUN composer install \
     --no-dev \
     --optimize-autoloader \
     --no-interaction \
     --prefer-dist \
     --no-scripts
-
-# Laravel package discovery
-RUN php artisan package:discover --ansi 2>&1
 
 # Required Laravel directories
 RUN mkdir -p \
@@ -51,7 +48,7 @@ RUN mkdir -p \
     /var/log/supervisor \
     /run/nginx
 
-# Permissions
+# Laravel permissions
 RUN chown -R www-data:www-data \
     /var/www/html/storage \
     /var/www/html/bootstrap/cache
