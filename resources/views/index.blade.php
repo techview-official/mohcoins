@@ -14,7 +14,7 @@
                 <div class="top-icons">
                     <i class="fas fa-headset"></i>
                 </div>
-                <div class="logo">Gamer<span>Coins</span></div>
+                <div class="logo">MOH<span>Coins</span></div>
                 <div class="top-icons">
                     <i class="fas fa-bell"></i>
                 </div>
