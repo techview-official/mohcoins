@@ -8,7 +8,7 @@
 
     <link rel="stylesheet" href="{{ asset('css/withdrawal.css') }}">
 
-    <title>Withdrawal Request | Naqdino</title>
+    <title>Withdrawal Request | MOHCoins</title>
 </head>
 
 <body>

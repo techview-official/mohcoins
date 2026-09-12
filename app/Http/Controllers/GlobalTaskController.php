@@ -7,11 +7,16 @@ use Illuminate\Support\Str;
 use App\Models\Task;
 use App\Models\TaskUser;
 use App\Models\OfferwallTracking;
+use App\Services\MonlixService;
 use Illuminate\Http\Request;
 
 class GlobalTaskController extends Controller
 {
-    public function redirectToOfferwall(Request $request, Task $task)
+    public function redirectToOfferwall(
+        Request $request,
+        Task $task,
+        MonlixService $monlixService
+    )
     {
         $user = Auth::user();
 
@@ -25,7 +30,9 @@ class GlobalTaskController extends Controller
             ->count();
 
         if ($task->max_per_user && $completedCount >= $task->max_per_user) {
-            return back()->withErrors(['task' => 'You have reached the maximum attempts for this offer.']);
+            return back()->withErrors([
+                'task' => 'You have reached the maximum attempts for this offer.'
+            ]);
         }
 
         $trackingId = 'off_' . Str::uuid()->getHex();
@@ -34,14 +41,21 @@ class GlobalTaskController extends Controller
             'tracking_id'     => $trackingId,
             'user_id'         => $user->id,
             'task_id'         => $task->id,
-            'network'         => $task->network ?? 'unknown',
-            'expected_reward' => $task->reward_amount,
+            'network'         => 'monlix',
+            'expected_reward' => null,
             'status'          => 'pending',
         ]);
 
-        $baseUrl = $task->link;
-        $separator = str_contains($baseUrl, '?') ? '&' : '?';
-        $url = $baseUrl . $separator . 'subId=' . $trackingId;
+        try {
+            $url = $monlixService->buildOfferwallUrl(
+                $user,
+                $trackingId
+            );
+        } catch (\Throwable $e) {
+            return back()->withErrors([
+                'task' => $e->getMessage()
+            ]);
+        }
 
         return redirect()->away($url);
     }

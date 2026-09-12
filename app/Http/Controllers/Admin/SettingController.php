@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Log;
 
 class SettingController extends Controller
 {
+    
     public function index()
     {
         $userCommission = Setting::get('user_task_commission_percent', 70);
@@ -18,7 +19,7 @@ class SettingController extends Controller
 
         return view('admin.settings', compact('userCommission', 'referralCommission'));
     }
-
+    
     public function updateCommissions(Request $request)
     {
         $validated = $request->validate([
@@ -29,9 +30,12 @@ class SettingController extends Controller
         Setting::set('user_task_commission_percent', $validated['user_task_commission_percent']);
         Setting::set('referral_commission_percent', $validated['referral_commission_percent']);
 
-        return response()->json(['success' => true, 'message' => 'Commission settings updated.']);
+        return response()->json([
+            'success' => true,
+            'message' => 'Commission settings updated.'
+        ]);
     }
-
+    
     public function loadTab($tab)
     {
         $allowedTabs = ['commission', 'offerwalls', 'offerwall_form', 'gateway', 'telegram'];
@@ -71,36 +75,41 @@ class SettingController extends Controller
         }
     }
 
-    public function saveOfferwall(Request $request)
+public function saveOfferwall(Request $request)
     {
         $validated = $request->validate([
-            'code'           => 'required|string|max:50',
-            'secret'         => 'required|string',
-            'ips'            => 'nullable|string',
-            'sub_id'         => 'required|string',
-            'payout'         => 'required|string',
-            'signature'      => 'required|string',
-            'transaction_id' => 'required|string',
-            'offer_id'       => 'required|string',
-            'is_active'      => 'nullable|boolean',
+            'code'      => 'required|string|in:monlix',
+            'app_id'    => 'required|string|max:255',
+            'secret'    => 'required|string|max:255',
+            'ips'       => 'nullable|string',
+            'is_active' => 'nullable|boolean',
         ]);
 
         $config = [
+            'app_id' => $validated['app_id'],
             'secret' => $validated['secret'],
-            'ips'    => array_filter(array_map('trim', explode(',', $validated['ips'] ?? ''))),
-            'parameter_mapping' => [
-                'sub_id'         => $validated['sub_id'],
-                'payout'         => $validated['payout'],
-                'signature'      => $validated['signature'],
-                'transaction_id' => $validated['transaction_id'],
-                'offer_id'       => $validated['offer_id'],
-            ],
+
+            'ips' => array_values(
+                array_filter(
+                    array_map(
+                        'trim',
+                        explode(',', $validated['ips'] ?? '')
+                    )
+                )
+            ),
+
             'is_active' => (bool) ($validated['is_active'] ?? false),
         ];
 
-        SettingService::saveOfferwallNetwork($validated['code'], $config);
+        SettingService::saveOfferwallNetwork(
+            $validated['code'],
+            $config
+        );
 
-        return response()->json(['success' => true, 'message' => 'Offerwall network saved.']);
+        return response()->json([
+            'success' => true,
+            'message' => 'Monlix configuration saved successfully.'
+        ]);
     }
 
     public function deleteOfferwall($code)
@@ -109,12 +118,11 @@ class SettingController extends Controller
         return response()->json(['success' => true, 'message' => 'Network deleted.']);
     }
 
-    public function saveGateway(Request $request)
+public function saveGateway(Request $request)
     {
         $validated = $request->validate([
             'code'         => 'required|string|max:50',
             'name'         => 'nullable|string|max:100',
-            // 'api_endpoint' => 'required|url',
             'api_key'      => 'required|string',
             'api_secret'   => 'required|string',
             'uid'          => 'nullable|string|max:100',
@@ -122,18 +130,26 @@ class SettingController extends Controller
         ]);
 
         $config = [
-            'name'         => $validated['name'] ?? '',
-            // 'api_endpoint' => $validated['api_endpoint'],
-            'api_key'      => $validated['api_key'],
-            'api_secret'   => $validated['api_secret'],
-            'additional_config' => [ 'uid' => $validated['uid'] ?? null, ],
-            'is_active'    => (bool) ($validated['is_active'] ?? false),
+            'name' => $validated['name'] ?? '',
+            'api_key' => $validated['api_key'],
+            'api_secret' => $validated['api_secret'],
+            'additional_config' => [
+                'uid' => $validated['uid'] ?? null,
+            ],
+            'is_active' => (bool) ($validated['is_active'] ?? false),
         ];
 
-        SettingService::savePayoutGateway($validated['code'], $config);
+        SettingService::savePayoutGateway(
+            $validated['code'],
+            $config
+        );
 
-        return response()->json(['success' => true, 'message' => 'Payout gateway saved.']);
+        return response()->json([
+            'success' => true,
+            'message' => 'Gateway saved successfully.'
+        ]);
     }
+
 
     public function deleteGateway($code)
     {
@@ -189,4 +205,3 @@ class SettingController extends Controller
     
         return redirect()->route('admin.settings.index')->with('success', 'Telegram settings deleted.');
     }
-}
