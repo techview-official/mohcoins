@@ -205,3 +205,4 @@ public function saveGateway(Request $request)
     
         return redirect()->route('admin.settings.index')->with('success', 'Telegram settings deleted.');
     }
+}
