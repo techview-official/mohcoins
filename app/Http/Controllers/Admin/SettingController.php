@@ -17,7 +17,10 @@ class SettingController extends Controller
         $userCommission = Setting::get('user_task_commission_percent', 70);
         $referralCommission = Setting::get('referral_commission_percent', 10);
 
-        return view('admin.settings', compact('userCommission', 'referralCommission'));
+        return view('admin.settings', compact(
+            'userCommission',
+            'referralCommission'
+        ));
     }
     
     public function updateCommissions(Request $request)
@@ -27,8 +30,15 @@ class SettingController extends Controller
             'referral_commission_percent'  => 'required|numeric|min:0|max:100',
         ]);
 
-        Setting::set('user_task_commission_percent', $validated['user_task_commission_percent']);
-        Setting::set('referral_commission_percent', $validated['referral_commission_percent']);
+        Setting::set(
+            'user_task_commission_percent',
+            $validated['user_task_commission_percent']
+        );
+
+        Setting::set(
+            'referral_commission_percent',
+            $validated['referral_commission_percent']
+        );
 
         return response()->json([
             'success' => true,
@@ -38,68 +48,163 @@ class SettingController extends Controller
     
     public function loadTab($tab)
     {
-        $allowedTabs = ['commission', 'offerwalls', 'offerwall_form', 'gateway', 'telegram'];
+        $allowedTabs = [
+            'commission',
+            'offerwalls',
+            'offerwall_form',
+            'gateway',
+            'telegram'
+        ];
 
         if (!in_array($tab, $allowedTabs, true)) {
             abort(404);
         }
 
         switch ($tab) {
+
             case 'commission':
+
                 return view('admin.settings.partials.commission', [
-                    'userCommission'    => Setting::get('user_task_commission_percent', 70),
-                    'referralCommission'=> Setting::get('referral_commission_percent', 10),
+                    'userCommission' => Setting::get(
+                        'user_task_commission_percent',
+                        70
+                    ),
+                    'referralCommission' => Setting::get(
+                        'referral_commission_percent',
+                        10
+                    ),
                 ]);
 
             case 'offerwalls':
+
                 return view('admin.settings.partials.offerwalls', [
                     'networks' => SettingService::getAllOfferwallNetworks(),
                 ]);
 
             case 'offerwall_form':
-                $code = request('code');
-                $config = $code ? SettingService::getOfferwallNetwork($code) : null;
 
-                return view('admin.settings.partials.offerwall_form', compact('code', 'config'));
+                $code = request('code');
+
+                $config = $code
+                    ? SettingService::getOfferwallNetwork($code)
+                    : null;
+
+                return view(
+                    'admin.settings.partials.offerwall_form',
+                    compact('code', 'config')
+                );
 
             case 'gateway':
+
                 return view('admin.settings.partials.gateway', [
                     'gateways' => SettingService::getAllPayoutGateways(),
                 ]);
 
-            case 'telegram': 
+            case 'telegram':
+
                 return view('admin.settings.partials.telegram', [
                     'telegramConfig' => SettingService::getTelegramConfig(),
-                    'webhookStatus'  => Setting::get('telegram_webhook_status', 'unknown'), 
+                    'webhookStatus' => Setting::get(
+                        'telegram_webhook_status',
+                        'unknown'
+                    ),
                 ]);
         }
     }
 
-public function saveOfferwall(Request $request)
+    public function saveOfferwall(Request $request)
     {
         $validated = $request->validate([
-            'code'      => 'required|string|in:monlix',
-            'app_id'    => 'required|string|max:255',
-            'secret'    => 'required|string|max:255',
-            'ips'       => 'nullable|string',
+            'code' => 'required|string|in:monlix',
+            'app_id' => 'required|string|max:255',
+            'secret' => 'nullable|string|max:255',
+            'ips' => 'nullable|string',
             'is_active' => 'nullable|boolean',
         ]);
 
-        $config = [
-            'app_id' => $validated['app_id'],
-            'secret' => $validated['secret'],
+        /*
+        |--------------------------------------------------------------------------
+        | دریافت تنظیمات فعلی
+        |--------------------------------------------------------------------------
+        |
+        | Secret قبلی را به Blade ارسال نمی‌کنیم.
+        | فقط اینجا، سمت سرور، آن را برای حفظ در صورت خالی بودن
+        | Secret جدید استفاده می‌کنیم.
+        |
+        */
 
-            'ips' => array_values(
-                array_filter(
-                    array_map(
-                        'trim',
-                        explode(',', $validated['ips'] ?? '')
-                    )
+        $existingConfig = SettingService::getOfferwallNetwork(
+            $validated['code']
+        );
+
+        $newSecret = trim((string) ($validated['secret'] ?? ''));
+
+        /*
+        |--------------------------------------------------------------------------
+        | Secret Key
+        |--------------------------------------------------------------------------
+        |
+        | هنگام ایجاد شبکه جدید، Secret حتماً باید وارد شود.
+        |
+        | هنگام ویرایش:
+        | - اگر Secret جدید وارد شده باشد → جایگزین قبلی می‌شود.
+        | - اگر خالی باشد → Secret قبلی حفظ می‌شود.
+        |
+        */
+
+        if ($newSecret === '') {
+
+            if (
+                !$existingConfig ||
+                empty($existingConfig['secret'])
+            ) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Monlix Secret Key is required.'
+                ], 422);
+            }
+
+            $newSecret = $existingConfig['secret'];
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Allowed IPs
+        |--------------------------------------------------------------------------
+        */
+
+        $ips = array_values(
+            array_filter(
+                array_map(
+                    'trim',
+                    explode(',', $validated['ips'] ?? '')
                 )
-            ),
+            )
+        );
 
-            'is_active' => (bool) ($validated['is_active'] ?? false),
+        /*
+        |--------------------------------------------------------------------------
+        | ساخت Configuration
+        |--------------------------------------------------------------------------
+        */
+
+        $config = [
+            'app_id' => trim($validated['app_id']),
+
+            'secret' => $newSecret,
+
+            'ips' => $ips,
+
+            'is_active' => (bool) (
+                $validated['is_active'] ?? false
+            ),
         ];
+
+        /*
+        |--------------------------------------------------------------------------
+        | ذخیره تنظیمات Monlix
+        |--------------------------------------------------------------------------
+        */
 
         SettingService::saveOfferwallNetwork(
             $validated['code'],
@@ -115,18 +220,22 @@ public function saveOfferwall(Request $request)
     public function deleteOfferwall($code)
     {
         SettingService::deleteOfferwallNetwork($code);
-        return response()->json(['success' => true, 'message' => 'Network deleted.']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Network deleted.'
+        ]);
     }
 
-public function saveGateway(Request $request)
+    public function saveGateway(Request $request)
     {
         $validated = $request->validate([
-            'code'         => 'required|string|max:50',
-            'name'         => 'nullable|string|max:100',
-            'api_key'      => 'required|string',
-            'api_secret'   => 'required|string',
-            'uid'          => 'nullable|string|max:100',
-            'is_active'    => 'nullable|boolean',
+            'code' => 'required|string|max:50',
+            'name' => 'nullable|string|max:100',
+            'api_key' => 'required|string',
+            'api_secret' => 'required|string',
+            'uid' => 'nullable|string|max:100',
+            'is_active' => 'nullable|boolean',
         ]);
 
         $config = [
@@ -136,7 +245,9 @@ public function saveGateway(Request $request)
             'additional_config' => [
                 'uid' => $validated['uid'] ?? null,
             ],
-            'is_active' => (bool) ($validated['is_active'] ?? false),
+            'is_active' => (bool) (
+                $validated['is_active'] ?? false
+            ),
         ];
 
         SettingService::savePayoutGateway(
@@ -150,59 +261,106 @@ public function saveGateway(Request $request)
         ]);
     }
 
-
     public function deleteGateway($code)
     {
         SettingService::deletePayoutGateway($code);
-        return response()->json(['success' => true, 'message' => 'Payout gateway deleted.']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Payout gateway deleted.'
+        ]);
     }
 
-    public function saveTelegramConfig(Request $request) {
+    public function saveTelegramConfig(Request $request)
+    {
         $validated = $request->validate([
-            'bot_token'                 => 'required|string',
-            'bot_username'              => 'required|string',
-            'admin_chat_id'             => 'required|string',
-            'is_active'                 => 'nullable|boolean',
+            'bot_token' => 'required|string',
+            'bot_username' => 'required|string',
+            'admin_chat_id' => 'required|string',
+            'is_active' => 'nullable|boolean',
         ]);
 
         $config = [
-            'bot_token'             => $validated['bot_token'],
-            'bot_username'          => $validated['bot_username'],
-            'admin_chat_id'         => $validated['admin_chat_id'],
-            'is_active'             => (bool) ($validated['is_active'] ?? false),
+            'bot_token' => $validated['bot_token'],
+            'bot_username' => $validated['bot_username'],
+            'admin_chat_id' => $validated['admin_chat_id'],
+            'is_active' => (bool) (
+                $validated['is_active'] ?? false
+            ),
         ];
+
         SettingService::saveTelegramConfig($config);
 
         $webhookStatus = 'failed';
-        if($config['is_active']) {
+
+        if ($config['is_active']) {
+
             try {
+
                 $webhookUrl = route('telegram.webhook');
-                $response = Http::post("https://api.telegram.org/bot{$config['bot_token']}/setWebhook", [
-                    'url'    => $webhookUrl, 
-                ]);
-                if($response->ok()) {
+
+                $response = Http::post(
+                    "https://api.telegram.org/bot{$config['bot_token']}/setWebhook",
+                    [
+                        'url' => $webhookUrl,
+                    ]
+                );
+
+                if ($response->ok()) {
                     $webhookStatus = 'active';
                 }
+
             } catch (\Throwable $e) {
-                Log::error('Telegram serWebhook failed: ' . $e->getMessage());
+
+                Log::error(
+                    'Telegram serWebhook failed: ' .
+                    $e->getMessage()
+                );
+
                 $webhookStatus = 'failed';
             }
+
         } else {
-            Http::post("https://api.telegram.org/bot{$config['bot_token']}/deleteWebhook");
+
+            Http::post(
+                "https://api.telegram.org/bot{$config['bot_token']}/deleteWebhook"
+            );
+
             $webhookStatus = 'inactive';
         }
-        Setting::set('telegram_webhook_status', $webhookStatus, 'telegram');
 
-        return redirect()->route('admin.settings.index')->with('success', 'Telegram settings saved.')->with('webhook_status', $webhookStatus);
+        Setting::set(
+            'telegram_webhook_status',
+            $webhookStatus,
+            'telegram'
+        );
+
+        return redirect()
+            ->route('admin.settings.index')
+            ->with('success', 'Telegram settings saved.')
+            ->with('webhook_status', $webhookStatus);
     }
 
-    public function deleteTelegram() {
+    public function deleteTelegram()
+    {
         $config = SettingService::getTelegramConfig();
-        if($config && !empty($config['bot_token'])) {
-            Http::post("https://api.telegram.org/bot{$config['bot_token']}/deleteWebhook");
+
+        if (
+            $config &&
+            !empty($config['bot_token'])
+        ) {
+            Http::post(
+                "https://api.telegram.org/bot{$config['bot_token']}/deleteWebhook"
+            );
         }
+
         SettingService::deleteTelegramConfig();
-    
-        return redirect()->route('admin.settings.index')->with('success', 'Telegram settings deleted.');
+
+        return redirect()
+            ->route('admin.settings.index')
+            ->with(
+                'success',
+                'Telegram settings deleted.'
+            );
     }
 }

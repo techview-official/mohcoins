@@ -11,15 +11,19 @@
         </div>
     </div>
 
-    <form action="{{ route('admin.settings.offerwalls.save') }}"
-          method="POST"
-          class="settings-form">
+    <form
+        action="{{ route('admin.settings.offerwalls.save') }}"
+        method="POST"
+        class="settings-form"
+    >
 
         @csrf
 
         {{-- Offerwall Code --}}
         <div class="form-group">
-            <label for="offerwall_code">Offerwall</label>
+            <label for="offerwall_code">
+                Offerwall
+            </label>
 
             <div class="input-wrapper">
                 <input
@@ -38,7 +42,9 @@
 
         {{-- Monlix App ID --}}
         <div class="form-group">
-            <label for="offerwall_app_id">Monlix App ID</label>
+            <label for="offerwall_app_id">
+                Monlix App ID
+            </label>
 
             <div class="input-wrapper">
                 <input
@@ -48,6 +54,7 @@
                     value="{{ old('app_id', $config['app_id'] ?? '') }}"
                     required
                     maxlength="255"
+                    autocomplete="off"
                     placeholder="Enter your Monlix App ID"
                 >
 
@@ -59,28 +66,34 @@
 
         {{-- Monlix Secret --}}
         <div class="form-group">
-            <label for="offerwall_secret">Monlix Secret Key</label>
+            <label for="offerwall_secret">
+                Monlix Secret Key
+            </label>
 
             <div class="input-wrapper">
                 <input
-                    type="text"
+                    type="password"
                     id="offerwall_secret"
                     name="secret"
-                    value="{{ old('secret', $config['secret'] ?? '') }}"
-                    required
+                    value="{{ old('secret') }}"
                     maxlength="255"
-                    placeholder="Enter your Monlix Secret Key"
+                    autocomplete="new-password"
+                    placeholder="{{ $code ? 'Leave empty to keep the existing secret' : 'Enter your Monlix Secret Key' }}"
                 >
 
                 <small>
                     Used to verify Monlix postback requests.
+                    For security, the existing secret is not displayed when editing.
+                    Leave empty when editing to keep the existing secret.
                 </small>
             </div>
         </div>
 
         {{-- Allowed IPs --}}
         <div class="form-group">
-            <label for="offerwall_ips">Allowed IPs</label>
+            <label for="offerwall_ips">
+                Allowed IPs
+            </label>
 
             <div class="input-wrapper">
                 <input
@@ -93,6 +106,7 @@
                             ? implode(', ', $config['ips'])
                             : ''
                     ) }}"
+                    autocomplete="off"
                     placeholder="1.2.3.4, 5.6.7.8"
                 >
 
@@ -110,7 +124,10 @@
                     type="checkbox"
                     name="is_active"
                     value="1"
-                    {{ old('is_active', $config['is_active'] ?? true) ? 'checked' : '' }}
+                    {{ old(
+                        'is_active',
+                        $config['is_active'] ?? true
+                    ) ? 'checked' : '' }}
                 >
 
                 Active Monlix Offerwall

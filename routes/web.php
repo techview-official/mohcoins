@@ -19,7 +19,8 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Admin\SettingController;
- 
+use App\Http\Controllers\Api\MonlixPostbackController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -155,6 +156,9 @@ Route::get('/api/v1/postback/adgem', [GlobalTaskController::class, 'postback'])-
 Route::get('/v1/postback/{network}', [GlobalTaskController::class, 'postback']);
 
 Route::post('/api/v1/postback/receive', [PostbackController::class, 'handle'])->name('api.postback.receive');
+
+Route::get('/api/v1/postback/monlix', [MonlixPostbackController::class, 'handle'])
+    ->name('api.postback.monlix');
 
 Route::get('/api/game-products', [GameProductController::class, 'index'])
     ->middleware('throttle:60,1');

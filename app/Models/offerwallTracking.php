@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 class offerwallTracking extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'tracking_id',
         'user_id',
@@ -15,15 +16,19 @@ class offerwallTracking extends Model
         'network',
         'status',
         'expected_reward',
-        'external_transaction_id',
     ];
 
-    public function user(){
+    protected $casts = [
+        'expected_reward' => 'decimal:2',
+    ];
+
+    public function user()
+    {
         return $this->belongsTo(User::class);
     }
 
-    public function task(){
+    public function task()
+    {
         return $this->belongsTo(Task::class);
     }
-    
 }

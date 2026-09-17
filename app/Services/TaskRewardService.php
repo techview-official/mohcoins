@@ -7,6 +7,7 @@ use App\Models\TaskUser;
 use App\Models\User;
 use App\Models\OfferwallTracking;
 use App\Models\Setting;
+use App\Models\Transaction;
 use App\Exceptions\OfferwallAlreadyProcessedException;
 use App\Exceptions\ReferralCommissionException;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,11 @@ class TaskRewardService
     }
 
     /**
-     * پردازش تکمیل آفروال (فراخوانی از وب‌هوک یا شبیه‌ساز)
+     * پردازش یک conversion موفق Monlix
+     *
+     * هر transactionId مونلیکس یک conversion مستقل است.
+     *
+     * یک OfferwallTracking می‌تواند چندین conversion داشته باشد.
      */
     public function completeOfferwallTask(
         OfferwallTracking $tracking,
@@ -35,86 +40,161 @@ class TaskRewardService
         string $externalTxId
     ): void {
         $payout = round($payout, 2);
+        $externalTxId = trim($externalTxId);
 
         if ($payout <= 0) {
             throw new Exception('Invalid offerwall payout.');
         }
 
-        DB::transaction(function () use ($tracking, $payout, $externalTxId) {
+        if ($externalTxId === '') {
+            throw new Exception('Invalid offerwall transaction ID.');
+        }
+
+        DB::transaction(function () use (
+            $tracking,
+            $payout,
+            $externalTxId
+        ) {
+
+            /*
+             * =====================================================
+             * 1. Duplicate Protection
+             * =====================================================
+             *
+             * هر conversion سه transaction احتمالی دارد:
+             *
+             * transactionId_user
+             * transactionId_referral
+             * transactionId_platform
+             *
+             * وجود transaction کاربر یعنی conversion قبلاً
+             * به صورت کامل پردازش شده است.
+             */
+            $userTransactionId = $externalTxId . '_user';
+
+            if (
+                Transaction::where(
+                    'external_transaction_id',
+                    $userTransactionId
+                )->exists()
+            ) {
+                throw new OfferwallAlreadyProcessedException(
+                    'Offerwall transaction already processed.'
+                );
+            }
+
+            /*
+             * =====================================================
+             * 2. Lock Tracking
+             * =====================================================
+             *
+             * Tracking فقط session/subId است.
+             *
+             * بنابراین وضعیت آن نباید جلوی conversionهای بعدی
+             * همان tracking را بگیرد.
+             */
             $freshTracking = OfferwallTracking::lockForUpdate()
                 ->find($tracking->id);
 
             if (!$freshTracking) {
-                throw new Exception('Tracking record not found.');
-            }
-
-            if ($freshTracking->status !== 'pending') {
-                throw new OfferwallAlreadyProcessedException(
-                    'Tracking already processed.'
+                throw new Exception(
+                    'Tracking record not found.'
                 );
             }
 
+            if ($freshTracking->network !== 'monlix') {
+                throw new Exception(
+                    'Invalid offerwall network.'
+                );
+            }
+
+            /*
+             * =====================================================
+             * 3. User و Task
+             * =====================================================
+             */
             $user = $freshTracking->user;
             $task = $freshTracking->task;
 
             if (!$user || !$task) {
-                throw new Exception('Related user or task not found.');
+                throw new Exception(
+                    'Related user or task not found.'
+                );
             }
 
             if ($user->status !== 'active') {
-                throw new Exception('User account is not active.');
+                throw new Exception(
+                    'User account is not active.'
+                );
+            }
+
+            if ($task->type !== 'offerwall') {
+                throw new Exception(
+                    'Invalid task type for offerwall reward.'
+                );
             }
 
             /*
-             * قفل Task برای جلوگیری از Race Condition
-             * هنگام بررسی و افزایش completed_count
+             * =====================================================
+             * 4. Lock Task
+             * =====================================================
              */
-            $lockedTask = Task::lockForUpdate()->find($task->id);
+            $lockedTask = Task::lockForUpdate()
+                ->find($task->id);
 
             if (!$lockedTask) {
-                throw new Exception('Task not found.');
+                throw new Exception(
+                    'Task not found.'
+                );
             }
 
             if ($lockedTask->status !== 'active') {
-                throw new Exception('This task is currently unavailable.');
+                throw new Exception(
+                    'This task is currently unavailable.'
+                );
             }
 
             /*
-             * بررسی ظرفیت کلی
+             * =====================================================
+             * 5. Total Limit
+             * =====================================================
+             *
+             * هر conversion یک completion محسوب می‌شود.
              */
             if (
                 $lockedTask->total_limit !== null &&
-                $lockedTask->completed_count >= $lockedTask->total_limit
+                $lockedTask->completed_count >=
+                    $lockedTask->total_limit
             ) {
-                throw new Exception('This task has reached its total limit.');
+                throw new Exception(
+                    'This task has reached its total limit.'
+                );
             }
 
             /*
-             * بررسی تعداد تکمیل توسط کاربر
-             */
-            if ($lockedTask->max_per_user !== null) {
-                $completedCount = TaskUser::where('user_id', $user->id)
-                    ->where('task_id', $lockedTask->id)
-                    ->where('status', 'completed')
-                    ->count();
-
-                if ($completedCount >= $lockedTask->max_per_user) {
-                    throw new Exception(
-                        'You have reached the maximum allowed limit for this task.'
-                    );
-                }
-            }
-
-            /*
-             * بررسی محدودیت روزانه
+             * =====================================================
+             * 6. Daily Limit
+             * =====================================================
+             *
+             * Daily limit در سطح Task حفظ می‌شود.
              */
             if ($lockedTask->daily_limit !== null) {
-                $todayCompleted = TaskUser::where('task_id', $lockedTask->id)
+
+                $todayCompleted = TaskUser::where(
+                    'task_id',
+                    $lockedTask->id
+                )
                     ->where('status', 'completed')
-                    ->whereDate('submitted_at', now()->toDateString())
+                    ->whereDate(
+                        'submitted_at',
+                        now()->toDateString()
+                    )
                     ->count();
 
-                if ($todayCompleted >= $lockedTask->daily_limit) {
+                if (
+                    $todayCompleted >=
+                    $lockedTask->daily_limit
+                ) {
                     throw new Exception(
                         'The daily limit for this task has been reached.'
                     );
@@ -122,11 +202,19 @@ class TaskRewardService
             }
 
             /*
-             * خواندن درصدها از Settings
+             * =====================================================
+             * 7. Commission Settings
+             * =====================================================
+             *
+             * پیش‌فرض:
+             *
+             * User     = 70%
+             * Referral = 10%
+             * Platform = باقی‌مانده
              */
             $userPercent = (float) Setting::get(
                 'user_task_commission_percent',
-                80
+                70
             );
 
             $referralPercent = (float) Setting::get(
@@ -134,18 +222,29 @@ class TaskRewardService
                 10
             );
 
-            if ($userPercent < 0 || $referralPercent < 0) {
-                throw new Exception('Invalid commission configuration.');
+            if (
+                $userPercent < 0 ||
+                $userPercent > 100 ||
+                $referralPercent < 0 ||
+                $referralPercent > 100
+            ) {
+                throw new Exception(
+                    'Invalid commission configuration.'
+                );
             }
 
-            if (($userPercent + $referralPercent) > 100) {
+            if (
+                ($userPercent + $referralPercent) > 100
+            ) {
                 throw new Exception(
                     'Commission percentages cannot exceed 100%.'
                 );
             }
 
             /*
-             * محاسبه سهم‌ها
+             * =====================================================
+             * 8. Calculate Distribution
+             * =====================================================
              */
             $userAmount = round(
                 $payout * ($userPercent / 100),
@@ -157,30 +256,52 @@ class TaskRewardService
                 2
             );
 
-            /*
-             * سهم اولیه پلتفرم
-             */
             $platformAmount = round(
-                $payout - $userAmount - $referralAmount,
+                $payout -
+                $userAmount -
+                $referralAmount,
                 2
             );
 
-            if ($userAmount < 0 || $referralAmount < 0 || $platformAmount < 0) {
-                throw new Exception('Invalid payout distribution.');
+            if (
+                $userAmount < 0 ||
+                $referralAmount < 0 ||
+                $platformAmount < 0
+            ) {
+                throw new Exception(
+                    'Invalid payout distribution.'
+                );
             }
 
             /*
-             * ذخیره مبلغ واقعی دریافتی از Offerwall
+             * =====================================================
+             * 9. Update Tracking Reward
+             * =====================================================
+             *
+             * expected_reward در Tracking نشان‌دهنده مبلغ
+             * payout مربوط به این offerwall session است.
+             *
+             * چون ممکن است چند conversion وجود داشته باشد،
+             * آن را به آخرین payout محدود نمی‌کنیم.
+             *
+             * اگر مقدار قبلی وجود داشته باشد، مبلغ جدید به آن
+             * اضافه می‌شود.
              */
+            $currentExpectedReward =
+                (float) ($freshTracking->expected_reward ?? 0);
+
             $freshTracking->update([
-                'expected_reward' => $payout,
+                'expected_reward' => round(
+                    $currentExpectedReward + $payout,
+                    2
+                ),
             ]);
 
             /*
-             * پرداخت سهم کاربر
+             * =====================================================
+             * 10. Pay User
+             * =====================================================
              */
-            $userTransactionId = $externalTxId . '_user';
-
             $this->walletService->deposit(
                 $user,
                 $userAmount,
@@ -191,7 +312,27 @@ class TaskRewardService
             );
 
             /*
-             * ثبت تکمیل TaskUser
+             * پیدا کردن Transaction ایجادشده برای ذخیره metadata.
+             */
+            $userTransaction = Transaction::where(
+                'external_transaction_id',
+                $userTransactionId
+            )
+                ->lockForUpdate()
+                ->first();
+
+            if (!$userTransaction) {
+                throw new Exception(
+                    'User reward transaction was not created.'
+                );
+            }
+
+            /*
+             * =====================================================
+             * 11. TaskUser
+             * =====================================================
+             *
+             * هر conversion یک TaskUser مستقل دارد.
              */
             TaskUser::create([
                 'user_id'                 => $user->id,
@@ -204,52 +345,74 @@ class TaskRewardService
             ]);
 
             /*
-             * پرداخت سهم معرف
-             *
-             * اگر معرف وجود نداشته باشد یا قابل پرداخت نباشد،
-             * سهم او به پلتفرم برمی‌گردد.
+             * =====================================================
+             * 12. Referral
+             * =====================================================
              */
             $paidReferralAmount = 0.0;
+            $referralTransaction = null;
 
             if ($referralAmount > 0) {
+
                 try {
+
+                    $referralTransactionId =
+                        $externalTxId . '_referral';
+
                     $this->referralService->giveTaskCommission(
                         $user,
                         $referralAmount,
-                        $externalTxId . '_referral'
+                        $referralTransactionId
                     );
 
-                    /*
-                     * کمیسیون واقعاً پرداخت شد.
-                     * پس paidReferralAmount برابر با referralAmount می‌شود
-                     * و platformAmount دست‌نخورده باقی می‌ماند.
-                     */
-                    $paidReferralAmount = $referralAmount;
+                    $paidReferralAmount =
+                        $referralAmount;
+
+                    $referralTransaction =
+                        Transaction::where(
+                            'external_transaction_id',
+                            $referralTransactionId
+                        )
+                            ->lockForUpdate()
+                            ->first();
+
+                    if (!$referralTransaction) {
+                        throw new Exception(
+                            'Referral transaction was not created.'
+                        );
+                    }
 
                 } catch (ReferralCommissionException $e) {
+
                     /*
-                     * معرف وجود ندارد یا کمیسیون قابل پرداخت نیست.
-                     * بنابراین سهم معرف به پلتفرم می‌رسد.
+                     * اگر Referral قابل پرداخت نبود،
+                     * سهم آن به Platform منتقل می‌شود.
                      */
                     $paidReferralAmount = 0.0;
+
                     $platformAmount = round(
-                        $platformAmount + $referralAmount,
+                        $platformAmount +
+                        $referralAmount,
                         2
                     );
 
-                    Log::info('Referral commission redirected to platform', [
-                        'user_id'       => $user->id,
-                        'tracking_id'   => $freshTracking->id,
-                        'amount'        => $referralAmount,
-                        'reason'        => $e->getMessage(),
-                    ]);
+                    Log::info(
+                        'Referral commission redirected to platform',
+                        [
+                            'user_id'       => $user->id,
+                            'tracking_id'   => $freshTracking->id,
+                            'external_tx_id'=> $externalTxId,
+                            'amount'        => $referralAmount,
+                            'reason'        => $e->getMessage(),
+                        ]
+                    );
                 }
             }
 
             /*
-             * کنترل نهایی حسابداری
-             *
-             * مجموع سه سهم باید دقیقاً برابر payout باشد.
+             * =====================================================
+             * 13. Accounting Integrity Check
+             * =====================================================
              */
             $distributedAmount = round(
                 $userAmount +
@@ -265,10 +428,18 @@ class TaskRewardService
             }
 
             /*
-             * سود پلتفرم به Super Admin
+             * =====================================================
+             * 14. Platform Wallet
+             * =====================================================
              */
+            $platformTransaction = null;
+
             if ($platformAmount > 0) {
-                $superAdmin = User::where('role', 'superadmin')
+
+                $superAdmin = User::where(
+                    'role',
+                    'superadmin'
+                )
                     ->lockForUpdate()
                     ->first();
 
@@ -284,6 +455,9 @@ class TaskRewardService
                     );
                 }
 
+                $platformTransactionId =
+                    $externalTxId . '_platform';
+
                 $this->walletService->deposit(
                     $superAdmin,
                     $platformAmount,
@@ -291,33 +465,323 @@ class TaskRewardService
                         $freshTracking->id,
                     OfferwallTracking::class,
                     $freshTracking->id,
-                    $externalTxId . '_platform'
+                    $platformTransactionId
+                );
+
+                $platformTransaction =
+                    Transaction::where(
+                        'external_transaction_id',
+                        $platformTransactionId
+                    )
+                        ->lockForUpdate()
+                        ->first();
+
+                if (!$platformTransaction) {
+                    throw new Exception(
+                        'Platform transaction was not created.'
+                    );
+                }
+            }
+
+            /*
+             * =====================================================
+             * 15. Save Financial Metadata
+             * =====================================================
+             *
+             * این اطلاعات برای chargeback بسیار مهم است.
+             *
+             * در آینده اگر Commission Settings تغییر کند،
+             * chargeback نباید بر اساس تنظیمات جدید محاسبه شود.
+             */
+            $transactionMetadata = [
+                'network'          => 'monlix',
+                'tracking_id'      => $freshTracking->tracking_id,
+                'offerwall_tracking_id' => $freshTracking->id,
+                'monlix_transaction_id' => $externalTxId,
+                'payout'           => $payout,
+                'user_amount'      => $userAmount,
+                'referral_amount'  => $paidReferralAmount,
+                'platform_amount'  => $platformAmount,
+                'user_percent'     => $userPercent,
+                'referral_percent' => $referralPercent,
+            ];
+
+            $userTransaction->update([
+                'payment_details' => array_merge(
+                    $userTransaction->payment_details ?? [],
+                    $transactionMetadata,
+                    [
+                        'distribution_role' => 'user',
+                    ]
+                ),
+            ]);
+
+            if ($referralTransaction) {
+
+                $referralTransaction->update([
+                    'payment_details' => array_merge(
+                        $referralTransaction->payment_details ?? [],
+                        $transactionMetadata,
+                        [
+                            'distribution_role' => 'referral',
+                        ]
+                    ),
+                ]);
+            }
+
+            if ($platformTransaction) {
+
+                $platformTransaction->update([
+                    'payment_details' => array_merge(
+                        $platformTransaction->payment_details ?? [],
+                        $transactionMetadata,
+                        [
+                            'distribution_role' => 'platform',
+                        ]
+                    ),
+                ]);
+            }
+
+            /*
+             * =====================================================
+             * 16. Update Tracking Status
+             * =====================================================
+             *
+             * Tracking می‌تواند conversionهای متعدد داشته باشد.
+             *
+             * بنابراین بعد از اولین conversion هم لازم نیست
+             * آن را completed کنیم.
+             *
+             * status فعلی pending را حفظ می‌کنیم تا زمانی که
+             * برای session پایان مشخصی تعریف شود.
+             */
+            if ($freshTracking->status !== 'pending') {
+                throw new Exception(
+                    'Invalid tracking status.'
                 );
             }
 
             /*
-             * تکمیل Tracking
+             * =====================================================
+             * 17. Increment Task Completion
+             * =====================================================
              */
-            $freshTracking->update([
-                'status'                  => 'completed',
-                'external_transaction_id' => $externalTxId,
-            ]);
+            $lockedTask->increment(
+                'completed_count'
+            );
 
             /*
-             * افزایش تعداد تکمیل Task
+             * =====================================================
+             * 18. Log
+             * =====================================================
              */
-            $lockedTask->increment('completed_count');
+            Log::info(
+                'Monlix offerwall conversion completed',
+                [
+                    'tracking_id'      => $freshTracking->id,
+                    'tracking_code'    => $freshTracking->tracking_id,
+                    'user_id'          => $user->id,
+                    'task_id'          => $lockedTask->id,
+                    'payout'           => $payout,
+                    'user_amount'      => $userAmount,
+                    'referral_amount'  => $paidReferralAmount,
+                    'platform_amount'  => $platformAmount,
+                    'external_tx_id'   => $externalTxId,
+                ]
+            );
+        });
+    }
 
-            Log::info('Offerwall payout completed', [
-                'tracking_id'    => $freshTracking->id,
-                'user_id'        => $user->id,
-                'task_id'        => $lockedTask->id,
-                'payout'         => $payout,
-                'user_amount'    => $userAmount,
-                'referral_amount'=> $paidReferralAmount,
-                'platform_amount'=> $platformAmount,
-                'external_tx_id' => $externalTxId,
-            ]);
+    /**
+     * پردازش Chargeback / Invalid Conversion از Monlix
+     *
+     * Monlix:
+     * status = 2
+     *
+     * این متد مبلغ‌های واقعی پرداخت‌شده را از روی Transactionهای
+     * همان conversion پیدا می‌کند و برمی‌گرداند.
+     *
+     * درصدهای فعلی Commission Settings هرگز دوباره محاسبه نمی‌شوند.
+     */
+    public function chargebackOfferwallTask(
+        string $externalTxId
+    ): void {
+        $externalTxId = trim($externalTxId);
+
+        if ($externalTxId === '') {
+            throw new Exception(
+                'Invalid offerwall transaction ID.'
+            );
+        }
+
+        DB::transaction(function () use ($externalTxId) {
+
+            /*
+             * =====================================================
+             * 1. Find Original Transactions
+             * =====================================================
+             */
+            $transactionIds = [
+                $externalTxId . '_user',
+                $externalTxId . '_referral',
+                $externalTxId . '_platform',
+            ];
+
+            $transactions = Transaction::whereIn(
+                'external_transaction_id',
+                $transactionIds
+            )
+                ->lockForUpdate()
+                ->get();
+
+            if ($transactions->isEmpty()) {
+                throw new Exception(
+                    'Original offerwall transactions not found.'
+                );
+            }
+
+            /*
+             * =====================================================
+             * 2. Check Existing Reversals
+             * =====================================================
+             */
+            foreach ($transactions as $transaction) {
+
+                $reversalId =
+                    $transaction->external_transaction_id .
+                    '_reversal';
+
+                if (
+                    Transaction::where(
+                        'external_transaction_id',
+                        $reversalId
+                    )->exists()
+                ) {
+                    throw new OfferwallAlreadyProcessedException(
+                        'Offerwall chargeback already processed.'
+                    );
+                }
+            }
+
+            /*
+             * =====================================================
+             * 3. Reverse Every Actual Payment
+             * =====================================================
+             *
+             * مهم:
+             *
+             * از amount خود Transaction استفاده می‌کنیم.
+             *
+             * نه Commission Settings فعلی.
+             */
+            $reversedAmount = 0.0;
+
+            foreach ($transactions as $transaction) {
+
+                $amount = round(
+                    (float) $transaction->amount,
+                    2
+                );
+
+                if ($amount <= 0) {
+                    continue;
+                }
+
+                $user = User::lockForUpdate()
+                    ->find($transaction->user_id);
+
+                if (!$user) {
+                    throw new Exception(
+                        'User for chargeback transaction not found.'
+                    );
+                }
+
+                $reversalId =
+                    $transaction->external_transaction_id .
+                    '_reversal';
+
+                $this->walletService->reverse(
+                    $user,
+                    $amount,
+                    'Monlix chargeback: ' . $externalTxId,
+                    Transaction::class,
+                    $transaction->id,
+                    $reversalId
+                );
+
+                /*
+                 * Metadata روی reversal transaction.
+                 */
+                $reversalTransaction =
+                    Transaction::where(
+                        'external_transaction_id',
+                        $reversalId
+                    )
+                        ->lockForUpdate()
+                        ->first();
+
+                if (!$reversalTransaction) {
+                    throw new Exception(
+                        'Chargeback reversal transaction was not created.'
+                    );
+                }
+
+                $reversalTransaction->update([
+                    'payment_details' => [
+                        'network' => 'monlix',
+                        'monlix_transaction_id' => $externalTxId,
+                        'original_transaction_id' => $transaction->id,
+                        'original_external_transaction_id' =>
+                            $transaction->external_transaction_id,
+                        'distribution_role' =>
+                            data_get(
+                                $transaction->payment_details,
+                                'distribution_role'
+                            ),
+                        'reversed_amount' => $amount,
+                    ],
+                ]);
+
+                $reversedAmount =
+                    round(
+                        $reversedAmount + $amount,
+                        2
+                    );
+            }
+
+            /*
+             * =====================================================
+             * 4. Verify Chargeback Amount
+             * =====================================================
+             */
+            $originalAmount = round(
+                $transactions->sum(
+                    fn (Transaction $transaction) =>
+                        (float) $transaction->amount
+                ),
+                2
+            );
+
+            if ($reversedAmount !== $originalAmount) {
+                throw new Exception(
+                    'Chargeback amount integrity check failed.'
+                );
+            }
+
+            /*
+             * =====================================================
+             * 5. Log
+             * =====================================================
+             */
+            Log::warning(
+                'Monlix offerwall chargeback completed',
+                [
+                    'external_tx_id' => $externalTxId,
+                    'original_amount'=> $originalAmount,
+                    'reversed_amount'=> $reversedAmount,
+                    'transaction_count' => $transactions->count(),
+                ]
+            );
         });
     }
 }

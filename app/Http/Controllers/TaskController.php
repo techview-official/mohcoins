@@ -30,29 +30,46 @@ class TaskController extends Controller
             ->get();
 
         $taskStatuses = [];
+
         foreach ($tasks as $task) {
             $completedCount = TaskUser::where('user_id', $user->id)
                 ->where('task_id', $task->id)
                 ->where('status', 'completed')
                 ->count();
+
             $hasActiveSession = TaskUser::where('user_id', $user->id)
                 ->where('task_id', $task->id)
                 ->where('status', 'started')
                 ->exists();
-            $isMaxed = ($task->max_per_user > 0 && $completedCount >= $task->max_per_user);
+
+            /*
+             * Monlix offerwall conversions are controlled by
+             * the offerwall network and its postbacks.
+             *
+             * Therefore the generic max_per_user restriction
+             * is not applied here to offerwall tasks.
+             */
+            $isMaxed = (
+                $task->type !== 'offerwall' &&
+                $task->max_per_user > 0 &&
+                $completedCount >= $task->max_per_user
+            );
 
             if ($isMaxed) {
                 continue;
             }
 
             $taskStatuses[$task->id] = [
-                'completedCount'  => $completedCount,
-                'hasActiveSession'=> $hasActiveSession,
-                'isMaxed'         => false,
+                'completedCount'   => $completedCount,
+                'hasActiveSession' => $hasActiveSession,
+                'isMaxed'          => false,
             ];
         }
 
-        return view('tasks.index', compact('tasks', 'taskStatuses', 'user'));
+        return view(
+            'tasks.index',
+            compact('tasks', 'taskStatuses', 'user')
+        );
     }
 
     /**
@@ -66,6 +83,23 @@ class TaskController extends Controller
             abort(404);
         }
 
+        /*
+         * Offerwall tasks do not use TaskSession.
+         *
+         * The actual offerwall session is created by
+         * GlobalTaskController::redirectToOfferwall()
+         * using OfferwallTracking.
+         */
+        if ($task->type === 'offerwall') {
+            return redirect()->route(
+                'tasks.offerwall.redirect',
+                $task
+            );
+        }
+
+        /*
+         * Existing flow for video/click/survey remains unchanged.
+         */
         $session = $user->taskSessions()
             ->where('task_id', $task->id)
             ->where('status', 'active')
@@ -75,7 +109,10 @@ class TaskController extends Controller
             return redirect()->route('tasks.start', $task);
         }
 
-        return view('tasks.show', compact('task', 'session'));
+        return view(
+            'tasks.show',
+            compact('task', 'session')
+        );
     }
 
     /**
@@ -86,7 +123,19 @@ class TaskController extends Controller
         $user = Auth::user();
 
         if ($task->status !== 'active') {
-            return back()->withErrors(['task' => 'This task is not active.']);
+            return back()->withErrors([
+                'task' => 'This task is not active.'
+            ]);
+        }
+
+        /*
+         * Offerwall tasks do not use TaskSession.
+         */
+        if ($task->type === 'offerwall') {
+            return redirect()->route(
+                'tasks.offerwall.redirect',
+                $task
+            );
         }
 
         $completedCount = $user->taskSubmissions()
@@ -94,9 +143,13 @@ class TaskController extends Controller
             ->where('status', 'completed')
             ->count();
 
-        if ($task->max_per_user && $completedCount >= $task->max_per_user) {
+        if (
+            $task->max_per_user &&
+            $completedCount >= $task->max_per_user
+        ) {
             return back()->withErrors([
-                'task' => 'You have reached the maximum attempts for this task.'
+                'task' =>
+                    'You have reached the maximum attempts for this task.'
             ]);
         }
 
@@ -107,7 +160,8 @@ class TaskController extends Controller
             'started_at' => now(),
         ]);
 
-        return redirect()->route('tasks.show', $task)
+        return redirect()
+            ->route('tasks.show', $task)
             ->with('session_token', $session->session_token)
             ->with('success', 'Task started successfully.');
     }
@@ -118,6 +172,16 @@ class TaskController extends Controller
     public function submit(Request $request, TaskSession $session)
     {
         $user = Auth::user();
+
+        /*
+         * Offerwall tasks should never reach this method.
+         */
+        if ($session->task?->type === 'offerwall') {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Offerwall tasks use the offerwall postback system.'
+            ], 422);
+        }
 
         if ($session->user_id !== $user->id) {
             abort(403, 'Unauthorized access.');
@@ -131,6 +195,7 @@ class TaskController extends Controller
         }
 
         $task = $session->task;
+
         if (!$task || $task->status !== 'active') {
             return response()->json([
                 'status'  => 'error',
@@ -139,29 +204,52 @@ class TaskController extends Controller
         }
 
         $validated = $request->validate([
-            'proof_data'         => $task->requires_proof ? 'required|string|max:5000' : 'nullable|string|max:5000',
-            'device_fingerprint' => 'nullable|string|max:255',
-            'watch_seconds'      => 'nullable|integer|min:0',
+            'proof_data' =>
+                $task->requires_proof
+                    ? 'required|string|max:5000'
+                    : 'nullable|string|max:5000',
+
+            'device_fingerprint' =>
+                'nullable|string|max:255',
+
+            'watch_seconds' =>
+                'nullable|integer|min:0',
         ]);
 
-        // Video task minimum watch time check
+        /*
+         * Video task minimum watch time check.
+         */
         if ($task->min_watch_seconds > 0) {
             $watched = $validated['watch_seconds'] ?? 0;
+
             if ($watched < $task->min_watch_seconds) {
                 return response()->json([
                     'status'  => 'error',
-                    'message' => "You must watch at least {$task->min_watch_seconds} seconds of the video."
+                    'message' =>
+                        "You must watch at least {$task->min_watch_seconds} seconds of the video."
                 ], 422);
             }
-            $session->update(['watch_seconds' => $watched]);
+
+            $session->update([
+                'watch_seconds' => $watched
+            ]);
         }
 
         try {
-            $taskUser = $this->rewardService->completeTask($task, $user, [
-                'proof_data'         => $validated['proof_data'] ?? null,
-                'device_fingerprint' => $validated['device_fingerprint'] ?? null,
-                'task_session_id'    => $session->id,
-            ]);
+            $taskUser = $this->rewardService->completeTask(
+                $task,
+                $user,
+                [
+                    'proof_data' =>
+                        $validated['proof_data'] ?? null,
+
+                    'device_fingerprint' =>
+                        $validated['device_fingerprint'] ?? null,
+
+                    'task_session_id' =>
+                        $session->id,
+                ]
+            );
 
             $session->update([
                 'status'       => 'completed',
@@ -170,9 +258,11 @@ class TaskController extends Controller
 
             return response()->json([
                 'status'  => 'success',
-                'message' => 'Congratulations! The reward has been added to your wallet.',
+                'message' =>
+                    'Congratulations! The reward has been added to your wallet.',
                 'reward'  => $taskUser->reward_earned,
             ]);
+
         } catch (\Exception $e) {
             return response()->json([
                 'status'  => 'error',
@@ -212,7 +302,8 @@ class TaskController extends Controller
 
         $task = Task::create($validated);
 
-        return redirect()->route('admin.tasks.create')
+        return redirect()
+            ->route('admin.tasks.create')
             ->with('success', 'New task created successfully.');
     }
 
@@ -229,6 +320,9 @@ class TaskController extends Controller
             ->latest('submitted_at')
             ->get();
 
-        return view('tasks.history', compact('completedTasks'));
+        return view(
+            'tasks.history',
+            compact('completedTasks')
+        );
     }
 }

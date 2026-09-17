@@ -12,16 +12,87 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('offerwall_trackings', function (Blueprint $table) {
+
             $table->id();
+
+            /*
+            |--------------------------------------------------------------------------
+            | Monlix Sub ID
+            |--------------------------------------------------------------------------
+            |
+            | This ID is sent to Monlix as "subId".
+            | It identifies the user's offerwall tracking/session.
+            |
+            */
             $table->string('tracking_id', 64)->unique();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-            $table->foreignId('task_id')->constrained('tasks')->cascadeOnDelete();
+
+            /*
+            |--------------------------------------------------------------------------
+            | User
+            |--------------------------------------------------------------------------
+            */
+            $table->foreignId('user_id')
+                ->constrained('users')
+                ->cascadeOnDelete();
+
+            /*
+            |--------------------------------------------------------------------------
+            | Offerwall Task
+            |--------------------------------------------------------------------------
+            */
+            $table->foreignId('task_id')
+                ->constrained('tasks')
+                ->cascadeOnDelete();
+
+            /*
+            |--------------------------------------------------------------------------
+            | Offerwall Network
+            |--------------------------------------------------------------------------
+            */
             $table->string('network', 50);
-            $table->string('status')->default('pending');
-            $table->decimal('expected_reward', 15, 2)->nullable();
-            $table->string('external_transaction_id')->nullable()->unique();
+
+            /*
+            |--------------------------------------------------------------------------
+            | Tracking Status
+            |--------------------------------------------------------------------------
+            |
+            | This is NOT the status of an individual Monlix conversion.
+            |
+            | Example:
+            |
+            | pending  = tracking/session is active
+            | completed = tracking/session has ended/been closed
+            |
+            | Individual conversions are tracked through transactions.
+            |
+            */
+            $table->string('status', 20)
+                ->default('pending');
+
+            /*
+            |--------------------------------------------------------------------------
+            | Expected Reward
+            |--------------------------------------------------------------------------
+            |
+            | Optional value for the tracking/session.
+            | It is NOT the authoritative financial record.
+            |
+            | Actual payouts are stored in transactions.
+            |
+            */
+            $table->decimal('expected_reward', 15, 2)
+                ->nullable();
+
             $table->timestamps();
 
+            /*
+            |--------------------------------------------------------------------------
+            | Indexes
+            |--------------------------------------------------------------------------
+            */
+            $table->index('user_id');
+            $table->index('task_id');
+            $table->index('network');
             $table->index('status');
         });
     }

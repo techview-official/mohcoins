@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 use App\Models\Task;
 use App\Models\TaskUser;
 use App\Models\OfferwallTracking;
 use App\Services\MonlixService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class GlobalTaskController extends Controller
 {
@@ -16,11 +17,13 @@ class GlobalTaskController extends Controller
         Request $request,
         Task $task,
         MonlixService $monlixService
-    )
-    {
+    ) {
         $user = Auth::user();
 
-        if ($task->type !== 'offerwall' || $task->status !== 'active') {
+        if (
+            $task->type !== 'offerwall' ||
+            $task->status !== 'active'
+        ) {
             abort(404);
         }
 
@@ -29,7 +32,10 @@ class GlobalTaskController extends Controller
             ->where('status', 'completed')
             ->count();
 
-        if ($task->max_per_user && $completedCount >= $task->max_per_user) {
+        if (
+            $task->max_per_user &&
+            $completedCount >= $task->max_per_user
+        ) {
             return back()->withErrors([
                 'task' => 'You have reached the maximum attempts for this offer.'
             ]);
@@ -38,22 +44,33 @@ class GlobalTaskController extends Controller
         $trackingId = 'off_' . Str::uuid()->getHex();
 
         OfferwallTracking::create([
-            'tracking_id'     => $trackingId,
-            'user_id'         => $user->id,
-            'task_id'         => $task->id,
-            'network'         => 'monlix',
+            'tracking_id' => $trackingId,
+            'user_id' => $user->id,
+            'task_id' => $task->id,
+            'network' => 'monlix',
             'expected_reward' => null,
-            'status'          => 'pending',
+            'status' => 'pending',
         ]);
 
         try {
+
             $url = $monlixService->buildOfferwallUrl(
                 $user,
                 $trackingId
             );
+
         } catch (\Throwable $e) {
+
+            Log::error('Failed to build Monlix offerwall URL.', [
+                'user_id' => $user->id,
+                'task_id' => $task->id,
+                'tracking_id' => $trackingId,
+                'error' => $e->getMessage(),
+                'exception' => get_class($e),
+            ]);
+
             return back()->withErrors([
-                'task' => $e->getMessage()
+                'task' => 'The offerwall is temporarily unavailable. Please try again later.'
             ]);
         }
 
