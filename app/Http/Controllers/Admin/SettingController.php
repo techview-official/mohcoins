@@ -114,43 +114,63 @@ class SettingController extends Controller
 
     public function saveOfferwall(Request $request)
     {
+        /*
+        |--------------------------------------------------------------------------
+        | Basic validation
+        |--------------------------------------------------------------------------
+        */
+
         $validated = $request->validate([
-            'code' => 'required|string|in:monlix',
-            'app_id' => 'required|string|max:255',
+            'code' => 'required|string|in:monlix,cpalead',
+            'app_id' => 'nullable|string|max:255',
+            'slug' => 'nullable|string|max:255',
             'secret' => 'nullable|string|max:255',
             'ips' => 'nullable|string',
             'is_active' => 'nullable|boolean',
         ]);
 
+        $code = $validated['code'];
+
         /*
         |--------------------------------------------------------------------------
-        | دریافت تنظیمات فعلی
+        | Get existing configuration
         |--------------------------------------------------------------------------
         |
-        | Secret قبلی را به Blade ارسال نمی‌کنیم.
-        | فقط اینجا، سمت سرور، آن را برای حفظ در صورت خالی بودن
-        | Secret جدید استفاده می‌کنیم.
+        | The existing secret is never sent to the Blade view.
+        | If the admin leaves the secret field empty while editing,
+        | the previous secret is preserved.
         |
         */
 
-        $existingConfig = SettingService::getOfferwallNetwork(
-            $validated['code']
-        );
+        $existingConfig = SettingService::getOfferwallNetwork($code);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Validate network-specific configuration
+        |--------------------------------------------------------------------------
+        */
+
+        if ($code === 'monlix' && empty(trim((string) ($validated['app_id'] ?? '')))) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Monlix App ID is required.'
+            ], 422);
+        }
+
+        if ($code === 'cpalead' && empty(trim((string) ($validated['slug'] ?? '')))) {
+            return response()->json([
+                'success' => false,
+                'message' => 'CPAlead Offerwall Slug is required.'
+            ], 422);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Secret / Password
+        |--------------------------------------------------------------------------
+        */
 
         $newSecret = trim((string) ($validated['secret'] ?? ''));
-
-        /*
-        |--------------------------------------------------------------------------
-        | Secret Key
-        |--------------------------------------------------------------------------
-        |
-        | هنگام ایجاد شبکه جدید، Secret حتماً باید وارد شود.
-        |
-        | هنگام ویرایش:
-        | - اگر Secret جدید وارد شده باشد → جایگزین قبلی می‌شود.
-        | - اگر خالی باشد → Secret قبلی حفظ می‌شود.
-        |
-        */
 
         if ($newSecret === '') {
 
@@ -160,7 +180,9 @@ class SettingController extends Controller
             ) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Monlix Secret Key is required.'
+                    'message' => $code === 'cpalead'
+                        ? 'CPAlead Postback Password is required.'
+                        : 'Monlix Secret Key is required.'
                 ], 422);
             }
 
@@ -184,36 +206,61 @@ class SettingController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | ساخت Configuration
+        | Build network configuration
         |--------------------------------------------------------------------------
         */
 
-        $config = [
-            'app_id' => trim($validated['app_id']),
+        if ($code === 'monlix') {
 
-            'secret' => $newSecret,
+            $config = [
+                'app_id' => trim($validated['app_id']),
 
-            'ips' => $ips,
+                'secret' => $newSecret,
 
-            'is_active' => (bool) (
-                $validated['is_active'] ?? false
-            ),
-        ];
+                'ips' => $ips,
+
+                'is_active' => (bool) (
+                    $validated['is_active'] ?? false
+                ),
+            ];
+
+        } else {
+
+            /*
+            |--------------------------------------------------------------------------
+            | CPAlead
+            |--------------------------------------------------------------------------
+            */
+
+            $config = [
+                'slug' => trim($validated['slug']),
+
+                'secret' => $newSecret,
+
+                'ips' => $ips,
+
+                'is_active' => (bool) (
+                    $validated['is_active'] ?? false
+                ),
+            ];
+        }
 
         /*
         |--------------------------------------------------------------------------
-        | ذخیره تنظیمات Monlix
+        | Save Offerwall configuration
         |--------------------------------------------------------------------------
         */
 
         SettingService::saveOfferwallNetwork(
-            $validated['code'],
+            $code,
             $config
         );
 
         return response()->json([
             'success' => true,
-            'message' => 'Monlix configuration saved successfully.'
+            'message' => $code === 'cpalead'
+                ? 'CPAlead configuration saved successfully.'
+                : 'Monlix configuration saved successfully.'
         ]);
     }
 

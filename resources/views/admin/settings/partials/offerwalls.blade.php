@@ -34,6 +34,9 @@
 
                 @php
                     $config = $network['config'] ?? [];
+
+                    $code = $network['code'] ?? '';
+
                     $isActive = $config['is_active'] ?? false;
 
                     $secret = $config['secret'] ?? '';
@@ -55,12 +58,34 @@
                         <i class="fa-solid fa-layer-group card-avatar-icon"></i>
 
                         <h3>
-                            {{ strtoupper($network['code']) }}
+                            {{ strtoupper($code) }}
                         </h3>
                     </div>
 
                     <!-- جزئیات -->
                     <div class="card-details">
+
+                        @if($code === 'cpalead')
+
+                            <div class="detail-item">
+                                <span>Slug:</span>
+
+                                <strong>
+                                    {{ $config['slug'] ?? 'N/A' }}
+                                </strong>
+                            </div>
+
+                        @elseif($code === 'monlix')
+
+                            <div class="detail-item">
+                                <span>App ID:</span>
+
+                                <strong>
+                                    {{ $config['app_id'] ?? 'N/A' }}
+                                </strong>
+                            </div>
+
+                        @endif
 
                         <div class="detail-item">
                             <span>Secret Key:</span>
@@ -80,7 +105,7 @@
                             class="action-btn edit-btn btn-show-edit-form"
                             data-url="{{ route('admin.settings.load', [
                                 'tab' => 'offerwall_form',
-                                'code' => $network['code']
+                                'code' => $code
                             ]) }}"
                         >
                             <i class="fas fa-edit"></i> Edit
@@ -89,7 +114,7 @@
                         <form
                             action="{{ route(
                                 'admin.settings.offerwalls.delete',
-                                $network['code']
+                                $code
                             ) }}"
                             method="POST"
                             class="delete-ajax-form"
