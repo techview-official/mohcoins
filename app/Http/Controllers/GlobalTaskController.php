@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Task;
-use App\Models\TaskUser;
 use App\Models\OfferwallTracking;
 use App\Services\SettingService;
 use Illuminate\Http\Request;
@@ -24,20 +23,6 @@ class GlobalTaskController extends Controller
             $task->status !== 'active'
         ) {
             abort(404);
-        }
-
-        $completedCount = TaskUser::where('user_id', $user->id)
-            ->where('task_id', $task->id)
-            ->where('status', 'completed')
-            ->count();
-
-        if (
-            $task->max_per_user &&
-            $completedCount >= $task->max_per_user
-        ) {
-            return back()->withErrors([
-                'task' => 'You have reached the maximum attempts for this offer.'
-            ]);
         }
 
         /*
@@ -109,21 +94,73 @@ class GlobalTaskController extends Controller
             ]);
 
             return back()->withErrors([
-                'task' => 'The offerwall is temporarily unavailable. Please try again later.'
+                'task' =>
+                    'The offerwall is temporarily unavailable. Please try again later.',
             ]);
         }
 
         /*
         |--------------------------------------------------------------------------
-        | Generate unique tracking ID
+        | Find existing tracking
         |--------------------------------------------------------------------------
         |
-        | This ID is sent to the offerwall as "subid".
-        | The same ID is returned by the network in the postback.
+        | Reuse the existing tracking ID for the same:
+        |
+        | user + task + network
+        |
+        | This prevents a new subid from being generated every time
+        | the offerwall is opened.
         |
         */
 
-        $trackingId = 'off_' . Str::uuid()->getHex();
+        try {
+
+            $tracking = OfferwallTracking::where(
+                'user_id',
+                $user->id
+            )
+                ->where('task_id', $task->id)
+                ->where('network', $network)
+                ->latest('id')
+                ->first();
+
+            /*
+            |--------------------------------------------------------------------------
+            | Create tracking only when none exists
+            |--------------------------------------------------------------------------
+            */
+
+            if (!$tracking) {
+
+                $trackingId = 'off_' . Str::uuid()->getHex();
+
+                $tracking = OfferwallTracking::create([
+                    'tracking_id' => $trackingId,
+                    'user_id' => $user->id,
+                    'task_id' => $task->id,
+                    'network' => $network,
+                    'expected_reward' => null,
+                    'status' => 'pending',
+                ]);
+            }
+
+            $trackingId = $tracking->tracking_id;
+
+        } catch (\Throwable $e) {
+
+            Log::error('Failed to initialize offerwall tracking.', [
+                'user_id' => $user->id,
+                'task_id' => $task->id,
+                'network' => $network,
+                'error' => $e->getMessage(),
+                'exception' => get_class($e),
+            ]);
+
+            return back()->withErrors([
+                'task' =>
+                    'The offerwall is temporarily unavailable. Please try again later.',
+            ]);
+        }
 
         /*
         |--------------------------------------------------------------------------
@@ -170,43 +207,8 @@ class GlobalTaskController extends Controller
             ]);
 
             return back()->withErrors([
-                'task' => 'The offerwall is temporarily unavailable. Please try again later.'
-            ]);
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Create tracking record
-        |--------------------------------------------------------------------------
-        |
-        | The record is created only after the URL has been successfully built.
-        |
-        */
-
-        try {
-
-            OfferwallTracking::create([
-                'tracking_id' => $trackingId,
-                'user_id' => $user->id,
-                'task_id' => $task->id,
-                'network' => $network,
-                'expected_reward' => null,
-                'status' => 'pending',
-            ]);
-
-        } catch (\Throwable $e) {
-
-            Log::error('Failed to create offerwall tracking.', [
-                'user_id' => $user->id,
-                'task_id' => $task->id,
-                'tracking_id' => $trackingId,
-                'network' => $network,
-                'error' => $e->getMessage(),
-                'exception' => get_class($e),
-            ]);
-
-            return back()->withErrors([
-                'task' => 'The offerwall is temporarily unavailable. Please try again later.'
+                'task' =>
+                    'The offerwall is temporarily unavailable. Please try again later.',
             ]);
         }
 

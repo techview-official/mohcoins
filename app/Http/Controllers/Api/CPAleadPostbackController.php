@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\OfferwallAlreadyProcessedException;
 use App\Http\Controllers\Controller;
 use App\Models\OfferwallTracking;
 use App\Models\Setting;
+use App\Models\Transaction;
 use App\Services\TaskRewardService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -34,6 +36,7 @@ class CPAleadPostbackController extends Controller
         $config = Setting::get('offerwall_cpalead');
 
         if (!$config) {
+
             Log::error(
                 'CPAlead postback rejected: configuration not found.'
             );
@@ -49,6 +52,7 @@ class CPAleadPostbackController extends Controller
         }
 
         if (!is_array($config)) {
+
             Log::error(
                 'CPAlead postback rejected: invalid configuration.'
             );
@@ -65,6 +69,7 @@ class CPAleadPostbackController extends Controller
          * =====================================================
          */
         if (empty($config['is_active'])) {
+
             Log::warning(
                 'CPAlead postback rejected: network inactive.'
             );
@@ -77,15 +82,71 @@ class CPAleadPostbackController extends Controller
 
         /*
          * =====================================================
-         * 3. Validate Postback Password
+         * 3. Optional IP Whitelist
          * =====================================================
          *
-         * CPAlead sends:
+         * IP inside the CPAlead parameter ip_address is not
+         * trusted for authentication.
          *
-         * password={password}
-         *
-         * The password must match the secret stored in our
-         * database.
+         * The real incoming request IP is obtained from Laravel.
+         */
+        $allowedIps = $config['ips'] ?? [];
+
+        if (is_string($allowedIps)) {
+
+            $allowedIps = array_filter(
+                array_map(
+                    'trim',
+                    explode(',', $allowedIps)
+                )
+            );
+        }
+
+        if (!is_array($allowedIps)) {
+            $allowedIps = [];
+        }
+
+        $allowedIps = array_values(
+            array_filter(
+                $allowedIps,
+                fn ($ip) => filter_var(
+                    $ip,
+                    FILTER_VALIDATE_IP
+                )
+            )
+        );
+
+        $requestIp = $request->ip();
+
+        if (
+            !empty($allowedIps) &&
+            (
+                !$requestIp ||
+                !in_array(
+                    $requestIp,
+                    $allowedIps,
+                    true
+                )
+            )
+        ) {
+
+            Log::warning(
+                'CPAlead postback rejected: IP not allowed.',
+                [
+                    'request_ip' => $requestIp,
+                ]
+            );
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized postback source.',
+            ], 403);
+        }
+
+        /*
+         * =====================================================
+         * 4. Validate Postback Password
+         * =====================================================
          */
         $receivedPassword = (string) $request->query(
             'password',
@@ -104,10 +165,11 @@ class CPAleadPostbackController extends Controller
                 $receivedPassword
             )
         ) {
+
             Log::warning(
                 'CPAlead postback rejected: invalid password.',
                 [
-                    'ip' => $request->ip(),
+                    'ip' => $requestIp,
                 ]
             );
 
@@ -119,82 +181,114 @@ class CPAleadPostbackController extends Controller
 
         /*
          * =====================================================
-         * 4. Read CPAlead Parameters
+         * 5. Read CPAlead Parameters
          * =====================================================
          */
-        $subId = trim((string) $request->query(
-            'subid',
-            ''
-        ));
-
-        $leadId = trim((string) $request->query(
-            'lead_id',
-            ''
-        ));
-
-        $campaignId = trim((string) $request->query(
-            'campaign_id',
-            ''
-        ));
-
-        $campaignName = trim((string) $request->query(
-            'campaign_name',
-            ''
-        ));
-
-        $payout = (float) $request->query(
-            'payout',
-            0
+        $subId = trim(
+            (string) $request->query(
+                'subid',
+                ''
+            )
         );
 
-        $eventKey = trim((string) $request->query(
-            'event_key',
-            ''
-        ));
+        $leadId = trim(
+            (string) $request->query(
+                'lead_id',
+                ''
+            )
+        );
 
-        $eventName = trim((string) $request->query(
-            'event_name',
-            ''
-        ));
+        $campaignId = trim(
+            (string) $request->query(
+                'campaign_id',
+                ''
+            )
+        );
+
+        $campaignName = trim(
+            (string) $request->query(
+                'campaign_name',
+                ''
+            )
+        );
+
+        $payoutRaw = trim(
+            (string) $request->query(
+                'payout',
+                ''
+            )
+        );
+
+        $eventKey = trim(
+            (string) $request->query(
+                'event_key',
+                ''
+            )
+        );
+
+        $eventName = trim(
+            (string) $request->query(
+                'event_name',
+                ''
+            )
+        );
 
         $eventPayout = $request->query(
             'event_payout'
         );
 
-        $countryIso = trim((string) $request->query(
-            'country_iso',
-            ''
-        ));
+        $countryIso = trim(
+            (string) $request->query(
+                'country_iso',
+                ''
+            )
+        );
 
-        $ipAddress = trim((string) $request->query(
-            'ip_address',
-            ''
-        ));
+        /*
+         * This IP is only CPAlead-reported metadata.
+         * It is NOT used as the authentication IP.
+         */
+        $cpaleadIpAddress = trim(
+            (string) $request->query(
+                'ip_address',
+                ''
+            )
+        );
 
-        $gatewayId = trim((string) $request->query(
-            'gateway_id',
-            ''
-        ));
+        $gatewayId = trim(
+            (string) $request->query(
+                'gateway_id',
+                ''
+            )
+        );
 
         /*
          * =====================================================
-         * 5. Validate Required Parameters
+         * 6. Validate Required Parameters
          * =====================================================
          */
-        if ($subId === '') {
+        if (
+            $subId === '' ||
+            strlen($subId) > 64
+        ) {
+
             Log::warning(
-                'CPAlead postback rejected: missing subid.'
+                'CPAlead postback rejected: invalid subid.'
             );
 
             return response()->json([
                 'success' => false,
-                'message' => 'Missing subid.',
+                'message' => 'Invalid subid.',
             ], 400);
         }
 
-        if ($leadId === '') {
+        if (
+            $leadId === '' ||
+            strlen($leadId) > 255
+        ) {
+
             Log::warning(
-                'CPAlead postback rejected: missing lead_id.',
+                'CPAlead postback rejected: invalid lead_id.',
                 [
                     'subid' => $subId,
                 ]
@@ -202,13 +296,41 @@ class CPAleadPostbackController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Missing lead_id.',
+                'message' => 'Invalid lead_id.',
             ], 400);
         }
 
-        if ($payout <= 0) {
+        /*
+         * Validate payout before converting it to float.
+         */
+        if (
+            $payoutRaw === '' ||
+            !is_numeric($payoutRaw)
+        ) {
+
             Log::warning(
                 'CPAlead postback rejected: invalid payout.',
+                [
+                    'subid' => $subId,
+                    'lead_id' => $leadId,
+                ]
+            );
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid payout.',
+            ], 400);
+        }
+
+        $payout = round(
+            (float) $payoutRaw,
+            2
+        );
+
+        if ($payout <= 0) {
+
+            Log::warning(
+                'CPAlead postback rejected: non-positive payout.',
                 [
                     'subid' => $subId,
                     'lead_id' => $leadId,
@@ -224,14 +346,11 @@ class CPAleadPostbackController extends Controller
 
         /*
          * =====================================================
-         * 6. Find Offerwall Tracking
+         * 7. Find Offerwall Tracking
          * =====================================================
          *
-         * CPAlead receives our tracking_id as:
-         *
-         * ?subid=off_xxxxxxxxx
-         *
-         * Therefore subid maps to tracking_id.
+         * CPAlead sends back the same subid that we supplied
+         * when opening the Offerwall.
          */
         $tracking = OfferwallTracking::where(
             'tracking_id',
@@ -244,6 +363,7 @@ class CPAleadPostbackController extends Controller
             ->first();
 
         if (!$tracking) {
+
             Log::warning(
                 'CPAlead postback rejected: tracking not found.',
                 [
@@ -260,84 +380,241 @@ class CPAleadPostbackController extends Controller
 
         /*
          * =====================================================
-         * 7. Build Conversion Metadata
+         * 8. Verify Tracking User
+         * =====================================================
+         */
+        if (!$tracking->user) {
+
+            Log::error(
+                'CPAlead postback rejected: tracking user not found.',
+                [
+                    'tracking_id' =>
+                        $tracking->tracking_id,
+
+                    'tracking_record_id' =>
+                        $tracking->id,
+
+                    'lead_id' =>
+                        $leadId,
+                ]
+            );
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Tracking user not found.',
+            ], 404);
+        }
+
+        /*
+         * =====================================================
+         * 9. Duplicate Protection
          * =====================================================
          *
-         * TaskRewardService is responsible for the financial
-         * transaction.
+         * lead_id is the unique conversion reference.
          *
-         * CPAlead-specific information is kept here for logging
-         * and transaction metadata.
+         * We use:
+         *
+         *     {lead_id}_user
+         *
+         * as the main financial duplicate key.
+         */
+        $externalUserTransactionId =
+            $leadId . '_user';
+
+        $alreadyProcessed = Transaction::where(
+            'external_transaction_id',
+            $externalUserTransactionId
+        )->exists();
+
+        if ($alreadyProcessed) {
+
+            Log::info(
+                'CPAlead duplicate postback ignored.',
+                [
+                    'tracking_id' =>
+                        $tracking->tracking_id,
+
+                    'lead_id' =>
+                        $leadId,
+                ]
+            );
+
+            /*
+             * Duplicate postback is successfully handled.
+             *
+             * HTTP 200 prevents unnecessary retry.
+             */
+            return response()->json([
+                'success' => true,
+                'message' => 'Duplicate postback ignored.',
+            ], 200);
+        }
+
+        /*
+         * =====================================================
+         * 10. Build CPAlead Metadata
+         * =====================================================
+         *
+         * This metadata is passed directly into
+         * TaskRewardService.
          */
         $conversionMetadata = [
-            'campaign_id' => $campaignId,
-            'campaign_name' => $campaignName,
-            'event_key' => $eventKey,
-            'event_name' => $eventName,
-            'event_payout' => $eventPayout,
-            'country_iso' => $countryIso,
-            'ip_address' => $ipAddress,
-            'gateway_id' => $gatewayId,
+            'cpalead' => [
+                'campaign_id' =>
+                    $campaignId,
+
+                'campaign_name' =>
+                    $campaignName,
+
+                'event_key' =>
+                    $eventKey,
+
+                'event_name' =>
+                    $eventName,
+
+                'event_payout' =>
+                    $eventPayout,
+
+                'country_iso' =>
+                    $countryIso,
+
+                /*
+                 * CPAlead-reported IP.
+                 *
+                 * Metadata only.
+                 */
+                'cpalead_ip_address' =>
+                    $cpaleadIpAddress,
+
+                /*
+                 * Real HTTP request IP.
+                 */
+                'postback_ip' =>
+                    $requestIp,
+
+                'gateway_id' =>
+                    $gatewayId,
+            ],
         ];
 
         /*
          * =====================================================
-         * 8. Log Incoming Postback
+         * 11. Log Incoming Postback
          * =====================================================
          */
         Log::info(
             'CPAlead postback received.',
             [
-                'tracking_id' => $tracking->tracking_id,
-                'tracking_record_id' => $tracking->id,
-                'lead_id' => $leadId,
-                'payout' => $payout,
-                'campaign_id' => $campaignId,
-                'event_key' => $eventKey,
-                'event_name' => $eventName,
+                'tracking_id' =>
+                    $tracking->tracking_id,
+
+                'tracking_record_id' =>
+                    $tracking->id,
+
+                'user_id' =>
+                    $tracking->user_id,
+
+                'task_id' =>
+                    $tracking->task_id,
+
+                'lead_id' =>
+                    $leadId,
+
+                'payout' =>
+                    $payout,
+
+                'campaign_id' =>
+                    $campaignId,
+
+                'event_key' =>
+                    $eventKey,
+
+                'event_name' =>
+                    $eventName,
             ]
         );
 
         /*
          * =====================================================
-         * 9. Complete Offerwall Conversion
+         * 12. Complete Conversion
          * =====================================================
          *
-         * lead_id becomes our external transaction ID.
+         * TaskRewardService performs the complete financial
+         * operation inside one database transaction:
          *
-         * TaskRewardService then creates:
+         * User      = 70%
+         * Referral  = 10%
+         * Platform  = 20%
          *
-         * {lead_id}_user
-         * {lead_id}_referral
-         * {lead_id}_platform
+         * If referral cannot be paid:
+         *
+         * User      = 70%
+         * Referral  = 0%
+         * Platform  = 30%
+         *
+         * CPAlead metadata is stored by the service together
+         * with the financial transaction.
          */
         try {
 
             $this->taskRewardService->completeOfferwallTask(
                 $tracking,
                 $payout,
-                $leadId
+                $leadId,
+                $conversionMetadata
             );
+
+        } catch (
+            OfferwallAlreadyProcessedException $e
+        ) {
+
+            /*
+             * Race condition / concurrent duplicate.
+             *
+             * The other request has already processed this
+             * lead_id.
+             */
+            Log::info(
+                'CPAlead concurrent duplicate ignored.',
+                [
+                    'tracking_id' =>
+                        $tracking->tracking_id,
+
+                    'lead_id' =>
+                        $leadId,
+                ]
+            );
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Duplicate postback ignored.',
+            ], 200);
 
         } catch (Throwable $e) {
 
             Log::error(
                 'CPAlead postback processing failed.',
                 [
-                    'tracking_id' => $tracking->tracking_id,
-                    'lead_id' => $leadId,
-                    'payout' => $payout,
-                    'error' => $e->getMessage(),
+                    'tracking_id' =>
+                        $tracking->tracking_id,
+
+                    'lead_id' =>
+                        $leadId,
+
+                    'payout' =>
+                        $payout,
+
+                    'error' =>
+                        $e->getMessage(),
+
+                    'exception' =>
+                        get_class($e),
                 ]
             );
 
             /*
-             * Return 500 so CPAlead can retry the postback.
-             *
-             * We do NOT return 200 for a real processing failure,
-             * because doing so could cause the conversion to be
-             * considered delivered while our wallet transaction
-             * was not completed.
+             * Processing failure must return 500 so CPAlead
+             * can retry the postback.
              */
             return response()->json([
                 'success' => false,
@@ -347,72 +624,17 @@ class CPAleadPostbackController extends Controller
 
         /*
          * =====================================================
-         * 10. Save CPAlead Metadata
+         * 13. Success
          * =====================================================
          *
-         * The financial transactions were already created by
-         * TaskRewardService.
+         * At this point:
          *
-         * We attach CPAlead-specific information to all three
-         * transactions belonging to this conversion.
-         */
-        try {
-
-            $transactionIds = [
-                $leadId . '_user',
-                $leadId . '_referral',
-                $leadId . '_platform',
-            ];
-
-            $transactions =
-                \App\Models\Transaction::whereIn(
-                    'external_transaction_id',
-                    $transactionIds
-                )->get();
-
-            foreach ($transactions as $transaction) {
-
-                $paymentDetails =
-                    $transaction->payment_details ?? [];
-
-                $transaction->update([
-                    'payment_details' => array_merge(
-                        $paymentDetails,
-                        [
-                            'cpalead' =>
-                                $conversionMetadata,
-                        ]
-                    ),
-                ]);
-            }
-
-        } catch (Throwable $e) {
-
-            /*
-             * The financial transaction has already succeeded.
-             *
-             * Do not reverse it here just because metadata logging
-             * failed.
-             *
-             * Log the problem for investigation.
-             */
-            Log::error(
-                'CPAlead metadata update failed after successful reward.',
-                [
-                    'tracking_id' => $tracking->tracking_id,
-                    'lead_id' => $leadId,
-                    'error' => $e->getMessage(),
-                ]
-            );
-        }
-
-        /*
-         * =====================================================
-         * 11. Return HTTP 200
-         * =====================================================
-         *
-         * CPAlead recommends returning a normal HTTP 2xx quickly
-         * after successful processing.
+         * - User wallet was credited.
+         * - TaskUser was created.
+         * - Referral was processed or redirected.
+         * - Platform wallet was credited.
+         * - Transaction metadata was stored.
+         * - Database transaction was committed.
          */
         return response()->json([
             'success' => true,

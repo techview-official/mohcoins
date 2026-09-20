@@ -2,17 +2,17 @@
 
 namespace App\Services;
 
-use App\Models\Task;
-use App\Models\TaskUser;
-use App\Models\User;
-use App\Models\OfferwallTracking;
-use App\Models\Setting;
-use App\Models\Transaction;
 use App\Exceptions\OfferwallAlreadyProcessedException;
 use App\Exceptions\ReferralCommissionException;
+use App\Models\OfferwallTracking;
+use App\Models\Setting;
+use App\Models\Task;
+use App\Models\TaskUser;
+use App\Models\Transaction;
+use App\Models\User;
+use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Exception;
 
 class TaskRewardService
 {
@@ -30,9 +30,14 @@ class TaskRewardService
     /**
      * Complete an Offerwall conversion.
      *
-     * A single OfferwallTracking can have multiple conversions.
+     * A single OfferwallTracking can receive multiple conversions.
      *
-     * Each conversion uses its own external transaction ID.
+     * Each conversion is identified by its own external
+     * transaction ID (for example CPAlead lead_id).
+     *
+     * Offerwall limits such as max_per_user, daily_limit,
+     * total_limit and completed_count are intentionally NOT
+     * enforced here. CPAlead controls the available offers.
      */
     public function completeOfferwallTask(
         OfferwallTracking $tracking,
@@ -64,8 +69,12 @@ class TaskRewardService
              * =====================================================
              * 1. Duplicate Protection
              * =====================================================
+             *
+             * The same CPAlead lead_id must never be credited twice.
+             *
+             * The database also has a UNIQUE constraint on
+             * transactions.external_transaction_id.
              */
-
             $userTransactionId =
                 $externalTxId . '_user';
 
@@ -84,8 +93,11 @@ class TaskRewardService
              * =====================================================
              * 2. Lock Tracking
              * =====================================================
+             *
+             * Tracking represents the user's Offerwall session.
+             *
+             * One tracking can receive multiple conversions.
              */
-
             $freshTracking = OfferwallTracking::lockForUpdate()
                 ->find($tracking->id);
 
@@ -95,7 +107,10 @@ class TaskRewardService
                 );
             }
 
-            if (empty($freshTracking->network)) {
+            if (
+                $freshTracking->network === '' ||
+                $freshTracking->network === null
+            ) {
                 throw new Exception(
                     'Invalid offerwall network.'
                 );
@@ -106,7 +121,6 @@ class TaskRewardService
              * 3. User and Task
              * =====================================================
              */
-
             $user = $freshTracking->user;
             $task = $freshTracking->task;
 
@@ -132,8 +146,13 @@ class TaskRewardService
              * =====================================================
              * 4. Lock Task
              * =====================================================
+             *
+             * The task itself is locked so its configuration cannot
+             * change while this conversion is being processed.
+             *
+             * We do NOT use its max_per_user, daily_limit,
+             * total_limit or completed_count for Offerwall.
              */
-
             $lockedTask = Task::lockForUpdate()
                 ->find($task->id);
 
@@ -151,55 +170,9 @@ class TaskRewardService
 
             /*
              * =====================================================
-             * 5. Total Limit
+             * 5. Commission Settings
              * =====================================================
              */
-
-            if (
-                $lockedTask->total_limit !== null &&
-                $lockedTask->completed_count >=
-                    $lockedTask->total_limit
-            ) {
-                throw new Exception(
-                    'This task has reached its total limit.'
-                );
-            }
-
-            /*
-             * =====================================================
-             * 6. Daily Limit
-             * =====================================================
-             */
-
-            if ($lockedTask->daily_limit !== null) {
-
-                $todayCompleted = TaskUser::where(
-                    'task_id',
-                    $lockedTask->id
-                )
-                    ->where('status', 'completed')
-                    ->whereDate(
-                        'submitted_at',
-                        now()->toDateString()
-                    )
-                    ->count();
-
-                if (
-                    $todayCompleted >=
-                    $lockedTask->daily_limit
-                ) {
-                    throw new Exception(
-                        'The daily limit for this task has been reached.'
-                    );
-                }
-            }
-
-            /*
-             * =====================================================
-             * 7. Commission Settings
-             * =====================================================
-             */
-
             $userPercent = (float) Setting::get(
                 'user_task_commission_percent',
                 70
@@ -231,10 +204,9 @@ class TaskRewardService
 
             /*
              * =====================================================
-             * 8. Calculate Distribution
+             * 6. Calculate Distribution
              * =====================================================
              */
-
             $userAmount = round(
                 $payout * ($userPercent / 100),
                 2
@@ -264,14 +236,15 @@ class TaskRewardService
 
             /*
              * =====================================================
-             * 9. Update Tracking Reward
+             * 7. Update Tracking Reward
              * =====================================================
+             *
+             * expected_reward represents the accumulated payout
+             * received through this tracking session.
              */
-
-            $currentExpectedReward =
-                (float) (
-                    $freshTracking->expected_reward ?? 0
-                );
+            $currentExpectedReward = (float) (
+                $freshTracking->expected_reward ?? 0
+            );
 
             $freshTracking->update([
                 'expected_reward' => round(
@@ -282,16 +255,9 @@ class TaskRewardService
 
             /*
              * =====================================================
-             * 10. Prepare Common Metadata
+             * 8. Common Transaction Metadata
              * =====================================================
-             *
-             * Network-specific metadata is supplied by the
-             * Postback Controller.
-             *
-             * Financial metadata is created here because this
-             * service is the source of truth for the distribution.
              */
-
             $transactionMetadata = array_merge(
                 [
                     'network' =>
@@ -329,10 +295,9 @@ class TaskRewardService
 
             /*
              * =====================================================
-             * 11. Pay User
+             * 9. Pay User
              * =====================================================
              */
-
             $this->walletService->deposit(
                 $user,
                 $userAmount,
@@ -343,13 +308,12 @@ class TaskRewardService
                 $userTransactionId
             );
 
-            $userTransaction =
-                Transaction::where(
-                    'external_transaction_id',
-                    $userTransactionId
-                )
-                    ->lockForUpdate()
-                    ->first();
+            $userTransaction = Transaction::where(
+                'external_transaction_id',
+                $userTransactionId
+            )
+                ->lockForUpdate()
+                ->first();
 
             if (!$userTransaction) {
                 throw new Exception(
@@ -357,28 +321,24 @@ class TaskRewardService
                 );
             }
 
-            $userTransaction->update([
-                'payment_details' => array_merge(
-                    $transactionMetadata,
-                    [
-                        'distribution_role' =>
-                            'user',
-                    ]
-                ),
-            ]);
-
             /*
              * =====================================================
-             * 12. Create TaskUser
+             * 10. Create TaskUser
              * =====================================================
+             *
+             * Offerwall does not use TaskSession.
+             *
+             * Every conversion gets its own TaskUser record.
              */
-
             TaskUser::create([
                 'user_id' =>
                     $user->id,
 
                 'task_id' =>
                     $lockedTask->id,
+
+                'task_session_id' =>
+                    null,
 
                 'status' =>
                     'completed',
@@ -398,10 +358,9 @@ class TaskRewardService
 
             /*
              * =====================================================
-             * 13. Referral
+             * 11. Referral
              * =====================================================
              */
-
             $paidReferralAmount = 0.0;
             $referralTransaction = null;
 
@@ -441,7 +400,6 @@ class TaskRewardService
                      * If referral cannot be paid,
                      * its share goes to the platform.
                      */
-
                     $paidReferralAmount = 0.0;
 
                     $platformAmount = round(
@@ -474,10 +432,9 @@ class TaskRewardService
 
             /*
              * =====================================================
-             * 14. Final Distribution Integrity Check
+             * 12. Final Distribution Integrity Check
              * =====================================================
              */
-
             $distributedAmount = round(
                 $userAmount +
                 $paidReferralAmount +
@@ -492,12 +449,8 @@ class TaskRewardService
             }
 
             /*
-             * Update metadata after final referral result.
-             *
-             * This is important because referral may have failed
-             * and its amount may have moved to platform.
+             * Update final accounting metadata.
              */
-
             $transactionMetadata[
                 'referral_amount'
             ] = $paidReferralAmount;
@@ -514,10 +467,8 @@ class TaskRewardService
             );
 
             /*
-             * User transaction must contain the final accounting
-             * distribution.
+             * Save final metadata on User transaction.
              */
-
             $userTransaction->update([
                 'payment_details' => array_merge(
                     $transactionMetadata,
@@ -530,10 +481,9 @@ class TaskRewardService
 
             /*
              * =====================================================
-             * 15. Update Referral Transaction Metadata
+             * 13. Referral Transaction Metadata
              * =====================================================
              */
-
             if ($referralTransaction) {
 
                 $referralTransaction->update([
@@ -549,10 +499,9 @@ class TaskRewardService
 
             /*
              * =====================================================
-             * 16. Platform Wallet
+             * 14. Platform Wallet
              * =====================================================
              */
-
             $platformTransaction = null;
 
             if ($platformAmount > 0) {
@@ -616,13 +565,11 @@ class TaskRewardService
 
             /*
              * =====================================================
-             * 17. Tracking Status
+             * 15. Keep Tracking Pending
              * =====================================================
              *
-             * A tracking can receive multiple conversions.
-             * Therefore we keep it pending.
+             * One tracking may receive unlimited conversions.
              */
-
             if ($freshTracking->status !== 'pending') {
                 throw new Exception(
                     'Invalid tracking status.'
@@ -631,20 +578,9 @@ class TaskRewardService
 
             /*
              * =====================================================
-             * 18. Increment Task Completion
+             * 16. Log
              * =====================================================
              */
-
-            $lockedTask->increment(
-                'completed_count'
-            );
-
-            /*
-             * =====================================================
-             * 19. Log
-             * =====================================================
-             */
-
             Log::info(
                 'Offerwall conversion completed',
                 [
@@ -707,7 +643,6 @@ class TaskRewardService
              * 1. Lock Tracking
              * =====================================================
              */
-
             $freshTracking = OfferwallTracking::lockForUpdate()
                 ->find($tracking->id);
 
@@ -717,7 +652,10 @@ class TaskRewardService
                 );
             }
 
-            if (empty($freshTracking->network)) {
+            if (
+                $freshTracking->network === '' ||
+                $freshTracking->network === null
+            ) {
                 throw new Exception(
                     'Invalid offerwall network.'
                 );
@@ -728,7 +666,6 @@ class TaskRewardService
              * 2. Find Original Transactions
              * =====================================================
              */
-
             $transactionIds = [
                 $externalTxId . '_user',
                 $externalTxId . '_referral',
@@ -753,15 +690,16 @@ class TaskRewardService
              * 3. Validate Metadata
              * =====================================================
              */
-
             foreach ($transactions as $transaction) {
 
-                $metadata =
+                $transactionMetadata =
                     $transaction->payment_details ?? [];
 
                 if (
-                    data_get($metadata, 'network') !==
-                    $freshTracking->network
+                    data_get(
+                        $transactionMetadata,
+                        'network'
+                    ) !== $freshTracking->network
                 ) {
                     throw new Exception(
                         'Offerwall transaction network mismatch.'
@@ -769,8 +707,10 @@ class TaskRewardService
                 }
 
                 if (
-                    data_get($metadata, 'tracking_id') !==
-                    $freshTracking->tracking_id
+                    data_get(
+                        $transactionMetadata,
+                        'tracking_id'
+                    ) !== $freshTracking->tracking_id
                 ) {
                     throw new Exception(
                         'Offerwall transaction tracking mismatch.'
@@ -779,7 +719,7 @@ class TaskRewardService
 
                 if (
                     data_get(
-                        $metadata,
+                        $transactionMetadata,
                         'external_transaction_id'
                     ) !== $externalTxId
                 ) {
@@ -794,7 +734,6 @@ class TaskRewardService
              * 4. Check Existing Reversals
              * =====================================================
              */
-
             foreach ($transactions as $transaction) {
 
                 $reversalId =
@@ -818,7 +757,6 @@ class TaskRewardService
              * 5. Reverse Actual Paid Amounts
              * =====================================================
              */
-
             $reversedAmount = 0.0;
 
             foreach ($transactions as $transaction) {
@@ -832,10 +770,10 @@ class TaskRewardService
                     continue;
                 }
 
-                $user = User::lockForUpdate()
+                $transactionOwner = User::lockForUpdate()
                     ->find($transaction->user_id);
 
-                if (!$user) {
+                if (!$transactionOwner) {
                     throw new Exception(
                         'User for chargeback transaction not found.'
                     );
@@ -846,7 +784,7 @@ class TaskRewardService
                     '_reversal';
 
                 $this->walletService->reverse(
-                    $user,
+                    $transactionOwner,
                     $amount,
                     'Offerwall chargeback: ' .
                         $externalTxId,
@@ -911,7 +849,6 @@ class TaskRewardService
              * 6. Verify Reversal Amount
              * =====================================================
              */
-
             $originalAmount = round(
                 $transactions->sum(
                     fn (Transaction $transaction) =>
@@ -931,7 +868,6 @@ class TaskRewardService
              * 7. Log
              * =====================================================
              */
-
             Log::warning(
                 'Offerwall chargeback completed',
                 [
