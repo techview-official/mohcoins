@@ -35,7 +35,7 @@
                     <div class="balance-label">Balance</div>
                     <div class="balance-amount">
                         {{-- تغییر: استفاده از متغیر محاسبه‌شده به سکه --}}
-                        <span class="coin-amount"><small class="hidden-small">$</small>{{ number_format($balanceInUsd ?? 0) }} <small>$</small></span>
+                        <span class="coin-amount"><small class="hidden-small">$</small>{{ number_format($balanceInUsd ?? 0, 2) }} <small>$</small></span>
                     </div>
                 </div>
             
@@ -78,6 +78,7 @@
             </div>
         </div>
 
+<!--
         <div class="tutorial-container">
             <a href="#" class="tutorial-card">
                 <div class="play-icon"></div>
@@ -94,6 +95,8 @@
                 </div>
             </a>
         </div>
+-->
+
     </div>
 </div> 
 
