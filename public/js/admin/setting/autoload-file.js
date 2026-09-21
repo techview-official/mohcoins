@@ -196,3 +196,58 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
+    // ============================================================
+    // Offerwall Network Field Toggle
+    // CPAlead <-> Monlix
+    // ============================================================
+
+    contentArea.addEventListener('change', function (e) {
+
+        if (e.target.id !== 'offerwall-code') {
+            return;
+        }
+
+        const networkSelect = e.target;
+
+        const monlixField = contentArea.querySelector(
+            '#monlix-app-id-field'
+        );
+
+        const cpaleadField = contentArea.querySelector(
+            '#cpalead-slug-field'
+        );
+
+        const monlixInput = contentArea.querySelector(
+            '#monlix-app-id'
+        );
+
+        const cpaleadInput = contentArea.querySelector(
+            '#cpalead-slug'
+        );
+
+        if (
+            !monlixField ||
+            !cpaleadField ||
+            !monlixInput ||
+            !cpaleadInput
+        ) {
+            return;
+        }
+
+        if (networkSelect.value === 'cpalead') {
+
+            cpaleadField.style.display = '';
+            monlixField.style.display = 'none';
+
+            cpaleadInput.required = true;
+            monlixInput.required = false;
+
+        } else {
+
+            monlixField.style.display = '';
+            cpaleadField.style.display = 'none';
+
+            monlixInput.required = true;
+            cpaleadInput.required = false;
+        }
+    });
