@@ -196,36 +196,22 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
+
     // ============================================================
     // Offerwall Network Field Toggle
     // CPAlead <-> Monlix
     // ============================================================
 
-    contentArea.addEventListener('change', function (e) {
+    function updateOfferwallNetworkFields() {
 
-        if (e.target.id !== 'offerwall-code') {
-            return;
-        }
-
-        const networkSelect = e.target;
-
-        const monlixField = contentArea.querySelector(
-            '#monlix-app-id-field'
-        );
-
-        const cpaleadField = contentArea.querySelector(
-            '#cpalead-slug-field'
-        );
-
-        const monlixInput = contentArea.querySelector(
-            '#monlix-app-id'
-        );
-
-        const cpaleadInput = contentArea.querySelector(
-            '#cpalead-slug'
-        );
+        const networkSelect = contentArea.querySelector('#offerwall-code');
+        const monlixField = contentArea.querySelector('#monlix-app-id-field');
+        const cpaleadField = contentArea.querySelector('#cpalead-slug-field');
+        const monlixInput = contentArea.querySelector('#monlix-app-id');
+        const cpaleadInput = contentArea.querySelector('#cpalead-slug');
 
         if (
+            !networkSelect ||
             !monlixField ||
             !cpaleadField ||
             !monlixInput ||
@@ -250,4 +236,33 @@ document.addEventListener('DOMContentLoaded', function () {
             monlixInput.required = true;
             cpaleadInput.required = false;
         }
+    }
+
+
+    // وقتی Network تغییر می‌کند
+    contentArea.addEventListener('change', function (e) {
+
+        if (e.target.id === 'offerwall-code') {
+            updateOfferwallNetworkFields();
+        }
+
     });
+
+
+    // فرم Offerwall با AJAX وارد contentArea می‌شود.
+    // این Observer بعد از وارد شدن فرم، وضعیت فیلدها را تنظیم می‌کند.
+    const offerwallObserver = new MutationObserver(function () {
+
+        updateOfferwallNetworkFields();
+
+    });
+
+
+    offerwallObserver.observe(contentArea, {
+        childList: true,
+        subtree: true
+    });
+
+
+    // برای حالت اولیه
+    updateOfferwallNetworkFields();
