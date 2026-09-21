@@ -9,7 +9,7 @@ class Setting extends Model
 {
     protected $fillable = ['key', 'type', 'value'];
 
-    public function serValueAttribute($value) {
+    public function setValueAttribute($value) {
         $this->attributes['value'] = Crypt::encryptString($value);
     }
 

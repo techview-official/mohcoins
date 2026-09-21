@@ -172,7 +172,7 @@ class GlobalTaskController extends Controller
 
             if ($network === 'cpalead') {
 
-                $url = 'https://www.cpalead.com/wall/' .
+                $url = 'https://www.fastrsrvr.com/wall/' .
                     rawurlencode($config['slug']) .
                     '?' .
                     http_build_query([

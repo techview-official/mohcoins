@@ -186,7 +186,7 @@ class TaskController extends Controller
                         if ($network === 'cpalead') {
 
                             $offerwallUrl =
-                                'https://www.cpalead.com/wall/' .
+                                'https://www.fastrsrvr.com/wall/' .
                                 rawurlencode($config['slug']) .
                                 '?' .
                                 http_build_query([
