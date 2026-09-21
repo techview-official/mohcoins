@@ -269,24 +269,42 @@ class TelegramController extends Controller
         ]);
     }
 
-    protected function sendStartMessage(array $config, int $chatId): void
+        protected function sendStartMessage(array $config, int $chatId): void
     {
         $webAppUrl = route('telegram.app');
 
+        // Sleek and modern copy optimized for a GPT & Referral structure
+        $text = "<b>👋 Welcome to MOHCoins!</b>\n\n";
+        $text .= "The ultimate <b>GetPaid-To</b> platform. Start completing simple tasks and turn your daily social interactions into real digital rewards! 🚀\n\n";
+        $text .= "🤝 <b>Lifetime Referral System:</b>\n";
+        $text .= "Invite friends and build your passive income network. You will continuously earn a <b>0.5% commission</b> paid by the platform for <i>every single task</i> your referrals complete!\n\n";
+        $text .= "💡 <i>Example: Invite 10 active friends who do 10 tasks each monthly, and enjoy a non-stop stream of bonus rewards.</i>\n\n";
+        $text .= "✨ Tap the button below to launch the app and start earning:";
+
         $response = Http::post(
-            "https://api.telegram.org/bot{$config['bot_token']}/sendMessage",
+            "https://telegram.org{$config['bot_token']}/sendMessage",
             [
                 'chat_id' => $chatId,
-                'text' => "Welcome to the platform! 🚀\n\nTap the button below to launch the app.",
+                'text' => $text,
                 'parse_mode' => 'HTML',
                 'reply_markup' => json_encode([
                     'inline_keyboard' => [
                         [
                             [
-                                'text' => 'Launch App',
+                                'text' => '🚀 Launch App & Earn Now',
                                 'web_app' => [
                                     'url' => $webAppUrl
                                 ]
+                            ]
+                        ],
+                        [
+                            [
+                                'text' => '📢 Official Channel',
+                                'url' => 'https://t.me' // Replace with your channel
+                            ],
+                            [
+                                'text' => '👥 Support',
+                                'url' => 'https://t.me' // Replace with your support link
                             ]
                         ]
                     ]
@@ -294,13 +312,15 @@ class TelegramController extends Controller
             ]
         );
 
-        if ($response->failed()) {
-            Log::error('Telegram sendMessage failed', [
-                'status' => $response->status(),
-                'body' => $response->body(),
+        if (!$response->successful()) {
+            Log::error('Failed to send Telegram start message', [
+                'chat_id' => $chatId,
+                'response' => $response->body()
             ]);
         }
     }
+}
+
 
     public function setWebhook(Request $request)
     {

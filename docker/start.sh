@@ -2,6 +2,6 @@
 
 set -e
 
-php artisan migrate:fresh --force
+php artisan migrate --force
 
 exec /usr/bin/supervisord -c /etc/supervisord.conf
