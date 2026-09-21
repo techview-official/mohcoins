@@ -1,170 +1,47 @@
-/* Container Layout */
 .container {
-    padding: 20px;
-    max-width: 800px;
+    padding: 15px;
+    max-width: 480px;
     margin: 0 auto;
 }
 
-/* 📊 Page Header Customization */
+/* اصلاح هدر و خوانا شدن متن‌ها */
 .page-header h2 {
-    color: #f8fafc;
-    font-size: 22px;
+    color: #1e293b !important; /* رنگ تیره و کاملاً خوانا */
+    font-size: 20px;
     font-weight: 700;
-    margin: 0 0 6px 0;
+    margin: 0 0 4px 0;
 }
 
 .page-header p {
-    color: #94a3b8;
-    font-size: 14px;
+    color: #64748b !important; /* رنگ خاکستری تیره برای زیرعنوان */
+    font-size: 13px;
     margin: 0;
 }
 
-/* 🔙 Back Dashboard Link Button */
+/* دکمه بازگشت به داشبورد */
 .back-link {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    background: #1e293b;
-    border: 1px solid #334155;
-    color: #3b82f6;
-    padding: 10px 16px;
-    border-radius: 12px;
-    font-size: 14px;
+    gap: 6px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #1e40af;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
     font-weight: 600;
     text-decoration: none;
-    transition: all 0.2s ease;
 }
 
-.back-link:hover {
-    background: #334155;
-    color: #60a5fa;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
-}
-
-/* 📭 Empty State Design */
+/* اصلاح باکس خالی تراکنش‌ها به تم روشن */
 .empty-state {
     text-align: center;
-    padding: 50px 20px;
-    color: #64748b;
-    font-size: 16px;
-    background: #1e293b;
+    padding: 40px 20px;
+    color: #64748b !important;
+    font-size: 14px;
+    background: #ffffff; /* تغییر از مشکی به سفید */
     border-radius: 16px;
-    border: 1px solid #334155;
-    margin-top: 25px;
-}
-
-/* 📜 Transaction List Layout */
-.transaction-list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin-top: 25px;
-}
-
-/* 💳 Base Transaction Card Style */
-.transaction-card {
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 16px;
-    padding: 16px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-    transition: transform 0.2s ease;
-}
-
-.transaction-card:hover {
-    transform: translateX(4px);
-}
-
-/* ⚡ Icon Wrapper Inside Card */
-.tx-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    font-weight: bold;
-    flex-shrink: 0;
-    margin-right: 16px;
-}
-
-/* 📝 Details (Title & Date) Layout */
-.tx-details {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.tx-description {
-    color: #f1f5f9;
-    font-size: 15px;
-    font-weight: 600;
-    display: flex;
-    flex-direction: column;
-}
-
-/* 🔗 Small Reference Tag */
-.tx-ref {
-    color: #64748b;
-    font-size: 11px;
-    font-weight: 400;
-    margin-top: 2px;
-}
-
-.tx-date {
-    color: #64748b;
-    font-size: 12px;
-}
-
-/* 💰 Coins Amount Section */
-.tx-amount {
-    font-size: 18px;
-    font-weight: 700;
-    text-align: right;
-}
-
-.tx-amount small {
-    font-size: 12px;
-    font-weight: 500;
-    color: #94a3b8;
-    margin-left: 2px;
-}
-
-/* ==========================================================================
-   🟢 کدهای مربوط به تراکنش‌های واریزی (Deposits / Rewards)
-   ========================================================================== */
-.tx-deposit {
-    border-left: 5px solid #10b981; /* حاشیه سبز */
-}
-
-.tx-deposit .tx-icon {
-    background: rgba(16, 185, 129, 0.1);
-    color: #10b981;
-}
-
-.tx-deposit .tx-amount {
-    color: #10b981;
-    text-shadow: 0 0 10px rgba(16, 185, 129, 0.15);
-}
-
-/* ==========================================================================
-   🔴 کدهای مربوط به تراکنش‌های برداشتی (Withdrawals)
-   ========================================================================== */
-.tx-withdraw {
-    border-left: 5px solid #ef4444; /* حاشیه قرمز */
-}
-
-.tx-withdraw .tx-icon {
-    background: rgba(239, 68, 68, 0.1);
-    color: #ef4444;
-}
-
-.tx-withdraw .tx-amount {
-    color: #ef4444;
-    text-shadow: 0 0 10px rgba(239, 68, 68, 0.15);
+    border: 1px solid #e2e8f0;
+    margin-top: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
 }
