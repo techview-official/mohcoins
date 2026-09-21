@@ -22,6 +22,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'name', 
         'email', 
         'phone',
+        'telegram_id',
         'status', 
         'password',
         'avatar',

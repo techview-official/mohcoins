@@ -19,6 +19,7 @@ return new class extends Migration
 
             $table->string('phone')->unique()->nullable();
             $table->timestamp('phone_verified_at')->nullable();
+            $table->string('telegram_id')->nullable()->unique();
 
             $table->string('password');
 

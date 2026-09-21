@@ -246,3 +246,12 @@ Route::get('/check-referral', [RegisterController::class, 'checkReferral'])
 Route::post('/telegram/webhook', [TelegramController::class, 'handleWebhook'])
     ->middleware('throttle:60,1')
     ->name('telegram.webhook');
+Route::post('/telegram/auth', [TelegramController::class, 'authenticateMiniApp'])
+    ->middleware('throttle:20,1')
+    ->name('telegram.auth');
+
+Route::get('/telegram/app', function () {
+    return view('telegram.app');
+})->name('telegram.app');
+
+

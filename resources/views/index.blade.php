@@ -61,7 +61,12 @@
             <div class="referral-box">
                 <label class="referral-label">Your referral link</label>
                 <div class="input-group">
-                    <input type="text" id="refLink" value="{{ route('register',['ref' => $referral_code]) }}" readonly>
+                    <input
+    type="text"
+    id="refLink"
+    value="{{ 'https://t.me/MOHCoins_bot?startapp=' . $referral_code }}"
+    readonly
+>
                     <button type="button" onclick="copyLink()">
                         <i class="fas fa-copy"></i>Copy</button>
                     </div>
