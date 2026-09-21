@@ -195,7 +195,7 @@ document.addEventListener('DOMContentLoaded', function () {
             alert(result.message || 'Operation failed.');
         }
     });
-});
+
 
     // ============================================================
     // Offerwall Network Field Toggle
@@ -266,3 +266,5 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // برای حالت اولیه
     updateOfferwallNetworkFields();
+
+});
