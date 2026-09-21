@@ -2,6 +2,10 @@
 
 @section('title', 'Setting')
 
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/setting.css') }}">
+@endpush
+
 @section('content')
 <div class="container">
     <h2>Setting</h2>

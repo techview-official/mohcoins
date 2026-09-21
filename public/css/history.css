@@ -1,79 +1,170 @@
+/* Container Layout */
+.container {
+    padding: 20px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* 📊 Page Header Customization */
+.page-header h2 {
+    color: #f8fafc;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 6px 0;
+}
+
+.page-header p {
+    color: #94a3b8;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* 🔙 Back Dashboard Link Button */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #3b82f6;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.back-link:hover {
+    background: #334155;
+    color: #60a5fa;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+}
+
+/* 📭 Empty State Design */
+.empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: #64748b;
+    font-size: 16px;
+    background: #1e293b;
+    border-radius: 16px;
+    border: 1px solid #334155;
+    margin-top: 25px;
+}
+
+/* 📜 Transaction List Layout */
 .transaction-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-top: 20px;
+    gap: 14px;
+    margin-top: 25px;
 }
+
+/* 💳 Base Transaction Card Style */
 .transaction-card {
-    background: #ffffff;
+    background: #1e293b;
+    border: 1px solid #334155;
     border-radius: 16px;
     padding: 16px 20px;
     display: flex;
     align-items: center;
-    gap: 16px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    transition: transform 0.15s;
-    border-left: 5px solid transparent;
+    justify-content: space-between;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s ease;
 }
-.transaction-card.tx-deposit {
-    border-left-color: #2ecc71;
-}
-.transaction-card.tx-withdraw {
-    border-left-color: #e74c3c;
-}
+
 .transaction-card:hover {
-    transform: translateX(5px);
+    transform: translateX(4px);
 }
+
+/* ⚡ Icon Wrapper Inside Card */
 .tx-icon {
-    font-size: 24px;
-    font-weight: bold;
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 12px;
-    background: #f1f5f9;
-    color: #333;
+    font-size: 20px;
+    font-weight: bold;
+    flex-shrink: 0;
+    margin-right: 16px;
 }
+
+/* 📝 Details (Title & Date) Layout */
 .tx-details {
     flex: 1;
-}
-.tx-description {
-    font-size: 15px;
-    font-weight: 500;
-    color: #1e293b;
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
+    flex-direction: column;
+    gap: 4px;
 }
+
+.tx-description {
+    color: #f1f5f9;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 🔗 Small Reference Tag */
 .tx-ref {
+    color: #64748b;
     font-size: 11px;
-    color: #6366f1;
-    background: #e0e7ff;
-    padding: 2px 6px;
-    border-radius: 6px;
-    font-weight: normal;
-}
-.tx-date {
-    font-size: 12px;
-    color: #94a3b8;
-    margin-top: 4px;
-}
-.tx-amount {
-    font-weight: 700;
-    font-size: 16px;
-    white-space: nowrap;
-}
-.tx-deposit .tx-amount {
-    color: #059669;
-}
-.tx-withdraw .tx-amount {
-    color: #dc2626;
-}
-.tx-amount small {
     font-weight: 400;
-    font-size: 11px;
-    opacity: 0.8;
+    margin-top: 2px;
+}
+
+.tx-date {
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* 💰 Coins Amount Section */
+.tx-amount {
+    font-size: 18px;
+    font-weight: 700;
+    text-align: right;
+}
+
+.tx-amount small {
+    font-size: 12px;
+    font-weight: 500;
+    color: #94a3b8;
+    margin-left: 2px;
+}
+
+/* ==========================================================================
+   🟢 کدهای مربوط به تراکنش‌های واریزی (Deposits / Rewards)
+   ========================================================================== */
+.tx-deposit {
+    border-left: 5px solid #10b981; /* حاشیه سبز */
+}
+
+.tx-deposit .tx-icon {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.tx-deposit .tx-amount {
+    color: #10b981;
+    text-shadow: 0 0 10px rgba(16, 185, 129, 0.15);
+}
+
+/* ==========================================================================
+   🔴 کدهای مربوط به تراکنش‌های برداشتی (Withdrawals)
+   ========================================================================== */
+.tx-withdraw {
+    border-left: 5px solid #ef4444; /* حاشیه قرمز */
+}
+
+.tx-withdraw .tx-icon {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+.tx-withdraw .tx-amount {
+    color: #ef4444;
+    text-shadow: 0 0 10px rgba(239, 68, 68, 0.15);
 }
