@@ -1,3 +1,4 @@
+/* Container and Page Styles */
 .task-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -5,33 +6,38 @@
     margin: 25px 0 50px 0;
     padding: 10px 0;
 }
+
 .task-card {
     background: #1e293b;
-    border-radius: 1px solid #334155;
+    border: 1px solid #334155;
     border-radius: 16px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.25);
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: all 0.ss ease;
+    transition: all 0.2s ease;
 }
+
 .task-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 8px 20px rgba(52, 152, 219, 0.2);
     border-color: #3498db;
 }
+
 .task-card-body {
     padding: 24px;
     flex: 1;
     display: flex;
     flex-direction: column;
 }
+
 .task-title {
     font-size: 18px;
     font-weight: 600;
     margin-bottom: 12px;
     color: #f8fafc;
 }
+
 .task-desc {
     color: #94a3b8;
     font-size: 14px;
@@ -39,6 +45,7 @@
     line-height: 1.6;
     min-height: 44px;
 }
+
 .task-type {
     display: inline-block;
     align-self: flex-start;
@@ -50,6 +57,7 @@
     margin-bottom: 10px;
     border: 1px solid #1e293b;
 }
+
 .task-reward {
     background: rgba(46, 204, 113, 0.1);
     border: 1px solid rgba(46, 204, 113, 0.2);
@@ -58,26 +66,31 @@
     margin: auto 0 auto 0;
     text-align: center;
 }
+
 .reward-amount {
     font-size: 22px;
     font-weight: bold;
     color: #2ecc71;
     text-shadow: 0 0 10px rgba(46, 204, 113, 0.3);
 }
+
 .reward-unit {
     font-size: 13px;
     color: #a7f3d0;
     margin-left: 2px;
 }
+
 .task-stats {
     font-size: 12px;
     color: #64748b;
     text-align: center;
     margin-bottom: 5px;
 }
+
 .task-action {
     padding: 0 24px 24px 24px;
 }
+
 .btn-start, .btn-primary, .btn-completed {
     display: block;
     width: 100%;
@@ -91,19 +104,23 @@
     cursor: pointer;
     transition: all 0.2s;
 }
+
 .btn-start, .btn-primary {
     background: #f59e0b;
     color: #0f172a;
 }
+
 .btn-start:hover, .btn-primary:hover {
     background: #d97706;
     box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
 }
+
 .btn-completed {
     background: #334155;
     color: #64748b;
     cursor: not-allowed;
 }
+
 .spinner {
     display: none;
     width: 16px;
@@ -115,12 +132,15 @@
     vertical-align: middle;
     margin-left: 8px;
 }
+
 .btn-start.loading .spinner {
     display: inline-block;
 }
+
 @keyframes spin {
     to { transform: rotate(360deg); }
 }
+
 .empty-state-box {
     text-align: center;
     padding: 60px;
@@ -129,4 +149,40 @@
     background: #1e293b;
     border-radius: 16px;
     border: 1px solid #334155;
+}
+
+/* ==========================================================================
+   🛠️ کدهای اصلاحی برای فیکس شدن قطعی آفر وال CPAlead و حذف لوگوهای غول‌پیکر
+   ========================================================================== */
+.offerwall-container {
+    margin-top: 25px;
+    width: 100%;
+}
+
+.offerwall-frame-wrapper {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+}
+
+/* این کلاس ابعاد مچاله شده آی‌فریم را ۱۰۰٪ استاندارد می‌کند */
+.offerwall-frame {
+    width: 100%;
+    height: 850px; /* ارتفاع استاندارد برای نمایش کامل بازی‌ها */
+    border: none;
+    display: block;
+    background: #1e293b;
+}
+
+.offerwall-error {
+    text-align: center;
+    padding: 40px;
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 16px;
+    font-size: 15px;
 }
