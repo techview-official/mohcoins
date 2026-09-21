@@ -22,7 +22,12 @@
     <div class="referral-link-box">
         <label>Your Referral Link</label>
         <div class="input-group">
-            <input type="text" value="{{ route('register', ['ref' => auth()->user()->referral_code]) }}" id="refLink" readonly>
+            <input
+    type="text"
+    id="refLink"
+    value="{{ 'https://t.me/MOHCoins_bot?startapp=' . $referral_code }}"
+    readonly
+>
             <button onclick="copyLink()">Copy</button>
         </div>
     </div>
