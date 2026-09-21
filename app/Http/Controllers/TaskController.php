@@ -22,223 +22,105 @@ class TaskController extends Controller
         $this->rewardService = $rewardService;
     }
 
+    
     public function index()
-    {
-        $user = Auth::user();
+{
+    $user = Auth::user();
 
-        $tasks = Task::active()->latest()->get();
+    /*
+    |--------------------------------------------------------------------------
+    | CPAlead Offerwall
+    |--------------------------------------------------------------------------
+    |
+    | Offerwall مستقل از Task است و مستقیماً در tasks/index.blade.php
+    | نمایش داده می‌شود.
+    |
+    */
 
-        $taskStatuses = [];
+    $offerwallUrl = null;
 
-        /*
-        |--------------------------------------------------------------------------
-        | Offerwall
-        |--------------------------------------------------------------------------
-        |
-        | Offerwall مستقیماً در همین صفحه Tasks نمایش داده می‌شود.
-        |
-        | برای جلوگیری از ساخته‌شدن tracking_id جدید در هر refresh:
-        |
-        | 1. ابتدا tracking قبلی همان کاربر + task + network را پیدا می‌کنیم.
-        | 2. اگر وجود داشت، همان tracking_id استفاده می‌شود.
-        | 3. اگر وجود نداشت، tracking جدید ساخته می‌شود.
-        |
-        */
+    $cpaleadConfig = SettingService::getOfferwallNetwork('cpalead');
 
-        $offerwallUrl = null;
-
-        foreach ($tasks as $task) {
-
-            $completedCount = TaskUser::where('user_id', $user->id)
-                ->where('task_id', $task->id)
-                ->where('status', 'completed')
-                ->count();
-
-            $hasActiveSession = TaskUser::where('user_id', $user->id)
-                ->where('task_id', $task->id)
-                ->where('status', 'started')
-                ->exists();
-
-            /*
-             * Offerwall محدودیت max_per_user معمولی Taskها را ندارد.
-             */
-            $isMaxed = (
-                $task->type !== 'offerwall' &&
-                $task->max_per_user > 0 &&
-                $completedCount >= $task->max_per_user
-            );
-
-            if ($isMaxed) {
-                continue;
-            }
-
-            $taskStatuses[$task->id] = [
-                'completedCount' => $completedCount,
-                'hasActiveSession' => $hasActiveSession,
-                'isMaxed' => false,
-            ];
+    if (
+        is_array($cpaleadConfig) &&
+        !empty($cpaleadConfig['is_active']) &&
+        !empty($cpaleadConfig['slug']) &&
+        !empty($cpaleadConfig['secret'])
+    ) {
+        try {
 
             /*
             |--------------------------------------------------------------------------
-            | Build Offerwall URL
+            | پیدا کردن Tracking قبلی کاربر
             |--------------------------------------------------------------------------
             */
 
-            if ($task->type === 'offerwall' && $offerwallUrl === null) {
-
-                $network = null;
-                $config = null;
-
-                /*
-                 * CPAlead
-                 */
-                $cpaleadConfig = SettingService::getOfferwallNetwork('cpalead');
-
-                if (
-                    is_array($cpaleadConfig) &&
-                    !empty($cpaleadConfig['is_active']) &&
-                    !empty($cpaleadConfig['slug']) &&
-                    !empty($cpaleadConfig['secret'])
-                ) {
-                    $network = 'cpalead';
-                    $config = $cpaleadConfig;
-                }
-
-                /*
-                 * Monlix fallback
-                 *
-                 * فعلاً برای آینده نگه داشته شده است.
-                 */
-                if ($network === null) {
-
-                    $monlixConfig = SettingService::getOfferwallNetwork('monlix');
-
-                    if (
-                        is_array($monlixConfig) &&
-                        !empty($monlixConfig['is_active']) &&
-                        !empty($monlixConfig['app_id']) &&
-                        !empty($monlixConfig['secret'])
-                    ) {
-                        $network = 'monlix';
-                        $config = $monlixConfig;
-                    }
-                }
-
-                if ($network !== null && is_array($config)) {
-
-                    try {
-
-                        /*
-                        |--------------------------------------------------------------------------
-                        | پیدا کردن Tracking قبلی
-                        |--------------------------------------------------------------------------
-                        |
-                        | اگر کاربر قبلاً برای همین Task و همین شبکه
-                        | tracking ساخته باشد، همان را دوباره استفاده می‌کنیم.
-                        |
-                        | این باعث می‌شود با refresh صفحه، subid تغییر نکند.
-                        |
-                        */
-
-                        $tracking = OfferwallTracking::where(
-                            'user_id',
-                            $user->id
-                        )
-                            ->where('task_id', $task->id)
-                            ->where('network', $network)
-                            ->latest('id')
-                            ->first();
-
-                        /*
-                        |--------------------------------------------------------------------------
-                        | ساخت Tracking جدید فقط در صورت نیاز
-                        |--------------------------------------------------------------------------
-                        */
-
-                        if (!$tracking) {
-
-                            $trackingId = 'off_' . Str::uuid()->getHex();
-
-                            $tracking = OfferwallTracking::create([
-                                'tracking_id' => $trackingId,
-                                'user_id' => $user->id,
-                                'task_id' => $task->id,
-                                'network' => $network,
-                                'expected_reward' => null,
-                                'status' => 'pending',
-                            ]);
-                        }
-
-                        /*
-                        |--------------------------------------------------------------------------
-                        | استفاده از Tracking ID موجود
-                        |--------------------------------------------------------------------------
-                        */
-
-                        $trackingId = $tracking->tracking_id;
-
-                        /*
-                        |--------------------------------------------------------------------------
-                        | CPAlead URL
-                        |--------------------------------------------------------------------------
-                        */
-
-                        if ($network === 'cpalead') {
-
-                            $offerwallUrl =
-                                'https://www.fastrsrvr.com/wall/' .
-                                rawurlencode($config['slug']) .
-                                '?' .
-                                http_build_query([
-                                    'subid' => $trackingId,
-                                ]);
-
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Monlix URL
-                        |--------------------------------------------------------------------------
-                        */
-
-                        } elseif ($network === 'monlix') {
-
-                            $offerwallUrl =
-                                'https://offers.monlix.com/?' .
-                                http_build_query([
-                                    'appid' => $config['app_id'],
-                                    'userid' => $user->id,
-                                    'subid' => $trackingId,
-                                ]);
-                        }
-
-                    } catch (\Throwable $e) {
-
-                        $offerwallUrl = null;
-
-                        Log::error(
-                            'Failed to initialize offerwall.',
-                            [
-                                'user_id' => $user->id,
-                                'task_id' => $task->id,
-                                'network' => $network,
-                                'error' => $e->getMessage(),
-                                'exception' => get_class($e),
-                            ]
-                        );
-                    }
-                }
-            }
-        }
-
-        return view(
-            'tasks.index',
-            compact(
-                'tasks',
-                'taskStatuses',
-                'user',
-                'offerwallUrl'
+            $tracking = OfferwallTracking::where(
+                'user_id',
+                $user->id
             )
-        );
+                ->where('network', 'cpalead')
+                ->latest('id')
+                ->first();
+
+            /*
+            |--------------------------------------------------------------------------
+            | ساخت Tracking جدید
+            |--------------------------------------------------------------------------
+            */
+
+            if (!$tracking) {
+
+                $trackingId = 'off_' . Str::uuid()->getHex();
+
+                $tracking = OfferwallTracking::create([
+                    'tracking_id' => $trackingId,
+                    'user_id' => $user->id,
+                    'task_id' => null,
+                    'network' => 'cpalead',
+                    'expected_reward' => null,
+                    'status' => 'pending',
+                ]);
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | CPAlead Offerwall URL
+            |--------------------------------------------------------------------------
+            */
+
+            $offerwallUrl =
+                'https://www.fastrsrvr.com/wall/' .
+                rawurlencode($cpaleadConfig['slug']) .
+                '?' .
+                http_build_query([
+                    'subid' => $tracking->tracking_id,
+                ]);
+
+        } catch (\Throwable $e) {
+
+            $offerwallUrl = null;
+
+            Log::error(
+                'Failed to initialize CPAlead offerwall.',
+                [
+                    'user_id' => $user->id,
+                    'network' => 'cpalead',
+                    'error' => $e->getMessage(),
+                    'exception' => get_class($e),
+                ]
+            );
+        }
     }
+
+    return view(
+        'tasks.index',
+        compact(
+            'user',
+            'offerwallUrl'
+        )
+    );
+}
 
     public function show(Task $task)
     {

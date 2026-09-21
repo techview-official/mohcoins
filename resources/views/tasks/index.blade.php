@@ -1,417 +1,60 @@
-@extends('layout.app')
-
-@section('title', 'Tasks')
-
-@push('styles')
-<link rel="stylesheet" href="{{ asset('css/task/index.css') }}">
-
-<style>
-    .offerwall-container {
-        width: 100%;
-        margin-top: 25px;
-        background: #fff;
-        border-radius: 12px;
-        overflow: hidden;
-    }
-
-    .offerwall-header {
-        padding: 18px 20px;
-        border-bottom: 1px solid #eee;
-    }
-
-    .offerwall-header h3 {
-        margin: 0 0 6px;
-    }
-
-    .offerwall-header p {
-        margin: 0;
-        color: #666;
-    }
-
-    .offerwall-frame-wrapper {
-        width: 100%;
-        min-height: 700px;
-        position: relative;
-    }
-
-    .offerwall-frame {
-        display: block;
-        width: 100%;
-        min-height: 700px;
-        border: 0;
-    }
-
-    .offerwall-error {
-        padding: 30px 20px;
-        text-align: center;
-        color: #666;
-    }
-
-    @media (max-width: 768px) {
-        .offerwall-frame-wrapper,
-        .offerwall-frame {
-            min-height: 650px;
-        }
-    }
-</style>
-@endpush
-
-@section('content')
-
 <div class="container">
 
     <div class="page-header">
-        <h2>📋 All Tasks</h2>
-        <p>Complete tasks, earn coins, and boost your wallet.</p>
+        <h2>
+            <svg class="fa-svg" aria-hidden="true" viewBox="0 0 512 512">
+                <path d="M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256 256-114.6 256-256S397.4 0 256 0zM48 256c0-29.7 6.7-57.8 18.7-82.9h73.8c-4.1 26.4-6.5 54.1-6.5 82.9s2.3 56.5 6.5 82.9H66.7C54.7 313.8 48 285.7 48 256zm208 208c-36.1 0-77.1-53.5-94.1-125.1h188.2C333.1 402.5 292.1 464 256 464zm-100.1-173.1c-4.7-22.3-7.4-46.2-7.4-70.9s2.7-48.6 7.4-70.9h200.2c4.7 22.3 7.4 46.2 7.4 70.9s-2.7 48.6-7.4 70.9H155.9zM371.5 338.9h73.8c12 25.1 18.7 53.2 18.7 82.9 0 29.7-6.7 57.8-18.7 82.9h-73.8c4.1-26.4 6.5-54.1 6.5-82.9s-2.3-56.5-6.5-82.9zM371.5 173.1c-4.1-26.4-6.5-54.1-6.5-82.9s2.3-56.5 6.5-82.9h73.8C457.3 32.2 464 60.3 464 90c0 29.7-6.7 57.8-18.7 82.9h-73.8zM256 48c36.1 0 77.1 53.5 94.1 125.1H161.9C178.9 101.5 219.9 48 256 48zM82.7 338.9h73.8c-4.1 26.4-6.5 54.1-6.5 82.9s2.3 56.5 6.5 82.9H82.7C70.7 479.6 64 451.5 64 421.8c0-29.7 6.7-57.8 18.7-82.9z"/>
+            </svg>
+            Earn Coins
+        </h2>
+
+        <p>Complete offers below and earn coins automatically.</p>
     </div>
 
-    @if($tasks->isEmpty())
+    @if($offerwallUrl)
 
-        <div class="empty-state">
-            No active tasks. Check back later.
+        <div class="offerwall-container">
+
+            <div class="offerwall-header">
+
+                <h3>
+                    <svg class="fa-svg" aria-hidden="true" viewBox="0 0 512 512">
+                        <path d="M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256 256-114.6 256-256S397.4 0 256 0zM256 48c36.1 0 77.1 53.5 94.1 125.1H161.9C178.9 101.5 219.9 48 256 48zM66.7 173.1h73.8c-4.1 26.4-6.5 54.1-6.5 82.9s2.3 56.5 6.5 82.9H66.7C54.7 313.8 48 285.7 48 256s6.7-57.8 18.7-82.9zM161.9 338.9h188.2C333.1 410.5 292.1 464 256 464s-77.1-53.5-94.1-125.1zM371.5 338.9h73.8c12 25.1 18.7 53.2 18.7 82.9s-6.7 57.8-18.7 82.9h-73.8c4.1-26.4 6.5-54.1 6.5-82.9s-2.4-56.5-6.5-82.9zM371.5 173.1c4.1-26.4 6.5-54.1 6.5-82.9s-2.4-56.5-6.5-82.9h73.8C457.3 32.2 464 60.3 464 90s-6.7 57.8-18.7 82.9h-73.8zM155.9 173.1h200.2c4.7 22.3 7.4 46.2 7.4 70.9s-2.7 48.6-7.4 70.9H155.9c-4.7-22.3-7.4-46.2-7.4-70.9s2.7-48.6 7.4-70.9z"/>
+                    </svg>
+                    CPAlead Offers
+                </h3>
+
+                <p>
+                    Complete offers below and earn coins automatically.
+                </p>
+
+            </div>
+
+            <div class="offerwall-frame-wrapper">
+
+                <iframe
+                    src="{{ $offerwallUrl }}"
+                    class="offerwall-frame"
+                    title="CPAlead Offerwall"
+                    loading="eager"
+                    allow="fullscreen"
+                ></iframe>
+
+            </div>
+
         </div>
 
     @else
 
-        <div class="task-grid">
-
-            @foreach($tasks as $task)
-
-                @php
-                    $userTask = $task->type === 'offerwall'
-                        ? null
-                        : $task->taskUsers->first();
-
-                    $isCompleted =
-                        $userTask &&
-                        $userTask->status === 'completed';
-
-                    $isStarted =
-                        $userTask &&
-                        $userTask->status === 'started';
-                @endphp
-
-                <div class="task-card {{ $isCompleted ? 'completed' : '' }}">
-
-                    <div class="task-card-body">
-
-                        <h3 class="task-title">
-                            {{ $task->title }}
-                        </h3>
-
-                        <p class="task-desc">
-                            {{ Str::limit($task->description, 100) }}
-                        </p>
-
-                        {{-- نوع Task --}}
-                        <span class="task-type">
-
-                            @if($task->type == 'video')
-
-                                🎥 Video
-
-                            @elseif($task->type == 'click')
-
-                                👆 Click
-
-                            @elseif($task->type == 'survey')
-
-                                📝 Survey
-
-                            @elseif($task->type == 'offerwall')
-
-                                🌐 Offerwall
-
-                            @else
-
-                                📌 {{ $task->type }}
-
-                            @endif
-
-                        </span>
-
-
-                        {{-- پاداش --}}
-                        @if($task->type === 'offerwall')
-
-                            <div class="task-reward">
-
-                                <span class="reward-amount">
-                                    Earn
-                                </span>
-
-                                <span class="reward-unit">
-                                    Coins
-                                </span>
-
-                            </div>
-
-                        @else
-
-                            <div class="task-reward">
-
-                                <span class="reward-amount">
-
-                                    {{ number_format(
-                                        $task->reward_amount *
-                                        config(
-                                            'app.coin_to_usd_rate',
-                                            100
-                                        )
-                                    ) }}
-
-                                </span>
-
-                                <span class="reward-unit">
-                                    Coins
-                                </span>
-
-                            </div>
-
-                        @endif
-
-
-                        {{-- محدودیت کلی --}}
-                        @if($task->total_limit)
-
-                            <div class="task-stats">
-
-                                <span>
-
-                                    {{ $task->completed_count }}
-                                    /
-                                    {{ $task->total_limit }}
-                                    completed
-
-                                </span>
-
-                            </div>
-
-                        @endif
-
-                    </div>
-
-
-                    <div class="task-action">
-
-                        @if($isCompleted)
-
-                            <button
-                                class="btn btn-completed"
-                                disabled
-                            >
-                                ✔ Completed
-                            </button>
-
-
-                        @elseif(
-                            $isStarted &&
-                            $task->type !== 'offerwall'
-                        )
-
-                            <a
-                                href="{{ route('tasks.show', $task) }}"
-                                class="btn btn-primary"
-                            >
-                                Continue
-                            </a>
-
-
-                        @elseif($task->type === 'offerwall')
-
-                            {{-- 
-                                Offerwall مستقیماً پایین صفحه نمایش داده می‌شود.
-                                دیگر نیازی به Start Offer نیست.
-                            --}}
-
-                            <span class="btn btn-primary">
-                                🌐 Offers Available
-                            </span>
-
-
-                        @else
-
-                            {{-- Task عادی --}}
-
-                            <form
-                                method="POST"
-                                action="{{ route('tasks.start', $task) }}"
-                                class="task-start-form"
-                            >
-
-                                @csrf
-
-                                <button
-                                    type="submit"
-                                    class="btn btn-primary btn-start"
-                                >
-                                    Start Task
-
-                                    <span class="spinner d-none"></span>
-                                </button>
-
-                            </form>
-
-                        @endif
-
-                    </div>
-
-                </div>
-
-            @endforeach
+        <div class="offerwall-error">
+
+            <p>
+                The offerwall is temporarily unavailable.
+                Please try again later.
+            </p>
 
         </div>
-
-
-        {{-- ============================================================
-             CPAlead Offerwall
-             ============================================================ --}}
-
-        @if($offerwallUrl)
-
-            <div class="offerwall-container">
-
-                <div class="offerwall-header">
-
-                    <h3>
-                        🌐 Earn Coins
-                    </h3>
-
-                    <p>
-                        Complete offers below and earn coins automatically.
-                    </p>
-
-                </div>
-
-
-                <div class="offerwall-frame-wrapper">
-
-                    <iframe
-                        src="{{ $offerwallUrl }}"
-                        class="offerwall-frame"
-                        title="CPAlead Offerwall"
-                        loading="eager"
-                        allow="fullscreen"
-                    ></iframe>
-
-                </div>
-
-            </div>
-
-        @else
-
-            {{-- 
-                فقط زمانی نمایش داده می‌شود که Task از نوع Offerwall
-                وجود داشته باشد ولی شبکه فعال/قابل استفاده نباشد.
-            --}}
-
-            @if($tasks->contains('type', 'offerwall'))
-
-                <div class="offerwall-error">
-
-                    <p>
-                        The offerwall is temporarily unavailable.
-                        Please try again later.
-                    </p>
-
-                </div>
-
-            @endif
-
-        @endif
 
     @endif
 
 </div>
-
-
-<script>
-    /*
-     * جلوگیری از ارسال چندباره Taskهای معمولی
-     */
-    document.querySelectorAll('.task-start-form').forEach(form => {
-
-        form.addEventListener('submit', function(e) {
-
-            const btn = this.querySelector('.btn-start');
-
-            if (!btn) {
-                return;
-            }
-
-            if (btn.disabled) {
-                e.preventDefault();
-                return;
-            }
-
-            btn.disabled = true;
-            btn.classList.add('loading');
-
-            if (!btn.getAttribute('data-original-text')) {
-
-                btn.setAttribute(
-                    'data-original-text',
-                    btn.innerText.trim()
-                );
-
-            }
-
-            if (btn.childNodes[0]) {
-
-                btn.childNodes[0].textContent =
-                    'Starting... ';
-
-            }
-
-        });
-
-    });
-
-
-    /*
-     * ریست کردن دکمه هنگام برگشت با Back مرورگر
-     */
-    window.addEventListener('pageshow', function(event) {
-
-        if (
-            event.persisted ||
-            (
-                window.performance &&
-                window.performance.navigation.type === 2
-            )
-        ) {
-
-            document.querySelectorAll('.btn-start').forEach(btn => {
-
-                if (
-                    !btn.classList.contains('btn-completed') &&
-                    btn.hasAttribute('disabled')
-                ) {
-
-                    btn.disabled = false;
-
-                    btn.classList.remove('loading');
-
-                    const originalText =
-                        btn.getAttribute('data-original-text');
-
-                    if (
-                        originalText &&
-                        btn.childNodes[0]
-                    ) {
-
-                        btn.childNodes[0].textContent =
-                            originalText + ' ';
-
-                    }
-
-                }
-
-            });
-
-        }
-
-    });
-</script>
-
-@endsection

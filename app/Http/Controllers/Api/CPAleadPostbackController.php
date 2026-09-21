@@ -623,19 +623,19 @@ class CPAleadPostbackController extends Controller
         }
 
         /*
-         * =====================================================
-         * 13. Success
-         * =====================================================
-         *
-         * At this point:
-         *
-         * - User wallet was credited.
-         * - TaskUser was created.
-         * - Referral was processed or redirected.
-         * - Platform wallet was credited.
-         * - Transaction metadata was stored.
-         * - Database transaction was committed.
-         */
+ * =====================================================
+ * 13. Success
+ * =====================================================
+ *
+ * At this point:
+ *
+ * - User wallet was credited.
+ * - Referral was processed or redirected.
+ * - Platform wallet was credited.
+ * - Transaction metadata was stored.
+ * - Database transaction was committed.
+ */
+
         return response()->json([
             'success' => true,
             'message' => 'Postback processed successfully.',

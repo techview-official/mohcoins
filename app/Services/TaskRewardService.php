@@ -38,6 +38,8 @@ class TaskRewardService
      * Offerwall limits such as max_per_user, daily_limit,
      * total_limit and completed_count are intentionally NOT
      * enforced here. CPAlead controls the available offers.
+     *
+     * task_id may be NULL for an independent Offerwall.
      */
     public function completeOfferwallTask(
         OfferwallTracking $tracking,
@@ -69,11 +71,6 @@ class TaskRewardService
              * =====================================================
              * 1. Duplicate Protection
              * =====================================================
-             *
-             * The same CPAlead lead_id must never be credited twice.
-             *
-             * The database also has a UNIQUE constraint on
-             * transactions.external_transaction_id.
              */
             $userTransactionId =
                 $externalTxId . '_user';
@@ -93,10 +90,6 @@ class TaskRewardService
              * =====================================================
              * 2. Lock Tracking
              * =====================================================
-             *
-             * Tracking represents the user's Offerwall session.
-             *
-             * One tracking can receive multiple conversions.
              */
             $freshTracking = OfferwallTracking::lockForUpdate()
                 ->find($tracking->id);
@@ -118,15 +111,16 @@ class TaskRewardService
 
             /*
              * =====================================================
-             * 3. User and Task
+             * 3. User
              * =====================================================
+             *
+             * Offerwall may be independent from Task.
              */
             $user = $freshTracking->user;
-            $task = $freshTracking->task;
 
-            if (!$user || !$task) {
+            if (!$user) {
                 throw new Exception(
-                    'Related user or task not found.'
+                    'Related user not found.'
                 );
             }
 
@@ -136,36 +130,54 @@ class TaskRewardService
                 );
             }
 
-            if ($task->type !== 'offerwall') {
-                throw new Exception(
-                    'Invalid task type for offerwall reward.'
-                );
-            }
-
             /*
              * =====================================================
-             * 4. Lock Task
+             * 4. Optional Task
              * =====================================================
              *
-             * The task itself is locked so its configuration cannot
-             * change while this conversion is being processed.
+             * If task_id exists, preserve the old Task validation.
              *
-             * We do NOT use its max_per_user, daily_limit,
-             * total_limit or completed_count for Offerwall.
+             * If task_id is NULL, this is an independent Offerwall
+             * conversion and no Task is required.
              */
-            $lockedTask = Task::lockForUpdate()
-                ->find($task->id);
+            $task = null;
+            $lockedTask = null;
 
-            if (!$lockedTask) {
-                throw new Exception(
-                    'Task not found.'
-                );
-            }
+            if ($freshTracking->task_id !== null) {
 
-            if ($lockedTask->status !== 'active') {
-                throw new Exception(
-                    'This task is currently unavailable.'
-                );
+                $task = $freshTracking->task;
+
+                if (!$task) {
+                    throw new Exception(
+                        'Related task not found.'
+                    );
+                }
+
+                if ($task->type !== 'offerwall') {
+                    throw new Exception(
+                        'Invalid task type for offerwall reward.'
+                    );
+                }
+
+                /*
+                 * =================================================
+                 * Lock Task
+                 * =================================================
+                 */
+                $lockedTask = Task::lockForUpdate()
+                    ->find($task->id);
+
+                if (!$lockedTask) {
+                    throw new Exception(
+                        'Task not found.'
+                    );
+                }
+
+                if ($lockedTask->status !== 'active') {
+                    throw new Exception(
+                        'This task is currently unavailable.'
+                    );
+                }
             }
 
             /*
@@ -238,9 +250,6 @@ class TaskRewardService
              * =====================================================
              * 7. Update Tracking Reward
              * =====================================================
-             *
-             * expected_reward represents the accumulated payout
-             * received through this tracking session.
              */
             $currentExpectedReward = (float) (
                 $freshTracking->expected_reward ?? 0
@@ -289,6 +298,9 @@ class TaskRewardService
 
                     'referral_percent' =>
                         $referralPercent,
+
+                    'task_id' =>
+                        $lockedTask?->id,
                 ],
                 $metadata
             );
@@ -298,13 +310,24 @@ class TaskRewardService
              * 9. Pay User
              * =====================================================
              */
+            $userDescription = $lockedTask
+                ? 'Offerwall reward: ' . $lockedTask->title
+                : 'CPAlead Offerwall reward';
+
+            $userReferenceType = $lockedTask
+                ? Task::class
+                : OfferwallTracking::class;
+
+            $userReferenceId = $lockedTask
+                ? $lockedTask->id
+                : $freshTracking->id;
+
             $this->walletService->deposit(
                 $user,
                 $userAmount,
-                'Offerwall reward: ' .
-                    $lockedTask->title,
-                Task::class,
-                $lockedTask->id,
+                $userDescription,
+                $userReferenceType,
+                $userReferenceId,
                 $userTransactionId
             );
 
@@ -323,38 +346,39 @@ class TaskRewardService
 
             /*
              * =====================================================
-             * 10. Create TaskUser
+             * 10. Create TaskUser Only For Task-Based Offerwall
              * =====================================================
              *
-             * Offerwall does not use TaskSession.
-             *
-             * Every conversion gets its own TaskUser record.
+             * Independent Offerwall does NOT create TaskUser.
              */
-            TaskUser::create([
-                'user_id' =>
-                    $user->id,
+            if ($lockedTask) {
 
-                'task_id' =>
-                    $lockedTask->id,
+                TaskUser::create([
+                    'user_id' =>
+                        $user->id,
 
-                'task_session_id' =>
-                    null,
+                    'task_id' =>
+                        $lockedTask->id,
 
-                'status' =>
-                    'completed',
+                    'task_session_id' =>
+                        null,
 
-                'reward_earned' =>
-                    $userAmount,
+                    'status' =>
+                        'completed',
 
-                'external_transaction_id' =>
-                    $userTransactionId,
+                    'reward_earned' =>
+                        $userAmount,
 
-                'submitted_at' =>
-                    now(),
+                    'external_transaction_id' =>
+                        $userTransactionId,
 
-                'approved_at' =>
-                    now(),
-            ]);
+                    'submitted_at' =>
+                        now(),
+
+                    'approved_at' =>
+                        now(),
+                ]);
+            }
 
             /*
              * =====================================================
@@ -492,7 +516,7 @@ class TaskRewardService
                         [
                             'distribution_role' =>
                                 'referral',
-                        ]
+                        ],
                     ),
                 ]);
             }
@@ -567,8 +591,6 @@ class TaskRewardService
              * =====================================================
              * 15. Keep Tracking Pending
              * =====================================================
-             *
-             * One tracking may receive unlimited conversions.
              */
             if ($freshTracking->status !== 'pending') {
                 throw new Exception(
@@ -597,7 +619,7 @@ class TaskRewardService
                         $user->id,
 
                     'task_id' =>
-                        $lockedTask->id,
+                        $lockedTask?->id,
 
                     'payout' =>
                         $payout,

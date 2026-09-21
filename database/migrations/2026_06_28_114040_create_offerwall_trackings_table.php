@@ -41,8 +41,9 @@ return new class extends Migration
             |--------------------------------------------------------------------------
             */
             $table->foreignId('task_id')
-                ->constrained('tasks')
-                ->cascadeOnDelete();
+    ->nullable()
+    ->constrained('tasks')
+    ->nullOnDelete();
 
             /*
             |--------------------------------------------------------------------------
