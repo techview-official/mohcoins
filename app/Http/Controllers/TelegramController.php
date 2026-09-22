@@ -303,7 +303,7 @@ class TelegramController extends Controller
                         ],
                         [
                             'text' => '👥 Support',
-                            'url' => 'https://t.me/MOHCoinsSupport',
+                            'url' => 'https://t.me/@Mohsen0728',
                         ],
                     ],
                 ],
