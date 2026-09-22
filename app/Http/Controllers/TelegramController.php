@@ -272,6 +272,19 @@ class TelegramController extends Controller
     protected function sendStartMessage(array $config, int $chatId): void
 {
     $webAppUrl = route('telegram.app');
+    $supportUsername = trim((string) ($config['support_username'] ?? ''));
+$supportUsername = ltrim($supportUsername, '@');
+
+$supportUrl = $supportUsername !== ''
+    ? 'https://t.me/' . $supportUsername
+    : 'https://t.me/';
+$channelUsername = trim((string) ($config['channel_username'] ?? ''));
+$channelUsername = ltrim($channelUsername, '@');
+
+$channelUrl = $channelUsername !== ''
+    ? 'https://t.me/' . $channelUsername
+    : 'https://t.me/';    
+
 
     $text = "<b>👋 Welcome to MOHCoins!</b>\n\n";
     $text .= "The ultimate <b>GetPaid-To</b> platform. Start completing simple tasks and turn your daily social interactions into real digital rewards! 🚀\n\n";
@@ -299,11 +312,11 @@ class TelegramController extends Controller
                     [
                         [
                             'text' => '📢 Official Channel',
-                            'url' => 'https://t.me/MOHCoins',
+                            'url' => $channelUrl,
                         ],
                         [
                             'text' => '👥 Support',
-                            'url' => 'https://t.me/@Mohsen0728',
+                            'url' => $supportUrl,
                         ],
                     ],
                 ],

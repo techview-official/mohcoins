@@ -324,15 +324,25 @@ class SettingController extends Controller
             'bot_token' => 'required|string',
             'bot_username' => 'required|string',
             'admin_chat_id' => 'required|string',
+            'support_username' => 'required|string',
+            'channel_username' => 'required|string',
             'is_active' => 'nullable|boolean',
+
         ]);
 
         $config = [
             'bot_token' => $validated['bot_token'],
             'bot_username' => $validated['bot_username'],
             'admin_chat_id' => $validated['admin_chat_id'],
-            'is_active' => (bool) (
-                $validated['is_active'] ?? false
+            'support_username' => ltrim(
+                trim($validated['support_username']),
+                '@'
+            ),
+            'channel_username' => ltrim(
+    trim($validated['channel_username']),
+    '@'
+),
+            'is_active' => (bool)($validated['is_active'] ?? false
             ),
         ];
 

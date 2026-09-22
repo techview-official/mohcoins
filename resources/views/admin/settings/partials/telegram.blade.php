@@ -52,6 +52,35 @@
             <span class="form-hint"><i class="fas fa-info-circle"></i> Your numeric Telegram ID (get it from <a href="https://t.me" target="_blank">@userinfobot</a>)</span>
         </div>
 
+        <div class="form-group">
+            <label for="telegram_support_username">Support Username</label>
+            <div class="input-wrapper">
+                <input type="text"
+                       id="telegram_support_username"
+                       name="support_username"
+                       value="{{ old('support_username', $telegramConfig['support_username'] ?? '') }}"
+                       required
+                       placeholder="@Mohsen0728">
+            </div>
+            <span class="form-hint"><i class="fas fa-info-circle"></i> Telegram username used for the Support button.</span>
+        </div>
+
+        <div class="form-group">
+    <label for="telegram_channel_username">Official Channel Username</label>
+    <div class="input-wrapper">
+        <input type="text"
+               id="telegram_channel_username"
+               name="channel_username"
+               value="{{ old('channel_username', $telegramConfig['channel_username'] ?? '') }}"
+               required
+               placeholder="@MOHCoins">
+    </div>
+    <span class="form-hint">
+        <i class="fas fa-info-circle"></i>
+        Telegram username used for the Official Channel button.
+    </span>
+        </div>
+
         <!-- اصلاح ساختار بخش فعال/غیرفعال طبق استایل‌های پایه شما -->
         <div class="form-group toggle-group">
             <label class="checkbox-container">
