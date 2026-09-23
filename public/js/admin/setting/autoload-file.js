@@ -50,6 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function submitFormAjax(form) {
         const formData = new FormData(form);
+
         // اطمینان از وجود CSRF
         if (!formData.get('_token')) {
             formData.append('_token', getCsrfToken());
@@ -57,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         try {
             const response = await fetch(form.action, {
-                method: 'POST', // همیشه POST (لاراول متدهای دیگر را از _method می‌فهمد)
+                method: 'POST',
                 body: formData,
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
@@ -71,18 +72,29 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!response.ok) {
                 if (response.status === 422 && data.errors) {
                     let errorMsg = '';
+
                     Object.values(data.errors).forEach(errArr => {
                         errorMsg += errArr.join('\n') + '\n';
                     });
+
                     throw new Error(errorMsg || 'Validation error');
                 }
-                throw new Error(data.message || `Request failed with status ${response.status}`);
+
+                throw new Error(
+                    data.message ||
+                    `Request failed with status ${response.status}`
+                );
             }
 
             return { success: true, data };
+
         } catch (error) {
             console.error('Submit error:', error);
-            return { success: false, message: error.message };
+
+            return {
+                success: false,
+                message: error.message
+            };
         }
     }
 
@@ -90,16 +102,22 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.nav-item').forEach(button => {
         button.addEventListener('click', function (e) {
             e.preventDefault();
-            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+
+            document.querySelectorAll('.nav-item')
+                .forEach(btn => btn.classList.remove('active'));
+
             this.classList.add('active');
+
             activeTab = this.dataset.tab;
+
             loadUrl(this.dataset.url, contentArea);
         });
     });
 
     // مدیریت کلیک‌های داخل محتوای داینامیک (event delegation)
     contentArea.addEventListener('click', function (e) {
-        // دکمه‌های افزودن/ویرایش آفر وال (لود فرم)
+
+        // دکمه‌های افزودن/ویرایش آفر وال
         const addOfferwallBtn = e.target.closest('#btn-show-add-form');
         const editOfferwallBtn = e.target.closest('.btn-show-edit-form');
         const cancelOfferwallBtn = e.target.closest('#btn-cancel-form');
@@ -113,71 +131,99 @@ document.addEventListener('DOMContentLoaded', function () {
         // ۱) افزودن/ویرایش آفر وال
         if (addOfferwallBtn || editOfferwallBtn) {
             e.preventDefault();
+
             const url = (addOfferwallBtn || editOfferwallBtn).dataset.url;
+
             loadUrl(url, contentArea);
+
             return;
         }
 
-        // ۲) لغو فرم آفر وال (بازگشت به لیست)
+        // ۲) لغو فرم آفر وال
         if (cancelOfferwallBtn) {
             e.preventDefault();
+
             reloadActiveTab();
+
             return;
         }
 
         // ۳) نمایش فرم افزودن Gateway
         if (addGatewayBtn) {
             e.preventDefault();
+
             const addForm = document.getElementById('gateway-add-form');
+
             if (addForm) {
                 addForm.style.display = 'block';
+
                 addForm.querySelectorAll('input').forEach(input => {
-                    if (input.type !== 'hidden' && input.type !== 'checkbox' && input.name !== '_token') {
+                    if (
+                        input.type !== 'hidden' &&
+                        input.type !== 'checkbox' &&
+                        input.name !== '_token'
+                    ) {
                         input.value = '';
                     }
                 });
             }
+
             return;
         }
 
         // ۴) لغو فرم افزودن Gateway
         if (cancelAddGatewayBtn) {
             e.preventDefault();
+
             const addForm = document.getElementById('gateway-add-form');
-            if (addForm) addForm.style.display = 'none';
+
+            if (addForm) {
+                addForm.style.display = 'none';
+            }
+
             return;
         }
 
-        // ۵) نمایش فرم ویرایش Gateway در کارت
+        // ۵) نمایش فرم ویرایش Gateway
         if (editGatewayBtn) {
             e.preventDefault();
+
             const card = editGatewayBtn.closest('[data-gateway-card]');
+
             if (card) {
                 const display = card.querySelector('.gateway-display');
                 const editForm = card.querySelector('.gateway-edit-form');
+
                 if (display) display.style.display = 'none';
                 if (editForm) editForm.style.display = 'block';
             }
+
             return;
         }
 
         // ۶) لغو ویرایش Gateway
         if (cancelEditGatewayBtn) {
             e.preventDefault();
+
             const card = cancelEditGatewayBtn.closest('[data-gateway-card]');
+
             if (card) {
                 const display = card.querySelector('.gateway-display');
                 const editForm = card.querySelector('.gateway-edit-form');
+
                 if (editForm) editForm.style.display = 'none';
                 if (display) display.style.display = 'block';
             }
+
             return;
         }
     });
 
     // مدیریت ارسال فرم‌ها (event delegation)
     contentArea.addEventListener('submit', async function (e) {
+
         const form = e.target;
+
         // فقط فرم‌های داخل partial-section
         if (!form.closest('.partial-section')) return;
 
@@ -189,6 +235,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const result = await submitFormAjax(form);
+
         if (result.success) {
             reloadActiveTab();
         } else {
@@ -199,42 +246,76 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // ============================================================
     // Offerwall Network Field Toggle
-    // CPAlead <-> Monlix
+    // Monlix <-> CPAlead <-> Offerwall.GG
     // ============================================================
 
     function updateOfferwallNetworkFields() {
 
-        const networkSelect = contentArea.querySelector('#offerwall-code');
-        const monlixField = contentArea.querySelector('#monlix-app-id-field');
-        const cpaleadField = contentArea.querySelector('#cpalead-slug-field');
-        const monlixInput = contentArea.querySelector('#monlix-app-id');
-        const cpaleadInput = contentArea.querySelector('#cpalead-slug');
+        const networkSelect =
+            contentArea.querySelector('#offerwall-code');
+
+        const monlixField =
+            contentArea.querySelector('#monlix-app-id-field');
+
+        const cpaleadField =
+            contentArea.querySelector('#cpalead-slug-field');
+
+        const ggField =
+            contentArea.querySelector('#gg-public-key-field');
+
+        const monlixInput =
+            contentArea.querySelector('#monlix-app-id');
+
+        const cpaleadInput =
+            contentArea.querySelector('#cpalead-slug');
+
+        const ggInput =
+            contentArea.querySelector('#gg-public-key');
 
         if (
             !networkSelect ||
             !monlixField ||
             !cpaleadField ||
+            !ggField ||
             !monlixInput ||
-            !cpaleadInput
+            !cpaleadInput ||
+            !ggInput
         ) {
             return;
         }
 
+        // CPAlead
         if (networkSelect.value === 'cpalead') {
 
             cpaleadField.style.display = '';
             monlixField.style.display = 'none';
+            ggField.style.display = 'none';
 
             cpaleadInput.required = true;
             monlixInput.required = false;
+            ggInput.required = false;
 
+        // Offerwall.GG
+        } else if (networkSelect.value === 'gg') {
+
+            ggField.style.display = '';
+            monlixField.style.display = 'none';
+            cpaleadField.style.display = 'none';
+
+            ggInput.required = true;
+            monlixInput.required = false;
+            cpaleadInput.required = false;
+
+        // Monlix
         } else {
 
             monlixField.style.display = '';
             cpaleadField.style.display = 'none';
+            ggField.style.display = 'none';
 
             monlixInput.required = true;
             cpaleadInput.required = false;
+            ggInput.required = false;
         }
     }
 

@@ -85,6 +85,16 @@
                                 </strong>
                             </div>
 
+                        @elseif($code === 'gg')
+
+                            <div class="detail-item">
+                                <span>Public Key:</span>
+
+                                <strong>
+                                    {{ $config['public_key'] ?? 'N/A' }}
+                                </strong>
+                            </div>
+
                         @endif
 
                         <div class="detail-item">

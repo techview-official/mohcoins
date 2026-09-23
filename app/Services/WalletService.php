@@ -12,9 +12,6 @@ use App\Exceptions\InsufficientBalanceException;
 
 class WalletService
 {
-    /**
-     * Add money to wallet.
-     */
     public function deposit(
         User $user,
         float $amount,
@@ -23,45 +20,33 @@ class WalletService
         ?int $referenceId = null,
         ?string $externalTransactionId = null
     ): ?Transaction {
-
         $amount = round($amount, 2);
 
         if ($amount <= 0) {
-            throw new WalletException(
-                'Invalid deposit amount.'
-            );
+            throw new WalletException('Invalid deposit amount.');
         }
 
         if ($user->status !== 'active') {
-
-            Log::warning('Deposit attempt for inactive user', [
+            Log::warning('Wallet deposit blocked for inactive user.', [
                 'user_id' => $user->id,
-                'status'  => $user->status,
+                'status' => $user->status,
+                'amount' => $amount,
             ]);
 
-            throw new WalletException(
-                'User account is not active.'
-            );
+            throw new WalletException('User account is not active.');
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Quick duplicate check
-        |--------------------------------------------------------------------------
-        */
-
         if ($externalTransactionId) {
-
             $exists = Transaction::where(
                 'external_transaction_id',
                 $externalTransactionId
             )->exists();
 
             if ($exists) {
-
-                Log::info('Duplicate deposit ignored', [
-                    'user_id'     => $user->id,
-                    'external_id' => $externalTransactionId,
+                Log::warning('Duplicate wallet deposit detected.', [
+                    'user_id' => $user->id,
+                    'external_transaction_id' => $externalTransactionId,
+                    'amount' => $amount,
                 ]);
 
                 return null;
@@ -76,71 +61,34 @@ class WalletService
             $referenceId,
             $externalTransactionId
         ) {
-
-            /*
-            |--------------------------------------------------------------------------
-            | Lock wallet
-            |--------------------------------------------------------------------------
-            */
-
             $wallet = $user->wallet()
                 ->lockForUpdate()
                 ->first();
 
             if (!$wallet) {
-
-                Log::warning('Deposit failed. Wallet not found.', [
-                    'user_id' => $user->id,
-                ]);
-
-                throw new WalletException(
-                    'Wallet not found.'
-                );
+                throw new WalletException('Wallet not found.');
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Re-check duplicate inside transaction
-            |--------------------------------------------------------------------------
-            */
-
             if ($externalTransactionId) {
-
                 $exists = Transaction::where(
                     'external_transaction_id',
                     $externalTransactionId
                 )->exists();
 
                 if ($exists) {
-
-                    Log::info(
-                        'Duplicate deposit ignored after wallet lock',
-                        [
-                            'user_id'     => $user->id,
-                            'external_id' => $externalTransactionId,
-                        ]
-                    );
+                    Log::warning('Duplicate wallet deposit detected inside transaction.', [
+                        'user_id' => $user->id,
+                        'external_transaction_id' => $externalTransactionId,
+                        'amount' => $amount,
+                    ]);
 
                     return null;
                 }
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Update wallet
-            |--------------------------------------------------------------------------
-            */
-
             $wallet->balance += $amount;
             $wallet->total_earned += $amount;
-
             $wallet->save();
-
-            /*
-            |--------------------------------------------------------------------------
-            | Create transaction
-            |--------------------------------------------------------------------------
-            */
 
             $transaction = Transaction::create([
                 'user_id' => $user->id,
@@ -152,20 +100,16 @@ class WalletService
                 'external_transaction_id' => $externalTransactionId,
             ]);
 
-            Log::info('Wallet deposit completed', [
-                'user_id'      => $user->id,
-                'transaction_id' => $transaction->id,
-                'amount'       => $amount,
-                'external_id'  => $externalTransactionId,
+            Log::info('Wallet deposit completed.', [
+                'user_id' => $user->id,
+                'amount' => $amount,
+                'external_transaction_id' => $externalTransactionId,
             ]);
 
             return $transaction;
         });
     }
 
-    /**
-     * Withdraw money from wallet.
-     */
     public function withdraw(
         User $user,
         float $amount,
@@ -174,45 +118,33 @@ class WalletService
         ?int $referenceId = null,
         ?string $externalTransactionId = null
     ): ?Transaction {
-
         $amount = round($amount, 2);
 
         if ($amount <= 0) {
-            throw new WalletException(
-                'Invalid withdrawal amount.'
-            );
+            throw new WalletException('Invalid withdrawal amount.');
         }
 
         if ($user->status !== 'active') {
-
-            Log::warning('Withdrawal attempt for inactive user', [
+            Log::warning('Wallet withdrawal blocked for inactive user.', [
                 'user_id' => $user->id,
-                'status'  => $user->status,
+                'status' => $user->status,
+                'amount' => $amount,
             ]);
 
-            throw new WalletException(
-                'User account is not active.'
-            );
+            throw new WalletException('User account is not active.');
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Quick duplicate check
-        |--------------------------------------------------------------------------
-        */
-
         if ($externalTransactionId) {
-
             $exists = Transaction::where(
                 'external_transaction_id',
                 $externalTransactionId
             )->exists();
 
             if ($exists) {
-
-                Log::info('Duplicate withdrawal ignored', [
-                    'user_id'     => $user->id,
-                    'external_id' => $externalTransactionId,
+                Log::warning('Duplicate wallet withdrawal detected.', [
+                    'user_id' => $user->id,
+                    'external_transaction_id' => $externalTransactionId,
+                    'amount' => $amount,
                 ]);
 
                 return null;
@@ -227,88 +159,44 @@ class WalletService
             $referenceId,
             $externalTransactionId
         ) {
-
-            /*
-            |--------------------------------------------------------------------------
-            | Lock wallet
-            |--------------------------------------------------------------------------
-            */
-
             $wallet = $user->wallet()
                 ->lockForUpdate()
                 ->first();
 
             if (!$wallet) {
-
-                Log::warning('Wallet not found', [
-                    'user_id' => $user->id,
-                ]);
-
-                throw new WalletException(
-                    'Wallet not found.'
-                );
+                throw new WalletException('Wallet not found.');
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Re-check duplicate inside transaction
-            |--------------------------------------------------------------------------
-            */
-
             if ($externalTransactionId) {
-
                 $exists = Transaction::where(
                     'external_transaction_id',
                     $externalTransactionId
                 )->exists();
 
                 if ($exists) {
-
-                    Log::info(
-                        'Duplicate withdrawal ignored after wallet lock',
-                        [
-                            'user_id'     => $user->id,
-                            'external_id' => $externalTransactionId,
-                        ]
-                    );
+                    Log::warning('Duplicate wallet withdrawal detected inside transaction.', [
+                        'user_id' => $user->id,
+                        'external_transaction_id' => $externalTransactionId,
+                        'amount' => $amount,
+                    ]);
 
                     return null;
                 }
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Check balance
-            |--------------------------------------------------------------------------
-            */
-
             if ($wallet->balance < $amount) {
-
-                Log::warning('Insufficient wallet balance', [
+                Log::warning('Wallet withdrawal blocked due to insufficient balance.', [
                     'user_id' => $user->id,
                     'balance' => $wallet->balance,
-                    'amount'  => $amount,
+                    'amount' => $amount,
                 ]);
 
                 throw new InsufficientBalanceException();
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Update wallet
-            |--------------------------------------------------------------------------
-            */
-
             $wallet->balance -= $amount;
             $wallet->total_spent += $amount;
-
             $wallet->save();
-
-            /*
-            |--------------------------------------------------------------------------
-            | Create transaction
-            |--------------------------------------------------------------------------
-            */
 
             $transaction = Transaction::create([
                 'user_id' => $user->id,
@@ -320,28 +208,16 @@ class WalletService
                 'external_transaction_id' => $externalTransactionId,
             ]);
 
-            Log::info('Wallet withdrawal completed', [
-                'user_id'       => $user->id,
-                'transaction_id' => $transaction->id,
-                'amount'        => $amount,
-                'external_id'   => $externalTransactionId,
+            Log::info('Wallet withdrawal completed.', [
+                'user_id' => $user->id,
+                'amount' => $amount,
+                'external_transaction_id' => $externalTransactionId,
             ]);
 
             return $transaction;
         });
     }
 
-    /**
-     * Reverse a previous wallet reward/payment.
-     *
-     * This is used for offerwall chargebacks.
-     *
-     * A reversal:
-     * - decreases wallet balance
-     * - does NOT increase total_spent
-     * - does NOT decrease total_earned
-     * - creates a separate reversal transaction
-     */
     public function reverse(
         User $user,
         float $amount,
@@ -350,33 +226,23 @@ class WalletService
         ?int $referenceId = null,
         ?string $externalTransactionId = null
     ): ?Transaction {
-
         $amount = round($amount, 2);
 
         if ($amount <= 0) {
-            throw new WalletException(
-                'Invalid reversal amount.'
-            );
+            throw new WalletException('Invalid reversal amount.');
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Quick duplicate check
-        |--------------------------------------------------------------------------
-        */
-
         if ($externalTransactionId) {
-
             $exists = Transaction::where(
                 'external_transaction_id',
                 $externalTransactionId
             )->exists();
 
             if ($exists) {
-
-                Log::info('Duplicate wallet reversal ignored', [
-                    'user_id'     => $user->id,
-                    'external_id' => $externalTransactionId,
+                Log::warning('Duplicate wallet reversal detected.', [
+                    'user_id' => $user->id,
+                    'external_transaction_id' => $externalTransactionId,
+                    'amount' => $amount,
                 ]);
 
                 return null;
@@ -391,103 +257,49 @@ class WalletService
             $referenceId,
             $externalTransactionId
         ) {
-
-            /*
-            |--------------------------------------------------------------------------
-            | Lock wallet
-            |--------------------------------------------------------------------------
-            */
-
             $wallet = $user->wallet()
                 ->lockForUpdate()
                 ->first();
 
             if (!$wallet) {
-
-                Log::warning(
-                    'Wallet reversal failed. Wallet not found.',
-                    [
-                        'user_id' => $user->id,
-                    ]
-                );
-
-                throw new WalletException(
-                    'Wallet not found.'
-                );
+                throw new WalletException('Wallet not found.');
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Re-check duplicate after wallet lock
-            |--------------------------------------------------------------------------
-            */
-
             if ($externalTransactionId) {
-
                 $exists = Transaction::where(
                     'external_transaction_id',
                     $externalTransactionId
                 )->exists();
 
                 if ($exists) {
-
-                    Log::info(
-                        'Duplicate wallet reversal ignored after wallet lock',
-                        [
-                            'user_id'     => $user->id,
-                            'external_id' => $externalTransactionId,
-                        ]
-                    );
+                    Log::warning('Duplicate wallet reversal detected inside transaction.', [
+                        'user_id' => $user->id,
+                        'external_transaction_id' => $externalTransactionId,
+                        'amount' => $amount,
+                    ]);
 
                     return null;
                 }
             }
 
             /*
-            |--------------------------------------------------------------------------
-            | Check current balance
-            |--------------------------------------------------------------------------
-            */
-
-            if ($wallet->balance < $amount) {
-
-                Log::warning(
-                    'Wallet reversal failed. Insufficient balance.',
-                    [
-                        'user_id' => $user->id,
-                        'balance' => $wallet->balance,
-                        'amount'  => $amount,
-                    ]
-                );
-
-                throw new InsufficientBalanceException();
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Reverse balance
-            |--------------------------------------------------------------------------
-            */
-
+             * Reversal is allowed to make the wallet balance negative.
+             *
+             * This is intentional for Offerwall chargebacks:
+             * a reward may already have been spent before the network
+             * sends a reversal. The resulting negative balance represents
+             * the user's outstanding reward debt and can be cleared by
+             * future deposits.
+             *
+             * IMPORTANT:
+             * The balance check used by withdraw() is intentionally NOT
+             * used here.
+             */
             $wallet->balance -= $amount;
 
-            /*
-             * IMPORTANT:
-             *
-             * Do not modify total_spent.
-             * Chargeback is not a user withdrawal.
-             *
-             * Do not modify total_earned either.
-             * It remains the historical amount originally earned.
-             */
-
+            // Reversal does not modify total_earned.
+            // Reversal does not modify total_spent.
             $wallet->save();
-
-            /*
-            |--------------------------------------------------------------------------
-            | Create reversal transaction
-            |--------------------------------------------------------------------------
-            */
 
             $transaction = Transaction::create([
                 'user_id' => $user->id,
@@ -499,24 +311,20 @@ class WalletService
                 'external_transaction_id' => $externalTransactionId,
             ]);
 
-            Log::info('Wallet reversal completed', [
-                'user_id'        => $user->id,
-                'transaction_id' => $transaction->id,
-                'amount'         => $amount,
-                'external_id'    => $externalTransactionId,
+            Log::info('Wallet reversal completed.', [
+                'user_id' => $user->id,
+                'amount' => $amount,
+                'external_transaction_id' => $externalTransactionId,
+                'new_balance' => $wallet->balance,
             ]);
 
             return $transaction;
         });
     }
 
-    /**
-     * Verify wallet financial integrity.
-     */
     public function verifyAndGuardWallet(User $user): void
     {
         $discrepancy = DB::transaction(function () use ($user) {
-
             $wallet = $user->wallet()
                 ->lockForUpdate()
                 ->first();
@@ -525,24 +333,12 @@ class WalletService
                 return null;
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Total deposits
-            |--------------------------------------------------------------------------
-            */
-
             $totalDeposit = Transaction::where(
                 'user_id',
                 $user->id
             )
                 ->where('type', 'deposit')
                 ->sum('amount');
-
-            /*
-            |--------------------------------------------------------------------------
-            | Total withdrawals
-            |--------------------------------------------------------------------------
-            */
 
             $totalWithdraw = Transaction::where(
                 'user_id',
@@ -551,24 +347,12 @@ class WalletService
                 ->where('type', 'withdraw')
                 ->sum('amount');
 
-            /*
-            |--------------------------------------------------------------------------
-            | Total reversals
-            |--------------------------------------------------------------------------
-            */
-
             $totalReversal = Transaction::where(
                 'user_id',
                 $user->id
             )
                 ->where('type', 'reversal')
                 ->sum('amount');
-
-            /*
-            |--------------------------------------------------------------------------
-            | Expected balance
-            |--------------------------------------------------------------------------
-            */
 
             $expectedBalance = round(
                 $totalDeposit -
@@ -583,18 +367,11 @@ class WalletService
             );
 
             if ($actualBalance !== $expectedBalance) {
-
-                Log::alert(
-                    'Financial discrepancy detected',
-                    [
-                        'user_id' => $user->id,
-                        'actual_balance' => $actualBalance,
-                        'expected_balance' => $expectedBalance,
-                        'total_deposit' => $totalDeposit,
-                        'total_withdraw' => $totalWithdraw,
-                        'total_reversal' => $totalReversal,
-                    ]
-                );
+                Log::alert('Wallet balance integrity discrepancy detected.', [
+                    'user_id' => $user->id,
+                    'actual_balance' => $actualBalance,
+                    'expected_balance' => $expectedBalance,
+                ]);
 
                 return [
                     'actual_balance' => $actualBalance,
@@ -606,7 +383,6 @@ class WalletService
         });
 
         if ($discrepancy !== null) {
-
             $user->update([
                 'status' => 'suspicious',
             ]);

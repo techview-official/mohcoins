@@ -21,6 +21,7 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Api\MonlixPostbackController;
 use App\Http\Controllers\Api\CPAleadPostbackController;
+use App\Http\Controllers\Api\OfferwallGGPostbackController;
 
 
 /*
@@ -254,4 +255,8 @@ Route::get('/telegram/app', function () {
     return view('telegram.app');
 })->name('telegram.app');
 
+
+// Offerwall.GG - postback
+Route::post('/api/v1/postback/gg', [OfferwallGGPostbackController::class, 'handle'])
+    ->name('api.postback.gg');
 

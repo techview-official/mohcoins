@@ -100,6 +100,36 @@ class TaskRewardService
                 );
             }
 
+            /*
+             * =====================================================
+             * 2.1 Duplicate Protection After Lock
+             * =====================================================
+             *
+             * The first duplicate check above is a fast-path check.
+             *
+             * This second check is required for concurrency safety.
+             *
+             * Two identical postbacks can arrive at almost exactly
+             * the same time. Both may pass the first SELECT before
+             * either request has created the transaction.
+             *
+             * Because the tracking row is now locked, a second
+             * request waits until the first transaction finishes.
+             *
+             * After the lock is acquired, the second request MUST
+             * check again before continuing.
+             */
+            if (
+                Transaction::where(
+                    'external_transaction_id',
+                    $userTransactionId
+                )->exists()
+            ) {
+                throw new OfferwallAlreadyProcessedException(
+                    'Offerwall transaction already processed.'
+                );
+            }
+
             if (
                 $freshTracking->network === '' ||
                 $freshTracking->network === null
@@ -312,7 +342,7 @@ class TaskRewardService
              */
             $userDescription = $lockedTask
                 ? 'Offerwall reward: ' . $lockedTask->title
-                : 'CPAlead Offerwall reward';
+                : 'Offerwall reward: ' . $freshTracking->network;
 
             $userReferenceType = $lockedTask
                 ? Task::class

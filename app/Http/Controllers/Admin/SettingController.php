@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Log;
 
 class SettingController extends Controller
 {
-    
     public function index()
     {
         $userCommission = Setting::get('user_task_commission_percent', 70);
@@ -22,7 +21,7 @@ class SettingController extends Controller
             'referralCommission'
         ));
     }
-    
+
     public function updateCommissions(Request $request)
     {
         $validated = $request->validate([
@@ -45,7 +44,7 @@ class SettingController extends Controller
             'message' => 'Commission settings updated.'
         ]);
     }
-    
+
     public function loadTab($tab)
     {
         $allowedTabs = [
@@ -121,9 +120,10 @@ class SettingController extends Controller
         */
 
         $validated = $request->validate([
-            'code' => 'required|string|in:monlix,cpalead',
+            'code' => 'required|string|in:monlix,cpalead,gg',
             'app_id' => 'nullable|string|max:255',
             'slug' => 'nullable|string|max:255',
+            'public_key' => 'nullable|string|max:255',
             'secret' => 'nullable|string|max:255',
             'ips' => 'nullable|string',
             'is_active' => 'nullable|boolean',
@@ -150,17 +150,33 @@ class SettingController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($code === 'monlix' && empty(trim((string) ($validated['app_id'] ?? '')))) {
+        if (
+            $code === 'monlix' &&
+            empty(trim((string) ($validated['app_id'] ?? '')))
+        ) {
             return response()->json([
                 'success' => false,
                 'message' => 'Monlix App ID is required.'
             ], 422);
         }
 
-        if ($code === 'cpalead' && empty(trim((string) ($validated['slug'] ?? '')))) {
+        if (
+            $code === 'cpalead' &&
+            empty(trim((string) ($validated['slug'] ?? '')))
+        ) {
             return response()->json([
                 'success' => false,
                 'message' => 'CPAlead Offerwall Slug is required.'
+            ], 422);
+        }
+
+        if (
+            $code === 'gg' &&
+            empty(trim((string) ($validated['public_key'] ?? '')))
+        ) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Offerwall.GG Public Key is required.'
             ], 422);
         }
 
@@ -180,9 +196,16 @@ class SettingController extends Controller
             ) {
                 return response()->json([
                     'success' => false,
-                    'message' => $code === 'cpalead'
-                        ? 'CPAlead Postback Password is required.'
-                        : 'Monlix Secret Key is required.'
+                    'message' => match ($code) {
+                        'cpalead' =>
+                            'CPAlead Postback Password is required.',
+
+                        'gg' =>
+                            'Offerwall.GG Secret Key is required.',
+
+                        default =>
+                            'Monlix Secret Key is required.',
+                    }
                 ], 422);
             }
 
@@ -212,8 +235,34 @@ class SettingController extends Controller
 
         if ($code === 'monlix') {
 
+            /*
+            |--------------------------------------------------------------------------
+            | Monlix
+            |--------------------------------------------------------------------------
+            */
+
             $config = [
                 'app_id' => trim($validated['app_id']),
+
+                'secret' => $newSecret,
+
+                'ips' => $ips,
+
+                'is_active' => (bool) (
+                    $validated['is_active'] ?? false
+                ),
+            ];
+
+        } elseif ($code === 'cpalead') {
+
+            /*
+            |--------------------------------------------------------------------------
+            | CPAlead
+            |--------------------------------------------------------------------------
+            */
+
+            $config = [
+                'slug' => trim($validated['slug']),
 
                 'secret' => $newSecret,
 
@@ -228,16 +277,14 @@ class SettingController extends Controller
 
             /*
             |--------------------------------------------------------------------------
-            | CPAlead
+            | Offerwall.GG
             |--------------------------------------------------------------------------
             */
 
             $config = [
-                'slug' => trim($validated['slug']),
+                'public_key' => trim($validated['public_key']),
 
                 'secret' => $newSecret,
-
-                'ips' => $ips,
 
                 'is_active' => (bool) (
                     $validated['is_active'] ?? false
@@ -258,9 +305,16 @@ class SettingController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $code === 'cpalead'
-                ? 'CPAlead configuration saved successfully.'
-                : 'Monlix configuration saved successfully.'
+            'message' => match ($code) {
+                'cpalead' =>
+                    'CPAlead configuration saved successfully.',
+
+                'gg' =>
+                    'Offerwall.GG configuration saved successfully.',
+
+                default =>
+                    'Monlix configuration saved successfully.',
+            }
         ]);
     }
 
@@ -327,7 +381,6 @@ class SettingController extends Controller
             'support_username' => 'required|string',
             'channel_username' => 'required|string',
             'is_active' => 'nullable|boolean',
-
         ]);
 
         $config = [
@@ -339,10 +392,11 @@ class SettingController extends Controller
                 '@'
             ),
             'channel_username' => ltrim(
-    trim($validated['channel_username']),
-    '@'
-),
-            'is_active' => (bool)($validated['is_active'] ?? false
+                trim($validated['channel_username']),
+                '@'
+            ),
+            'is_active' => (bool) (
+                $validated['is_active'] ?? false
             ),
         ];
 

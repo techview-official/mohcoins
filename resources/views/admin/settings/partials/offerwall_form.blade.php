@@ -8,6 +8,7 @@
         $networkName = match ($network) {
             'cpalead' => 'CPAlead',
             'monlix' => 'Monlix',
+            'gg' => 'Offerwall.GG',
             default => ucfirst($network),
         };
 
@@ -60,6 +61,7 @@
                 >
                     <option value="monlix">Monlix</option>
                     <option value="cpalead">CPAlead</option>
+                    <option value="gg">Offerwall.GG</option>
                 </select>
 
             @endif
@@ -105,6 +107,27 @@
                 maxlength="255"
                 placeholder="Enter CPAlead Wall Slug"
                 {{ $network === 'cpalead' ? 'required' : '' }}
+            >
+        </div>
+
+        <!-- Offerwall.GG Public Key -->
+        <div
+            class="form-group network-field"
+            id="gg-public-key-field"
+            style="{{ $network === 'gg' ? '' : 'display:none;' }}"
+        >
+            <label for="gg-public-key">
+                Offerwall.GG Public Key
+            </label>
+
+            <input
+                type="text"
+                id="gg-public-key"
+                name="public_key"
+                value="{{ old('public_key', $config['public_key'] ?? '') }}"
+                maxlength="255"
+                placeholder="Enter Offerwall.GG Public Key"
+                {{ $network === 'gg' ? 'required' : '' }}
             >
         </div>
 

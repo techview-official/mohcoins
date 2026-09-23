@@ -31,6 +31,7 @@ class GlobalTaskController extends Controller
         |--------------------------------------------------------------------------
         |
         | CPAlead is currently the primary network.
+        | Offerwall.GG is supported as a fallback.
         | Monlix remains supported for future use.
         |
         */
@@ -54,6 +55,27 @@ class GlobalTaskController extends Controller
         ) {
             $network = 'cpalead';
             $config = $cpaleadConfig;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Offerwall.GG fallback
+        |--------------------------------------------------------------------------
+        */
+
+        if ($network === null) {
+
+            $ggConfig = SettingService::getOfferwallNetwork('gg');
+
+            if (
+                is_array($ggConfig) &&
+                !empty($ggConfig['is_active']) &&
+                !empty($ggConfig['public_key']) &&
+                !empty($ggConfig['secret'])
+            ) {
+                $network = 'gg';
+                $config = $ggConfig;
+            }
         }
 
         /*
@@ -177,6 +199,46 @@ class GlobalTaskController extends Controller
                     '?' .
                     http_build_query([
                         'subid' => $trackingId,
+                    ]);
+
+            } elseif ($network === 'gg') {
+
+                /*
+                |--------------------------------------------------------------------------
+                | Offerwall.GG signed wall URL
+                |--------------------------------------------------------------------------
+                |
+                | Offerwall.GG requires the signature to be generated from:
+                |
+                | appId=PUBLIC_KEY
+                | userId=TRACKING_ID
+                |
+                | The parameters must be sorted before creating the
+                | canonical query string.
+                |
+                | The signature itself is NOT included in the signed data.
+                |
+                */
+
+                $signatureParams = [
+                    'appId' => $config['public_key'],
+                    'userId' => $trackingId,
+                ];
+
+                ksort($signatureParams);
+
+                $signature = hash_hmac(
+                    'sha256',
+                    http_build_query($signatureParams),
+                    $config['secret']
+                );
+
+                $url = 'https://offerwall.gg/wall/' .
+                    rawurlencode($config['public_key']) .
+                    '?' .
+                    http_build_query([
+                        'userId' => $trackingId,
+                        'signature' => $signature,
                     ]);
 
             } elseif ($network === 'monlix') {
