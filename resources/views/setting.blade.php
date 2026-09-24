@@ -5,7 +5,8 @@
 @push('styles')
 
 <link rel="stylesheet" href="{{ asset('css/setting.css') }}">
-@endpush@section('content')
+@endpush
+@section('content')
 
 <div class="settings-page">{{-- Settings Header --}}
 <div class="settings-header">
