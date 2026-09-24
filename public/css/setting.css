@@ -267,12 +267,21 @@ Mobile
         gap: 12px;
     }
 
+    .setting-item-info {
+        min-width: 0;
+        flex: 1;
+    }
+
     .setting-item-action {
+        max-width: 100%;
         justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 7px;
     }
 
     .setting-value {
         max-width: 105px;
+        min-width: 0;
     }
 
     .setting-button {
