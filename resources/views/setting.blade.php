@@ -8,6 +8,8 @@
 @endpush
 @section('content')
 
+<div class="container">
+
 <div class="settings-page">{{-- Settings Header --}}
 <div class="settings-header">
     <div class="settings-header-content">
@@ -296,6 +298,10 @@
 
 </div>
 
-</div>@include('partials.notification-popup')
+</div>
+
+</div>
+
+@include('partials.notification-popup')
 
 @endsection
