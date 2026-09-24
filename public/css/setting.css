@@ -1,53 +1,352 @@
-.container {
-    padding: 15px;
-    max-width: 480px;
-    margin: 0 auto;
+* {
+  box-sizing: border-box;
+  }
+
+body {
+margin: 0;
+min-height: 100vh;
+font-family: Arial, sans-serif;
+background: #f8fafc;
+color: #0f172a;
 }
 
-/* خوانا شدن کلمه Setting */
-.container h2 {
-    color: #1e293b !important; /* تغییر به رنگ تیره و واضح */
-    font-size: 22px;
-    font-weight: 700;
-    margin-bottom: 20px;
+/* =========================
+Settings Page
+========================= */
+
+.settings-page {
+width: 100%;
+max-width: 480px;
+margin: 0 auto;
+padding: 22px 14px 100px;
+position: relative;
+z-index: 2;
 }
 
-/* تبدیل کارت تیره به کارت روشن و هماهنگ با سایت */
-.verify-email-box {
-    background: #ffffff; /* پس‌زمینه کاملاً سفید */
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    border: 1px solid #e2e8f0;
+/* =========================
+Header
+========================= */
+
+.settings-header {
+margin-bottom: 22px;
 }
 
-/* کادر زرد رنگ پیام هشدار */
-.verify-email-box p {
-    font-size: 14px;
-    line-height: 1.5;
-    margin: 0 0 16px 0;
-    color: #b45309 !important; /* رنگ متن قهوه‌ای/آجری برای خوانایی روی پس‌زمینه روشن */
-    background: #fffb000e;
-    padding: 12px;
-    border-radius: 10px;
-    border-left: 4px solid #f59e0b;
+.settings-header-content {
+padding: 4px 4px;
 }
 
-/* دکمه ارسال ایمیل به رنگ آبی اصلی منوی شما */
-.btn-primary {
-    display: block;
-    background: #3b82f6;
-    color: #ffffff !important;
-    padding: 12px;
-    border: none;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    width: 100%;
-    text-align: center;
+.settings-eyebrow {
+display: block;
+margin-bottom: 7px;
+color: #3b82f6;
+font-size: 11px;
+font-weight: 700;
+letter-spacing: 1.5px;
 }
 
-.btn-primary:hover {
-    background: #2563eb;
+.settings-header h1 {
+margin: 0;
+color: #0f172a;
+font-size: 29px;
+font-weight: 700;
+line-height: 1.2;
+}
+
+.settings-header p {
+margin: 8px 0 0;
+color: #64748b;
+font-size: 14px;
+line-height: 1.5;
+}
+
+/* =========================
+Section
+========================= */
+
+.settings-section {
+margin-bottom: 22px;
+}
+
+.section-heading {
+padding: 0 4px;
+margin-bottom: 9px;
+}
+
+.section-heading h2 {
+margin: 0;
+color: #0f172a;
+font-size: 16px;
+font-weight: 700;
+}
+
+.section-heading p {
+margin: 4px 0 0;
+color: #94a3b8;
+font-size: 12px;
+line-height: 1.45;
+}
+
+/* =========================
+Settings Card
+========================= */
+
+.settings-card {
+overflow: hidden;
+background: #ffffff;
+border: 1px solid #e2e8f0;
+border-radius: 15px;
+box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
+}
+
+/* =========================
+Setting Item
+========================= */
+
+.setting-item {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 16px;
+padding: 17px 16px;
+}
+
+.setting-item + .setting-item {
+border-top: 1px solid #f1f5f9;
+}
+
+.setting-item-info {
+min-width: 0;
+flex: 1;
+}
+
+.setting-item-info h3 {
+margin: 0;
+color: #0f172a;
+font-size: 14px;
+font-weight: 700;
+line-height: 1.4;
+}
+
+.setting-item-info p {
+margin: 4px 0 0;
+color: #64748b;
+font-size: 12px;
+line-height: 1.5;
+}
+
+.setting-item-action {
+display: flex;
+align-items: center;
+justify-content: flex-end;
+flex-wrap: wrap;
+gap: 7px;
+flex-shrink: 0;
+}
+
+.setting-value {
+max-width: 145px;
+overflow: hidden;
+color: #64748b;
+font-size: 12px;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+
+/* =========================
+Buttons
+========================= */
+
+.setting-button {
+min-height: 36px;
+padding: 0 12px;
+border: 1px solid #cbd5e1;
+border-radius: 9px;
+background: #ffffff;
+color: #1e3a8a;
+font-size: 12px;
+font-weight: 700;
+cursor: pointer;
+transition: 0.2s ease;
+white-space: nowrap;
+}
+
+.setting-button:hover {
+border-color: #3b82f6;
+background: #eff6ff;
+transform: translateY(-1px);
+}
+
+.setting-button:active {
+transform: translateY(0);
+}
+
+.setting-button-primary {
+border-color: #f59e0b;
+background: #f59e0b;
+color: #0f172a;
+}
+
+.setting-button-primary:hover {
+border-color: #d97706;
+background: #d97706;
+box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+}
+
+.setting-button-danger {
+border-color: #fecaca;
+background: #ffffff;
+color: #dc2626;
+}
+
+.setting-button-danger:hover {
+border-color: #fca5a5;
+background: #fef2f2;
+}
+
+/* =========================
+Status Badges
+========================= */
+
+.status-badge {
+display: inline-flex;
+align-items: center;
+min-height: 25px;
+padding: 0 8px;
+border-radius: 999px;
+font-size: 10px;
+font-weight: 700;
+white-space: nowrap;
+}
+
+.status-success {
+background: #ecfdf5;
+border: 1px solid #a7f3d0;
+color: #047857;
+}
+
+.status-warning {
+background: #fffbeb;
+border: 1px solid #fde68a;
+color: #b45309;
+}
+
+/* =========================
+Secondary Item
+========================= */
+
+.setting-item-secondary {
+background: #f8fafc;
+}
+
+/* =========================
+Danger Section
+========================= */
+
+.settings-section-danger .section-heading h2 {
+color: #991b1b;
+}
+
+.settings-section-danger .settings-card {
+border-color: #fee2e2;
+}
+
+/* =========================
+Notification Compatibility
+========================= */
+
+.naqdino-model {
+display: none;
+width: 100%;
+margin-bottom: 15px;
+padding: 13px 15px;
+border-radius: 10px;
+font-size: 14px;
+line-height: 1.5;
+text-align: center;
+font-weight: 600;
+}
+
+.modal-success {
+background: #ecfdf5;
+color: #065f46;
+border: 1px solid #a7f3d0;
+}
+
+.modal-error {
+background: #fef2f2;
+color: #991b1b;
+border: 1px solid #fca5a5;
+}
+
+/* =========================
+Background
+========================= */
+
+.settings-page::before,
+.settings-page::after {
+content: "";
+position: fixed;
+width: 260px;
+height: 260px;
+border-radius: 50%;
+filter: blur(120px);
+opacity: 0.07;
+pointer-events: none;
+z-index: -1;
+}
+
+.settings-page::before {
+top: -90px;
+left: -100px;
+background: #3b82f6;
+}
+
+.settings-page::after {
+right: -100px;
+bottom: -100px;
+background: #8b5cf6;
+}
+
+/* =========================
+Mobile
+========================= */
+
+@media (max-width: 480px) {
+
+.settings-page {
+    padding: 18px 12px 100px;
+}
+
+.settings-header h1 {
+    font-size: 27px;
+}
+
+.settings-card {
+    border-radius: 14px;
+}
+
+.setting-item {
+    align-items: flex-start;
+    padding: 15px 14px;
+    gap: 12px;
+}
+
+.setting-item-action {
+    justify-content: flex-end;
+}
+
+.setting-value {
+    max-width: 105px;
+}
+
+.setting-button {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 11px;
+}
+
+.status-badge {
+    font-size: 9px;
+}
+
 }
