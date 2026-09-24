@@ -2,11 +2,16 @@
 Settings Page
 ========================= */
 
+* {
+    box-sizing: border-box;
+}
+
 .settings-page {
-width: 100%;
-padding: 22px 14px 100px;
-position: relative;
-z-index: 2;
+    width: 100%;
+    max-width: 100%;
+    padding: 22px 14px 100px;
+    position: relative;
+    z-index: 2;
 }
 
 /* =========================
@@ -14,35 +19,35 @@ Header
 ========================= */
 
 .settings-header {
-margin-bottom: 22px;
+    margin-bottom: 22px;
 }
 
 .settings-header-content {
-padding: 4px 4px;
+    padding: 4px 4px;
 }
 
 .settings-eyebrow {
-display: block;
-margin-bottom: 7px;
-color: #3b82f6;
-font-size: 11px;
-font-weight: 700;
-letter-spacing: 1.5px;
+    display: block;
+    margin-bottom: 7px;
+    color: #3b82f6;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
 }
 
 .settings-header h1 {
-margin: 0;
-color: #0f172a;
-font-size: 29px;
-font-weight: 700;
-line-height: 1.2;
+    margin: 0;
+    color: #0f172a;
+    font-size: 29px;
+    font-weight: 700;
+    line-height: 1.2;
 }
 
 .settings-header p {
-margin: 8px 0 0;
-color: #64748b;
-font-size: 14px;
-line-height: 1.5;
+    margin: 8px 0 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
 }
 
 /* =========================
@@ -50,26 +55,26 @@ Sections
 ========================= */
 
 .settings-section {
-margin-bottom: 22px;
+    margin-bottom: 22px;
 }
 
 .section-heading {
-padding: 0 4px;
-margin-bottom: 9px;
+    padding: 0 4px;
+    margin-bottom: 9px;
 }
 
 .section-heading h2 {
-margin: 0;
-color: #0f172a;
-font-size: 16px;
-font-weight: 700;
+    margin: 0;
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 700;
 }
 
 .section-heading p {
-margin: 4px 0 0;
-color: #94a3b8;
-font-size: 12px;
-line-height: 1.45;
+    margin: 4px 0 0;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.45;
 }
 
 /* =========================
@@ -77,12 +82,13 @@ Settings Card
 ========================= */
 
 .settings-card {
-width: 100%;
-overflow: hidden;
-background: #ffffff;
-border: 1px solid #e2e8f0;
-border-radius: 15px;
-box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
 }
 
 /* =========================
@@ -90,53 +96,53 @@ Setting Item
 ========================= */
 
 .setting-item {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 16px;
-padding: 17px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 17px 16px;
 }
 
 .setting-item + .setting-item {
-border-top: 1px solid #f1f5f9;
+    border-top: 1px solid #f1f5f9;
 }
 
 .setting-item-info {
-min-width: 0;
-flex: 1;
+    min-width: 0;
+    flex: 1;
 }
 
 .setting-item-info h3 {
-margin: 0;
-color: #0f172a;
-font-size: 14px;
-font-weight: 700;
-line-height: 1.4;
+    margin: 0;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
 }
 
 .setting-item-info p {
-margin: 4px 0 0;
-color: #64748b;
-font-size: 12px;
-line-height: 1.5;
+    margin: 4px 0 0;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
 }
 
 .setting-item-action {
-display: flex;
-align-items: center;
-justify-content: flex-end;
-flex-wrap: wrap;
-gap: 7px;
-flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 7px;
+    flex-shrink: 0;
 }
 
 .setting-value {
-max-width: 145px;
-overflow: hidden;
-color: #64748b;
-font-size: 12px;
-text-overflow: ellipsis;
-white-space: nowrap;
+    max-width: 145px;
+    overflow: hidden;
+    color: #64748b;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* =========================
@@ -144,50 +150,50 @@ Buttons
 ========================= */
 
 .setting-button {
-min-height: 36px;
-padding: 0 12px;
-border: 1px solid #cbd5e1;
-border-radius: 9px;
-background: #ffffff;
-color: #1e3a8a;
-font-size: 12px;
-font-weight: 700;
-cursor: pointer;
-transition: 0.2s ease;
-white-space: nowrap;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #1e3a8a;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+    white-space: nowrap;
 }
 
 .setting-button:hover {
-border-color: #3b82f6;
-background: #eff6ff;
-transform: translateY(-1px);
+    border-color: #3b82f6;
+    background: #eff6ff;
+    transform: translateY(-1px);
 }
 
 .setting-button:active {
-transform: translateY(0);
+    transform: translateY(0);
 }
 
 .setting-button-primary {
-border-color: #f59e0b;
-background: #f59e0b;
-color: #0f172a;
+    border-color: #f59e0b;
+    background: #f59e0b;
+    color: #0f172a;
 }
 
 .setting-button-primary:hover {
-border-color: #d97706;
-background: #d97706;
-box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    border-color: #d97706;
+    background: #d97706;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
 }
 
 .setting-button-danger {
-border-color: #fecaca;
-background: #ffffff;
-color: #dc2626;
+    border-color: #fecaca;
+    background: #ffffff;
+    color: #dc2626;
 }
 
 .setting-button-danger:hover {
-border-color: #fca5a5;
-background: #fef2f2;
+    border-color: #fca5a5;
+    background: #fef2f2;
 }
 
 /* =========================
@@ -195,26 +201,26 @@ Status
 ========================= */
 
 .status-badge {
-display: inline-flex;
-align-items: center;
-min-height: 25px;
-padding: 0 8px;
-border-radius: 999px;
-font-size: 10px;
-font-weight: 700;
-white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    min-height: 25px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
 .status-success {
-background: #ecfdf5;
-border: 1px solid #a7f3d0;
-color: #047857;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
 }
 
 .status-warning {
-background: #fffbeb;
-border: 1px solid #fde68a;
-color: #b45309;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #b45309;
 }
 
 /* =========================
@@ -222,7 +228,7 @@ Secondary Item
 ========================= */
 
 .setting-item-secondary {
-background: #f8fafc;
+    background: #f8fafc;
 }
 
 /* =========================
@@ -230,11 +236,11 @@ Danger Section
 ========================= */
 
 .settings-section-danger .section-heading h2 {
-color: #991b1b;
+    color: #991b1b;
 }
 
 .settings-section-danger .settings-card {
-border-color: #fee2e2;
+    border-color: #fee2e2;
 }
 
 /* =========================
@@ -243,41 +249,40 @@ Mobile
 
 @media (max-width: 480px) {
 
-.settings-page {
-    padding: 18px 12px 100px;
-}
+    .settings-page {
+        padding: 18px 12px 100px;
+    }
 
-.settings-header h1 {
-    font-size: 27px;
-}
+    .settings-header h1 {
+        font-size: 27px;
+    }
 
-.settings-card {
-    border-radius: 14px;
-}
+    .settings-card {
+        border-radius: 14px;
+    }
 
-.setting-item {
-    align-items: flex-start;
-    padding: 15px 14px;
-    gap: 12px;
-}
+    .setting-item {
+        align-items: flex-start;
+        padding: 15px 14px;
+        gap: 12px;
+    }
 
-.setting-item-action {
-    justify-content: flex-end;
-}
+    .setting-item-action {
+        justify-content: flex-end;
+    }
 
-.setting-value {
-    max-width: 105px;
-}
+    .setting-value {
+        max-width: 105px;
+    }
 
-.setting-button {
-    min-height: 34px;
-    padding: 0 10px;
-    font-size: 11px;
-}
+    .setting-button {
+        min-height: 34px;
+        padding: 0 10px;
+        font-size: 11px;
+    }
 
-.status-badge {
-    font-size: 9px;
-}
+    .status-badge {
+        font-size: 9px;
+    }
 
 }
-
