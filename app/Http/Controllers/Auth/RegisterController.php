@@ -84,6 +84,7 @@ class RegisterController extends Controller
             'email'         => $request->email,
             'phone'         => $request->phone,
             'password'      => Hash::make($request->password),
+            'password_set_at' => now(),
             'referral_code' => $referralCode,
             'referred_by'   => $referrer ? $referrer->id : null,
             'status'        => 'active', // وضعیت پیش‌فرض
