@@ -23,12 +23,13 @@ class User extends Authenticatable implements MustVerifyEmail
         'email', 
         'phone',
         'telegram_id',
-        'status', 
+        'status',  
         'password',
+        'password_set_at',
         'avatar',
         'referral_code', 
         'referred_by', 
-        'trust_score', // اضافه شد تا سیستم ضد تقلب بتواند آن را بروزرسانی کند
+        'trust_score', 
         'device_fingerprint',
     ];
         
@@ -50,7 +51,7 @@ class User extends Authenticatable implements MustVerifyEmail
             $user->wallet()->create([
                 'balance' => 0.00,
                 'total_earned' => 0.00,
-                'currency' => 'USD' // مقدار پیش‌فرض هماهنگ با مایگریشن ولت
+                'currency' => 'USD' 
             ]);
         });
     }
@@ -64,6 +65,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'phone_verified_at' => 'datetime',
             'password'          => 'hashed',
+            'password_set_at' => 'datetime',
             'trust_score'       => 'integer',
         ];
     }
@@ -90,9 +92,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Transaction::class);
     }
 
-    /**
-     * رابطه یک‌به‌چند با درخواست‌های برداشت یوسی و جم کاربر
-     */
+
     public function withdrawals(): HasMany
     {
         return $this->hasMany(Withdrawal::class);

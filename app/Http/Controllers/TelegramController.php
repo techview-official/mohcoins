@@ -235,6 +235,7 @@ class TelegramController extends Controller
             'phone' => null,
             'telegram_id' => $telegramId,
             'password' => Hash::make(Str::random(64)),
+            'password_set_at' => null,
             'referral_code' => $newReferralCode,
             'referred_by' => $referrer ? $referrer->id : null,
             'status' => 'active',

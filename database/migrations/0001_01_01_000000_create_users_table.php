@@ -22,6 +22,8 @@ return new class extends Migration
             $table->string('telegram_id')->nullable()->unique();
 
             $table->string('password');
+            $table->timestamp('password_set_at')->nullable();
+
 
             $table->string('role')->default('user')->index();
             $table->string('status')->default('active')->index();

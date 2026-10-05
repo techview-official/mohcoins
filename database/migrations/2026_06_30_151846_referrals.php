@@ -19,7 +19,7 @@ return new class extends Migration
             $table->timestamp('activated_at')->nullable();
             $table->decimal('reward_amount', 15, 2)->nullable();
             $table->timestamp('rewarded_at')->nullable();
-            $table->string('device_fingerprint')->ullable();
+            $table->string('device_fingerprint')->nullable();
             $table->ipAddress('ip_address')->nullable();
             $table->timestamps();
 

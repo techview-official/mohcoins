@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\pageController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\UserSettingsController;
 use App\Http\Controllers\TelegramController;
 use App\Http\Controllers\GlobalTaskController;
 use App\Http\Controllers\Admin\AdminController;
@@ -154,6 +155,24 @@ Route::middleware(['auth', 'check.status'])->group(function () {
     Route::get('/setting', [pageController::class, 'setting'])
         ->name('setting');
 
+    /*
+    |--------------------------------------------------------------------------
+    | User Settings
+    |--------------------------------------------------------------------------
+    */
+
+    Route::post('/setting/profile', [UserSettingsController::class, 'updateProfile'])
+        ->name('setting.profile.update');
+
+    Route::post('/setting/email', [UserSettingsController::class, 'updateEmail'])
+        ->name('setting.email.update');
+
+    Route::post('/setting/password', [UserSettingsController::class, 'updatePassword'])
+        ->name('setting.password.update');
+
+    Route::delete('/setting/account', [UserSettingsController::class, 'deleteAccount'])
+        ->name('setting.account.delete');
+
     Route::get('/about', [pageController::class, 'about'])
         ->name('about');
 
@@ -247,6 +266,7 @@ Route::get('/check-referral', [RegisterController::class, 'checkReferral'])
 Route::post('/telegram/webhook', [TelegramController::class, 'handleWebhook'])
     ->middleware('throttle:60,1')
     ->name('telegram.webhook');
+
 Route::post('/telegram/auth', [TelegramController::class, 'authenticateMiniApp'])
     ->middleware('throttle:20,1')
     ->name('telegram.auth');
@@ -259,4 +279,3 @@ Route::get('/telegram/app', function () {
 // Offerwall.GG - postback
 Route::post('/api/v1/postback/gg', [OfferwallGGPostbackController::class, 'handle'])
     ->name('api.postback.gg');
-
