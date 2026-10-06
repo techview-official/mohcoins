@@ -1267,3 +1267,73 @@ input::-webkit-inner-spin-button {
     }
 
 }
+
+
+
+/* ==========================================================================
+   Settings Navigation — Compact Horizontal Cards
+   ========================================================================== */
+
+.settings-nav {
+    width: 100%;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 8px;
+
+    padding: 6px;
+
+    background: var(--bg-nav);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.settings-nav .nav-item {
+    width: auto !important;
+    min-width: max-content;
+    flex: 0 0 auto !important;
+
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    min-height: 42px;
+    padding: 0 16px;
+
+    white-space: nowrap;
+
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    color: var(--text-muted);
+}
+
+.settings-nav .nav-item:hover {
+    background: var(--bg-nav-hover);
+    border-color: var(--border-color);
+    color: var(--text-main);
+}
+
+.settings-nav .nav-item.active {
+    background: var(--bg-nav-hover) !important;
+    border-color: var(--border-color) !important;
+    color: #ffffff !important;
+}
+
+.settings-nav .nav-item.active::after {
+    display: none;
+}
+
+.settings-nav .nav-item i {
+    flex: 0 0 auto;
+    font-size: 0.9rem;
+}
