@@ -19,14 +19,22 @@
     <div class="settings-header settings-header-flex">
 
         <div class="header-text">
+
             <h2>Email / Resend</h2>
-            <p>Manage your Resend email delivery service.</p>
+
+            <p>
+                Manage your Resend email delivery service.
+            </p>
+
         </div>
+
 
         @if($isConfigured)
 
             <div class="status-badge {{ $isActive ? 'status-active' : 'status-inactive' }}">
+
                 {{ $isActive ? 'Active' : 'Inactive' }}
+
             </div>
 
         @endif
@@ -45,9 +53,10 @@
             <div class="grid-card gateway-card {{ $isActive ? 'active-border' : 'inactive-border' }}"
                  data-resend-card>
 
-                {{-- -------------------------------------------------
+
+                {{-- =================================================
                      DISPLAY
-                -------------------------------------------------- --}}
+                ================================================== --}}
 
                 <div class="resend-display">
 
@@ -71,55 +80,75 @@
                     <div class="card-details">
 
                         <div class="detail-item">
-                            <span>Service:</span>
+
+                            <span>
+                                Service:
+                            </span>
 
                             <strong>
                                 Resend
                             </strong>
+
                         </div>
 
 
                         <div class="detail-item">
-                            <span>API Key:</span>
+
+                            <span>
+                                API Key:
+                            </span>
 
                             <strong>
                                 ••••••••
                             </strong>
+
                         </div>
 
 
                         <div class="detail-item">
-                            <span>From Address:</span>
+
+                            <span>
+                                From Address:
+                            </span>
 
                             <strong>
                                 {{ $fromAddress ?: 'Not configured' }}
                             </strong>
+
                         </div>
 
 
                         <div class="detail-item">
-                            <span>From Name:</span>
+
+                            <span>
+                                From Name:
+                            </span>
 
                             <strong>
                                 {{ $fromName ?: 'Not configured' }}
                             </strong>
+
                         </div>
 
 
                         <div class="detail-item">
-                            <span>Status:</span>
+
+                            <span>
+                                Status:
+                            </span>
 
                             <strong>
                                 {{ $isActive ? 'Enabled' : 'Disabled' }}
                             </strong>
+
                         </div>
 
                     </div>
 
 
-                    {{-- -------------------------------------------------
+                    {{-- =================================================
                          ACTIONS
-                    -------------------------------------------------- --}}
+                    ================================================== --}}
 
                     <div class="card-actions-area">
 
@@ -127,6 +156,7 @@
                                 class="action-btn edit-btn resend-edit-btn">
 
                             <i class="fas fa-edit"></i>
+
                             Edit
 
                         </button>
@@ -137,12 +167,14 @@
                               class="delete-ajax-form">
 
                             @csrf
+
                             @method('DELETE')
 
                             <button type="submit"
                                     class="action-btn delete-btn">
 
                                 <i class="fas fa-trash"></i>
+
                                 Delete
 
                             </button>
@@ -154,17 +186,20 @@
                 </div>
 
 
-                {{-- -------------------------------------------------
+                {{-- =================================================
                      EDIT FORM
-                -------------------------------------------------- --}}
+                ================================================== --}}
 
-                <div class="resend-edit-form" style="display: none;">
+                <div class="resend-edit-form"
+                     style="display: none;">
 
                     <div class="gateway-edit-header">
 
                         <div>
 
-                            <h3>Edit Resend</h3>
+                            <h3>
+                                Edit Resend
+                            </h3>
 
                             <small>
                                 Update your email delivery configuration.
@@ -187,7 +222,9 @@
                         <div class="form-group">
 
                             <label for="resend_api_key">
+
                                 API Key
+
                             </label>
 
                             <div class="input-wrapper">
@@ -217,7 +254,9 @@
                         <div class="form-group">
 
                             <label for="resend_from_address">
+
                                 From Address
+
                             </label>
 
                             <div class="input-wrapper">
@@ -247,7 +286,9 @@
                         <div class="form-group">
 
                             <label for="resend_from_name">
+
                                 From Name
+
                             </label>
 
                             <div class="input-wrapper">
@@ -298,6 +339,7 @@
                                     class="btn-submit">
 
                                 <i class="fas fa-save"></i>
+
                                 Save Changes
 
                             </button>
@@ -335,10 +377,15 @@
 
                 <div>
 
-                    <h3>Configure Resend</h3>
+                    <h3>
+                        Configure Resend
+                    </h3>
 
                     <small class="gateway-name">
-                        Connect Resend to send real emails from your application.
+
+                        Connect Resend to send real emails
+                        from your application.
+
                     </small>
 
                 </div>
@@ -358,7 +405,9 @@
                 <div class="form-group">
 
                     <label for="resend_api_key">
+
                         API Key
+
                     </label>
 
                     <div class="input-wrapper">
@@ -388,7 +437,9 @@
                 <div class="form-group">
 
                     <label for="resend_from_address">
+
                         From Address
+
                     </label>
 
                     <div class="input-wrapper">
@@ -418,7 +469,9 @@
                 <div class="form-group">
 
                     <label for="resend_from_name">
+
                         From Name
+
                     </label>
 
                     <div class="input-wrapper">
@@ -469,6 +522,7 @@
                             class="btn-submit">
 
                         <i class="fas fa-save"></i>
+
                         Configure Resend
 
                     </button>
@@ -482,51 +536,3 @@
     @endif
 
 </div>
-
-
-{{-- =============================================================
-     RESEND INLINE EDIT BEHAVIOR
-     Uses the existing settings page JavaScript architecture.
-============================================================= --}}
-
-<script>
-(function () {
-
-    const container = document.currentScript.closest('.partial-section');
-
-    if (!container) {
-        return;
-    }
-
-    const editButton = container.querySelector('.resend-edit-btn');
-    const cancelButton = container.querySelector('.resend-cancel-btn');
-
-    const display = container.querySelector('.resend-display');
-    const editForm = container.querySelector('.resend-edit-form');
-
-
-    if (editButton && display && editForm) {
-
-        editButton.addEventListener('click', function () {
-
-            display.style.display = 'none';
-            editForm.style.display = 'block';
-
-        });
-
-    }
-
-
-    if (cancelButton && display && editForm) {
-
-        cancelButton.addEventListener('click', function () {
-
-            editForm.style.display = 'none';
-            display.style.display = 'block';
-
-        });
-
-    }
-
-})();
-</script>

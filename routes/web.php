@@ -1,25 +1,29 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
+
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
+
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\pageController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\UserSettingsController;
 use App\Http\Controllers\TelegramController;
 use App\Http\Controllers\GlobalTaskController;
-use App\Http\Controllers\Admin\AdminController;
-use App\Http\Controllers\AdminWithdrawalController;
-use App\Http\Controllers\Api\PostbackController;
 use App\Http\Controllers\WithdrawalController;
-use App\Http\Controllers\Api\GameProductController;
+use App\Http\Controllers\AdminWithdrawalController;
+
+use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdminTaskController;
-use Illuminate\Http\Request;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
-use App\Http\Controllers\Auth\NewPasswordController;
-use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Admin\SettingController;
+
+use App\Http\Controllers\Api\PostbackController;
+use App\Http\Controllers\Api\GameProductController;
 use App\Http\Controllers\Api\MonlixPostbackController;
 use App\Http\Controllers\Api\CPAleadPostbackController;
 use App\Http\Controllers\Api\OfferwallGGPostbackController;
@@ -27,17 +31,23 @@ use App\Http\Controllers\Api\OfferwallGGPostbackController;
 
 /*
 |--------------------------------------------------------------------------
-| ۱. روت‌های عمومی و احراز هویت (مهمان)
+| 1. Public Routes and Authentication
 |--------------------------------------------------------------------------
 */
+
 Route::middleware('guest')->group(function () {
-    Route::get('/register', [RegisterController::class, 'create'])->name('register');
+
+    Route::get('/register', [RegisterController::class, 'create'])
+        ->name('register');
+
     Route::post('/register', [RegisterController::class, 'store']);
 
-    Route::get('/login', [LoginController::class, 'login'])->name('login');
+    Route::get('/login', [LoginController::class, 'login'])
+        ->name('login');
+
     Route::post('/login', [LoginController::class, 'authenticate']);
 
-    // بازیابی رمز عبور
+    // Password Reset
     Route::get('/forgot-password', function () {
         return view('auth.forgot-password');
     })->name('password.request');
@@ -53,98 +63,123 @@ Route::middleware('guest')->group(function () {
         ->name('password.update');
 });
 
-// خروج امن
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+// Secure Logout
+Route::post('/logout', [LoginController::class, 'logout'])
+    ->name('logout');
 
 
 /*
 |--------------------------------------------------------------------------
-| ۲. روت‌های پنل مدیریت (Admin)
+| 2. Admin Panel Routes
 |--------------------------------------------------------------------------
 */
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
-    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
-    Route::get('/users', [AdminController::class, 'users'])->name('users');
 
-    // مدیریت برداشت‌ها
-    Route::get('/withdrawals', [AdminWithdrawalController::class, 'index'])
-        ->name('withdrawals.index');
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'admin'])
+    ->group(function () {
 
-    Route::post('/withdrawals/{id}/approve', [AdminWithdrawalController::class, 'approve'])
-        ->name('withdrawals.approve');
+        // Dashboard
+        Route::get('/dashboard', [AdminController::class, 'dashboard'])
+            ->name('dashboard');
 
-    Route::post('/withdrawals/{id}/reject', [AdminWithdrawalController::class, 'reject'])
-        ->name('withdrawals.reject');
+        Route::get('/users', [AdminController::class, 'users'])
+            ->name('users');
 
-    // مدیریت تسک‌ها
-    Route::get('/tasks', [AdminTaskController::class, 'index'])
-        ->name('tasks.index');
+        // Withdrawals
+        Route::get('/withdrawals', [AdminWithdrawalController::class, 'index'])
+            ->name('withdrawals.index');
 
-    Route::get('/tasks/create', [TaskController::class, 'create'])
-        ->name('tasks.create');
+        Route::post('/withdrawals/{id}/approve', [AdminWithdrawalController::class, 'approve'])
+            ->name('withdrawals.approve');
 
-    Route::post('/tasks', [TaskController::class, 'store'])
-        ->name('tasks.store');
+        Route::post('/withdrawals/{id}/reject', [AdminWithdrawalController::class, 'reject'])
+            ->name('withdrawals.reject');
 
-    Route::get('/tasks/{task}', [AdminTaskController::class, 'show'])
-        ->name('tasks.show');
+        // Tasks
+        Route::get('/tasks', [AdminTaskController::class, 'index'])
+            ->name('tasks.index');
 
-    Route::get('/tasks/{task}/edit', [AdminTaskController::class, 'edit'])
-        ->name('tasks.edit');
+        Route::get('/tasks/create', [TaskController::class, 'create'])
+            ->name('tasks.create');
 
-    Route::put('/tasks/{task}', [AdminTaskController::class, 'update'])
-        ->name('tasks.update');
+        Route::post('/tasks', [TaskController::class, 'store'])
+            ->name('tasks.store');
 
-    Route::delete('/tasks/{task}', [AdminTaskController::class, 'destroy'])
-        ->name('tasks.destroy');
+        Route::get('/tasks/{task}', [AdminTaskController::class, 'show'])
+            ->name('tasks.show');
 
-    Route::get('/notifications', [AdminController::class, 'notifications'])
-        ->name('notifications');
+        Route::get('/tasks/{task}/edit', [AdminTaskController::class, 'edit'])
+            ->name('tasks.edit');
 
-    // ====================== setting group ===================
+        Route::put('/tasks/{task}', [AdminTaskController::class, 'update'])
+            ->name('tasks.update');
 
-    Route::get('/settings', [SettingController::class, 'index'])
-        ->name('settings.index');
+        Route::delete('/tasks/{task}', [AdminTaskController::class, 'destroy'])
+            ->name('tasks.destroy');
 
-    Route::get('/settings/load/{tab}', [SettingController::class, 'loadTab'])
-        ->name('settings.load');
+        // Notifications
+        Route::get('/notifications', [AdminController::class, 'notifications'])
+            ->name('notifications');
 
-    Route::post('/settings/commissions', [SettingController::class, 'updateCommissions'])
-        ->name('settings.commissions.update');
 
-    Route::post('/settings/gateways', [SettingController::class, 'saveGateway'])
-        ->name('settings.gateways.save');
+        /*
+        |--------------------------------------------------------------------------
+        | Admin Settings
+        |--------------------------------------------------------------------------
+        */
 
-    Route::delete('/settings/gateways/{code}', [SettingController::class, 'deleteGateway'])
-        ->name('settings.gateways.delete');
+        Route::get('/settings', [SettingController::class, 'index'])
+            ->name('settings.index');
 
-    Route::post('/settings/offerwalls', [SettingController::class, 'saveOfferwall'])
-        ->name('settings.offerwalls.save');
+        Route::get('/settings/load/{tab}', [SettingController::class, 'loadTab'])
+            ->name('settings.load');
 
-    Route::delete('/settings/offerwalls/{code}', [SettingController::class, 'deleteOfferwall'])
-        ->name('settings.offerwalls.delete');
+        // Commissions
+        Route::post('/settings/commissions', [SettingController::class, 'updateCommissions'])
+            ->name('settings.commissions.update');
 
-    Route::post('/settings/telegram', [SettingController::class, 'saveTelegramConfig'])
-        ->name('settings.telegram.save');
+        // Payment Gateways
+        Route::post('/settings/gateways', [SettingController::class, 'saveGateway'])
+            ->name('settings.gateways.save');
 
-    Route::delete('/settings/telegram', [SettingController::class, 'deleteTelegram'])
-        ->name('settings.telegram.delete');
+        Route::delete('/settings/gateways/{code}', [SettingController::class, 'deleteGateway'])
+            ->name('settings.gateways.delete');
 
-    // Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
-    // Route::post('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
-    // Route::get('/offerwalls', [AdminController::class, 'offerwalls'])->name('offerwalls');
-    // Route::post('/offerwalls', [AdminController::class, 'saveOfferwall'])->name('offerwalls.save');
-    // Route::delete('/offerwalls/{code}', [AdminController::class, 'deleteOfferwall'])->name('offerwalls.delete');
-});
+        // Offerwalls
+        Route::post('/settings/offerwalls', [SettingController::class, 'saveOfferwall'])
+            ->name('settings.offerwalls.save');
+
+        Route::delete('/settings/offerwalls/{code}', [SettingController::class, 'deleteOfferwall'])
+            ->name('settings.offerwalls.delete');
+
+        // Telegram
+        Route::post('/settings/telegram', [SettingController::class, 'saveTelegramConfig'])
+            ->name('settings.telegram.save');
+
+        Route::delete('/settings/telegram', [SettingController::class, 'deleteTelegram'])
+            ->name('settings.telegram.delete');
+
+        // Resend Email Service
+        Route::post('/settings/resend', [SettingController::class, 'saveResendConfig'])
+            ->name('settings.resend.save');
+
+        Route::delete('/settings/resend', [SettingController::class, 'deleteResend'])
+            ->name('settings.resend.delete');
+
+    });
 
 
 /*
 |--------------------------------------------------------------------------
-| ۳. روت‌های پنل کاربری (نیازمند احراز هویت، تأیید ایمیل و وضعیت فعال)
+| 3. Authenticated User Routes
 |--------------------------------------------------------------------------
 */
+
 Route::middleware(['auth', 'check.status'])->group(function () {
-    Route::get('/', [pageController::class, 'index'])->name('home');
+
+    Route::get('/', [pageController::class, 'index'])
+        ->name('home');
 
     Route::get('/withdraw', [pageController::class, 'withdraw'])
         ->name('withdraw.index');
@@ -155,12 +190,8 @@ Route::middleware(['auth', 'check.status'])->group(function () {
     Route::get('/setting', [pageController::class, 'setting'])
         ->name('setting');
 
-    /*
-    |--------------------------------------------------------------------------
-    | User Settings
-    |--------------------------------------------------------------------------
-    */
 
+    // User Settings
     Route::post('/setting/profile', [UserSettingsController::class, 'updateProfile'])
         ->name('setting.profile.update');
 
@@ -173,10 +204,13 @@ Route::middleware(['auth', 'check.status'])->group(function () {
     Route::delete('/setting/account', [UserSettingsController::class, 'deleteAccount'])
         ->name('setting.account.delete');
 
+
+    // Pages
     Route::get('/about', [pageController::class, 'about'])
         ->name('about');
 
-    // تسک‌ها
+
+    // Tasks
     Route::get('/tasks', [TaskController::class, 'index'])
         ->name('task.list');
 
@@ -192,27 +226,33 @@ Route::middleware(['auth', 'check.status'])->group(function () {
     Route::post('/task-sessions/{session}/submit', [TaskController::class, 'submit'])
         ->name('tasks.submit');
 
-    // آفروال
+
+    // Offerwall Redirect
     Route::post('/tasks/{task}/offerwall-redirect', [GlobalTaskController::class, 'redirectToOfferwall'])
         ->name('tasks.offerwall.redirect');
 
-    // برداشت
+
+    // Withdrawals
     Route::post('/withdraw/store', [WithdrawalController::class, 'store'])
         ->middleware('throttle:2,1')
         ->name('withdraw.store');
 
-    // زیرمجموعه‌ها
+
+    // Referrals
     Route::get('/referrals', [pageController::class, 'referrals'])
         ->name('referrals');
+
 });
 
 
 /*
 |--------------------------------------------------------------------------
-| ۴. روت‌های تأیید ایمیل (باید لاگین باشد)
+| 4. Email Verification Routes
 |--------------------------------------------------------------------------
 */
+
 Route::middleware('auth')->group(function () {
+
     Route::get('/email/verify', function () {
         return view('auth.verify-email');
     })->name('verification.notice');
@@ -220,62 +260,78 @@ Route::middleware('auth')->group(function () {
     Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
         $request->fulfill();
 
-        return redirect('/')->with('success', 'Email verified!');
-    })->middleware('signed')->name('verification.verify');
+        return redirect('/')
+            ->with('success', 'Email verified!');
+    })->middleware('signed')
+      ->name('verification.verify');
 
     Route::post('/email/verification-notification', function (Request $request) {
         $request->user()->sendEmailVerificationNotification();
 
         return back()->with('message', 'Verification link sent!');
-    })->middleware('throttle:6,1')->name('verification.send');
+    })->middleware('throttle:6,1')
+      ->name('verification.send');
+
 });
 
 
 /*
 |--------------------------------------------------------------------------
-| ۵. وب‌هوک‌ها (بدون CSRF، بدون auth)
+| 5. Webhooks and API Routes
 |--------------------------------------------------------------------------
 */
 
-// AdGem - قدیمی
+// AdGem - Legacy
 Route::get('/api/v1/postback/adgem', [GlobalTaskController::class, 'postback'])
     ->name('api.postback.adgem');
 
 Route::get('/v1/postback/{network}', [GlobalTaskController::class, 'postback']);
 
-// Postback عمومی قدیمی
+
+// Legacy General Postback
 Route::post('/api/v1/postback/receive', [PostbackController::class, 'handle'])
     ->name('api.postback.receive');
 
-// Monlix - برای استفاده فعلی/آینده
+
+// Monlix
 Route::get('/api/v1/postback/monlix', [MonlixPostbackController::class, 'handle'])
     ->name('api.postback.monlix');
 
-// CPAlead - postback
+
+// CPAlead
 Route::get('/api/v1/postback/cpalead', [CPAleadPostbackController::class, 'handle'])
     ->name('api.postback.cpalead');
 
 
+// Game Products API
 Route::get('/api/game-products', [GameProductController::class, 'index'])
     ->middleware('throttle:60,1');
 
+
+// Referral Check
 Route::get('/check-referral', [RegisterController::class, 'checkReferral'])
     ->middleware('throttle:10')
     ->name('check.referral');
 
+
+// Telegram Webhook
 Route::post('/telegram/webhook', [TelegramController::class, 'handleWebhook'])
     ->middleware('throttle:60,1')
     ->name('telegram.webhook');
 
+
+// Telegram Mini App Authentication
 Route::post('/telegram/auth', [TelegramController::class, 'authenticateMiniApp'])
     ->middleware('throttle:20,1')
     ->name('telegram.auth');
 
+
+// Telegram Mini App
 Route::get('/telegram/app', function () {
     return view('telegram.app');
 })->name('telegram.app');
 
 
-// Offerwall.GG - postback
+// Offerwall.GG
 Route::post('/api/v1/postback/gg', [OfferwallGGPostbackController::class, 'handle'])
     ->name('api.postback.gg');
