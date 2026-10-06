@@ -198,4 +198,48 @@ class SettingService
 
         Setting::where('key', 'telegram_webhook_status')->delete();
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Resend
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * دریافت تنظیمات Resend
+     */
+    public static function getResendConfig(): ?array
+    {
+        $value = Setting::get('resend');
+
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $config = json_decode($value, true);
+
+        return is_array($config) ? $config : null;
+    }
+
+    /**
+     * ذخیره تنظیمات Resend
+     */
+    public static function saveResendConfig(array $config): void
+    {
+        Setting::set(
+            'resend',
+            json_encode($config, JSON_THROW_ON_ERROR),
+            'mail'
+        );
+    }
+
+    /**
+     * حذف تنظیمات Resend
+     */
+    public static function deleteResendConfig(): void
+    {
+        Setting::where('key', 'resend')
+            ->where('type', 'mail')
+            ->delete();
+    }
 }

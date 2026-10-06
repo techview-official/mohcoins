@@ -52,7 +52,8 @@ class SettingController extends Controller
             'offerwalls',
             'offerwall_form',
             'gateway',
-            'telegram'
+            'telegram',
+            'resend'
         ];
 
         if (!in_array($tab, $allowedTabs, true)) {
@@ -107,6 +108,12 @@ class SettingController extends Controller
                         'telegram_webhook_status',
                         'unknown'
                     ),
+                ]);
+
+            case 'resend':
+
+                return view('admin.settings.partials.resend', [
+                    'resendConfig' => SettingService::getResendConfig(),
                 ]);
         }
     }
@@ -473,5 +480,88 @@ class SettingController extends Controller
                 'success',
                 'Telegram settings deleted.'
             );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Resend
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * ذخیره تنظیمات Resend
+     */
+    public function saveResendConfig(Request $request)
+    {
+        $validated = $request->validate([
+            'api_key' => 'nullable|string|max:255',
+            'from_address' => 'required|email|max:255',
+            'from_name' => 'required|string|max:255',
+            'is_active' => 'nullable|boolean',
+        ]);
+
+        $existingConfig = SettingService::getResendConfig();
+
+        /*
+        |--------------------------------------------------------------------------
+        | API Key
+        |--------------------------------------------------------------------------
+        |
+        | API Key موجود هیچ‌وقت به Blade فرستاده نمی‌شود.
+        | اگر فیلد خالی باشد، کلید قبلی حفظ می‌شود.
+        |
+        */
+
+        $apiKey = trim((string) ($validated['api_key'] ?? ''));
+
+        if ($apiKey === '') {
+
+            if (
+                !$existingConfig ||
+                empty($existingConfig['api_key'])
+            ) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Resend API Key is required.'
+                ], 422);
+            }
+
+            $apiKey = $existingConfig['api_key'];
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Build configuration
+        |--------------------------------------------------------------------------
+        */
+
+        $config = [
+            'api_key' => $apiKey,
+            'from_address' => trim($validated['from_address']),
+            'from_name' => trim($validated['from_name']),
+            'is_active' => (bool) (
+                $validated['is_active'] ?? false
+            ),
+        ];
+
+        SettingService::saveResendConfig($config);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Resend settings saved successfully.'
+        ]);
+    }
+
+    /**
+     * حذف تنظیمات Resend
+     */
+    public function deleteResend()
+    {
+        SettingService::deleteResendConfig();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Resend settings deleted successfully.'
+        ]);
     }
 }
