@@ -6,7 +6,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 class UserSettingsController extends Controller
 {
@@ -25,7 +27,10 @@ class UserSettingsController extends Controller
             'name' => $validated['name'],
         ]);
 
-        return back()->with('success', 'Profile updated successfully.');
+        return back()->with(
+            'success',
+            'Profile updated successfully.'
+        );
     }
 
     /**
@@ -48,19 +53,57 @@ class UserSettingsController extends Controller
         $emailChanged = $user->email !== $validated['email'];
 
         if (! $emailChanged) {
-            return back()->with('message', 'Your email address is already set to this address.');
+            return back()->with(
+                'message',
+                'Your email address is already set to this address.'
+            );
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update Email
+        |--------------------------------------------------------------------------
+        |
+        | The new email becomes unverified immediately.
+        |
+        */
 
         $user->email = $validated['email'];
         $user->email_verified_at = null;
         $user->save();
 
-        $user->sendEmailVerificationNotification();
+        /*
+        |--------------------------------------------------------------------------
+        | Send Verification Email
+        |--------------------------------------------------------------------------
+        |
+        | The email update itself must not fail just because Resend
+        | is temporarily unavailable or misconfigured.
+        |
+        */
 
-        return back()->with(
-            'success',
-            'Email address updated. A verification link has been sent to your new email.'
-        );
+        try {
+            $user->sendEmailVerificationNotification();
+
+            return back()->with(
+                'success',
+                'Email address updated. A verification link has been sent to your new email.'
+            );
+        } catch (Throwable $e) {
+            Log::error(
+                'Failed to send email verification after email update.',
+                [
+                    'user_id' => $user->id,
+                    'email' => $user->email,
+                    'error' => $e->getMessage(),
+                ]
+            );
+
+            return back()->with(
+                'message',
+                'Email address updated, but we could not send the verification email. Please request a new verification link.'
+            );
+        }
     }
 
     /**
@@ -71,7 +114,12 @@ class UserSettingsController extends Controller
         $user = Auth::user();
 
         $rules = [
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'confirmed',
+            ],
         ];
 
         /*
@@ -83,6 +131,7 @@ class UserSettingsController extends Controller
         | is setting a password, so no current password is required.
         |
         */
+
         if ($user->password_set_at !== null) {
             $rules['current_password'] = [
                 'required',
@@ -99,9 +148,13 @@ class UserSettingsController extends Controller
         */
 
         if ($user->password_set_at !== null) {
-            if (! Hash::check($validated['current_password'], $user->password)) {
+            if (! Hash::check(
+                $validated['current_password'],
+                $user->password
+            )) {
                 return back()->withErrors([
-                    'current_password' => 'The current password is incorrect.',
+                    'current_password' =>
+                        'The current password is incorrect.',
                 ]);
             }
         }
@@ -116,7 +169,10 @@ class UserSettingsController extends Controller
         $user->password_set_at = now();
         $user->save();
 
-        return back()->with('success', 'Password updated successfully.');
+        return back()->with(
+            'success',
+            'Password updated successfully.'
+        );
     }
 
     /**

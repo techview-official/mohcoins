@@ -81,23 +81,54 @@
 
                 <div class="settings-card">
 
+                    {{-- Email Address --}}
                     <div class="setting-item">
 
                         <div class="setting-item-info">
+
                             <h3>Email address</h3>
-                            <p>
-                                Use a verified email to secure your account
-                                and recover access.
-                            </p>
+
+                            @if($user->email)
+
+                                @if($user->hasVerifiedEmail())
+
+                                    <p>
+                                        Your email is verified and can be used
+                                        to help secure and recover your account.
+                                    </p>
+
+                                @else
+
+                                    <p>
+                                        Your email address has not been verified yet.
+                                        Please verify it to secure your account.
+                                    </p>
+
+                                @endif
+
+                            @else
+
+                                <p>
+                                    Add an email address to secure your account
+                                    and recover access when needed.
+                                </p>
+
+                            @endif
+
                         </div>
+
 
                         <div class="setting-item-action">
 
                             @if($user->email)
 
-                                <span class="setting-value">
+                                <span
+                                    class="setting-value"
+                                    title="{{ $user->email }}"
+                                >
                                     {{ $user->email }}
                                 </span>
+
 
                                 @if($user->hasVerifiedEmail())
 
@@ -112,6 +143,7 @@
                                     </span>
 
                                 @endif
+
 
                                 <button
                                     type="button"
@@ -142,17 +174,21 @@
                     </div>
 
 
-                    {{-- Resend verification only when email exists but is not verified --}}
+                    {{-- Email Verification --}}
                     @if($user->email && !$user->hasVerifiedEmail())
 
                         <div class="setting-item setting-item-secondary">
 
                             <div class="setting-item-info">
-                                <h3>Email verification</h3>
+
+                                <h3>Verify your email</h3>
+
                                 <p>
-                                    Didn't receive the verification email?
-                                    You can request another one.
+                                    A verification link has been sent to
+                                    <strong>{{ $user->email }}</strong>.
+                                    Check your inbox or request a new link.
                                 </p>
+
                             </div>
 
                             <div class="setting-item-action">
@@ -169,6 +205,7 @@
                                     >
                                         Resend verification
                                     </button>
+
                                 </form>
 
                             </div>
@@ -545,10 +582,24 @@
 
             </div>
 
-            <p class="settings-dialog-note">
-                After changing your email, a new verification link will be
-                sent to the new address.
-            </p>
+
+            @if($user->email)
+
+                <p class="settings-dialog-note">
+                    Changing your email address will remove the current
+                    verification. A new verification link will be sent
+                    to the new address.
+                </p>
+
+            @else
+
+                <p class="settings-dialog-note">
+                    A verification link will be sent to this address
+                    after you save it.
+                </p>
+
+            @endif
+
 
             <div class="settings-dialog-actions">
 
@@ -564,7 +615,7 @@
                     type="submit"
                     class="setting-button setting-button-primary"
                 >
-                    Save email
+                    {{ $user->email ? 'Change email' : 'Add email' }}
                 </button>
 
             </div>
@@ -802,3 +853,5 @@
     });
 </script>
 @endpush
+
+<!-- empty paragraph -->
