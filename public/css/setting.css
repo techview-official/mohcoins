@@ -442,7 +442,6 @@ Mobile
         width: auto;
         max-width: none;
         min-width: 0;
-
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
