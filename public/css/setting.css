@@ -481,3 +481,94 @@ Mobile
         flex: 1;
     }
 }
+
+
+/* ///////////////////////////////////////////////////// /*
+
+
+@media (max-width: 480px) {
+
+    .settings-page {
+        padding: 18px 12px 100px;
+    }
+
+    .settings-header h1 {
+        font-size: 27px;
+    }
+
+    .settings-card {
+        border-radius: 14px;
+    }
+
+    /* تغییر کلی تمام آیتم‌ها به ستونی در موبایل تا متن و دکمه تداخل نداشته باشند */
+    .setting-item {
+        flex-direction: column;
+        align-items: stretch !important;
+        justify-content: flex-start;
+        padding: 16px 14px;
+        gap: 12px;
+    }
+
+    .setting-item-info {
+        width: 100%;
+        max-width: 100%;
+        flex: none;
+    }
+
+    .setting-item-action {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+        flex: none;
+    }
+
+    .setting-value {
+        max-width: none;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .setting-button {
+        min-height: 34px;
+        padding: 0 10px;
+        font-size: 11px;
+    }
+
+    .status-badge {
+        font-size: 9px;
+    }
+
+    /* =========================
+    Dialog
+    ========================= */
+
+    .settings-dialog {
+        width: calc(100% - 24px);
+        max-width: none;
+        border-radius: 14px;
+    }
+
+    .settings-dialog-content {
+        padding: 17px;
+    }
+
+    .settings-dialog-header {
+        margin-bottom: 17px;
+    }
+
+    .settings-dialog-header h2 {
+        font-size: 16px;
+    }
+
+    .settings-dialog-actions {
+        justify-content: stretch;
+    }
+
+    .settings-dialog-actions .setting-button {
+        flex: 1;
+    }
+}
