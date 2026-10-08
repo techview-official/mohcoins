@@ -9,28 +9,39 @@ use Symfony\Component\HttpFoundation\Response;
 class AdminMiddleware
 {
     /**
-     * مدیریت درخواست‌های ورودی به بخش مدیریت
+     * Handle incoming requests to the admin area.
      *
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // ۱. اگر کاربر اصلاً لاگین نکرده باشد، به صفحه ورود هدایت شود
+        // If the user is not logged in, redirect to the login page.
         if (!auth()->check()) {
             return redirect()->route('login');
         }
-        $user = auth()->user();
-        // ۲. هماهنگ‌سازی با فازهای قبل: بررسی همزمان نقش ادمین و فعال بودن وضعیت حساب
-        if (! in_array($user->role, ['admin', 'superadmin'])) {
-            return redirect()->route('home')->withErrors(['error' => 'شما دسترسی به این بخش ندارید.']);
-        }
 
+        $user = auth()->user();
+
+        // If the account is not active, log the user out
+        // and invalidate the current session.
         if ($user->status !== 'active') {
             auth()->logout();
+
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            return redirect()->route('login')->withErrors(['login' => 'حساب کاربری شما مسدود شده است.']);
+
+            return redirect()->route('login')->withErrors([
+                'login' => 'Your account has been blocked.',
+            ]);
         }
+
+        // Only admin and superadmin users can access the admin area.
+        if (!in_array($user->role, ['admin', 'superadmin'])) {
+            return redirect()->route('home')->withErrors([
+                'error' => 'You do not have permission to access this section.',
+            ]);
+        }
+
         return $next($request);
     }
 }

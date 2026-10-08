@@ -34,13 +34,13 @@ class UserSettingsController extends Controller
     }
 
     /**
-     * Add or change user's email address.
+     * Update user's email address.
      */
     public function updateEmail(Request $request)
     {
         $user = Auth::user();
 
-        $validated = $request->validate([
+        $rules = [
             'email' => [
                 'required',
                 'string',
@@ -48,7 +48,37 @@ class UserSettingsController extends Controller
                 'max:255',
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
-        ]);
+        ];
+
+        /*
+         * A user without a password must create one
+         * before being allowed to change their email.
+         */
+        if ($user->password_set_at === null) {
+            return back()->withErrors([
+                'email' => 'Please create a password before changing your email address.',
+            ]);
+        }
+
+        /*
+         * Users who already have a password must
+         * confirm their current password.
+         */
+        $rules['current_password'] = [
+            'required',
+            'string',
+        ];
+
+        $validated = $request->validate($rules);
+
+        if (! Hash::check(
+            $validated['current_password'],
+            $user->password
+        )) {
+            return back()->withErrors([
+                'current_password' => 'The current password is incorrect.',
+            ]);
+        }
 
         $emailChanged = $user->email !== $validated['email'];
 
@@ -59,28 +89,9 @@ class UserSettingsController extends Controller
             );
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Update Email
-        |--------------------------------------------------------------------------
-        |
-        | The new email becomes unverified immediately.
-        |
-        */
-
         $user->email = $validated['email'];
         $user->email_verified_at = null;
         $user->save();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Send Verification Email
-        |--------------------------------------------------------------------------
-        |
-        | The email update itself must not fail just because Resend
-        | is temporarily unavailable or misconfigured.
-        |
-        */
 
         try {
             $user->sendEmailVerificationNotification();
@@ -107,7 +118,7 @@ class UserSettingsController extends Controller
     }
 
     /**
-     * Set or change user's password.
+     * Update or create user's password.
      */
     public function updatePassword(Request $request)
     {
@@ -123,15 +134,9 @@ class UserSettingsController extends Controller
         ];
 
         /*
-        |--------------------------------------------------------------------------
-        | Existing password
-        |--------------------------------------------------------------------------
-        |
-        | If password_set_at is null, this is the first time the user
-        | is setting a password, so no current password is required.
-        |
-        */
-
+         * Only require the current password if
+         * the user already has a password.
+         */
         if ($user->password_set_at !== null) {
             $rules['current_password'] = [
                 'required',
@@ -140,12 +145,6 @@ class UserSettingsController extends Controller
         }
 
         $validated = $request->validate($rules);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Verify current password
-        |--------------------------------------------------------------------------
-        */
 
         if ($user->password_set_at !== null) {
             if (! Hash::check(
@@ -159,12 +158,6 @@ class UserSettingsController extends Controller
             }
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Save new password
-        |--------------------------------------------------------------------------
-        */
-
         $user->password = $validated['password'];
         $user->password_set_at = now();
         $user->save();
@@ -176,7 +169,7 @@ class UserSettingsController extends Controller
     }
 
     /**
-     * Delete the authenticated user's account.
+     * Delete user's account.
      */
     public function deleteAccount(Request $request)
     {

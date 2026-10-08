@@ -24,32 +24,45 @@ class LoginController extends Controller
         ]);
 
         $throttleKey = strtolower($request->input('login')) . '|' . $request->ip();
-        
+
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
+
             throw ValidationException::withMessages([
-                'login' => ["تعداد تلاش‌های شما بیش از حد مجاز است. لطفاً {$seconds} ثانیه دیگر دوباره تلاش کنید."],
+                'login' => [
+                    "Too many login attempts. Please try again in {$seconds} seconds."
+                ],
             ]);
         }
 
-        $fieldType = filter_var($request->login, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
+        $fieldType = filter_var($request->login, FILTER_VALIDATE_EMAIL)
+            ? 'email'
+            : 'phone';
+
         $user = User::where($fieldType, $request->login)->first();
-        if($user && $user->status !== 'active'){
-            throw validationException::withMessage([
-                'login' => ['حساب کاربری شما مسدود شده است. لطفا با پشتیبانی تماس بگیرید.'],
+
+        if ($user && $user->status !== 'active') {
+            throw ValidationException::withMessages([
+                'login' => [
+                    'Your account has been blocked. Please contact support.'
+                ],
             ]);
         }
 
-        // شرط status کاملاً حذف شد تا تداخل با میدلور ایجاد نشود
         $credentials = [
-            $fieldType  => $request->login,
-            'password'  => $request->password,
+            $fieldType => $request->login,
+            'password' => $request->password,
         ];
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             RateLimiter::clear($throttleKey);
+
             $request->session()->regenerate();
-            if(Auth::user()->role === 'admin' || Auth::user()->role === 'superadmin'){
+
+            if (
+                Auth::user()->role === 'admin' ||
+                Auth::user()->role === 'superadmin'
+            ) {
                 return redirect()->route('admin.dashboard');
             }
 
@@ -59,15 +72,17 @@ class LoginController extends Controller
         RateLimiter::hit($throttleKey, 60);
 
         return back()->withErrors([
-            'login' => 'اطلاعات ورود اشتباه است.',
+            'login' => 'The login credentials are incorrect.',
         ])->withInput($request->only('login'));
     }
 
     public function logout(Request $request)
     {
         Auth::logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect('/');
     }
 }

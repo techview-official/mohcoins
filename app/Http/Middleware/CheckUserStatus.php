@@ -9,37 +9,39 @@ use Symfony\Component\HttpFoundation\Response;
 class CheckUserStatus
 {
     /**
-     * مدیریت درخواست‌های ورودی برای بررسی وضعیت مسدودیت کاربر
+     * Handle an incoming request and check the user's account status.
      *
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // اگر کاربر لاگین بود و وضعیت حسابش فعال (active) نبود
+        // If the user is logged in and their account is not active
         if (auth()->check() && auth()->user()->status !== 'active') {
-            
-            // حل باگ لوپ: اگر کاربر در حال تلاش برای لاگین مجدد یا لاگ‌اوت کردن است، اجازه بده درخواستش رد شود
-            if ($request->routeIs('login', 'logout') || $request->Is('login', 'logout')) {
+
+            // Allow login and logout requests to pass through
+            // to prevent redirect/logout loops.
+            if ($request->routeIs('login', 'logout')) {
                 return $next($request);
             }
 
-            // اخراج کاربر متقلب یا مسدود شده از سایت
+            // Log out blocked or suspicious users.
             auth()->logout();
-            
-            // پاکسازی کامل و امن سشن و توکن CSRF برای جلوگیری از حملات سشن
+
+            // Invalidate the current session and regenerate the CSRF token.
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            
-            if($request->expectsJson()){
+
+            // Return a JSON response for API/AJAX requests.
+            if ($request->expectsJson()) {
                 return response()->json([
-                    'status'    => 'error',
-                    'message'   => 'حساب کاربری شما مسدود شده است.'
+                    'status' => 'error',
+                    'message' => 'Your account has been blocked.',
                 ], 401);
             }
 
-            // هدایت به صفحه لاگین همراه با پیام خطا (هماهنگ با متد LoginController)
+            // Redirect the user to the login page with an error message.
             return redirect()->route('login')->withErrors([
-                'login' => 'حساب کاربری شما به دلیل فعالیت مشکوک یا تقلب مسدود شده است.'
+                'login' => 'Your account has been blocked due to suspicious or fraudulent activity.',
             ]);
         }
 
