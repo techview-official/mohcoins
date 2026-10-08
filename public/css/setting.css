@@ -164,7 +164,12 @@ Setting Item Action
     margin: 0;
 }
 
-.setting-value {
+/*
+Normal values remain beside
+their buttons/actions.
+*/
+
+.setting-item-action .setting-value {
     display: inline-block;
     max-width: 145px;
     overflow: hidden;
@@ -196,7 +201,7 @@ Email address is intentionally
 placed on its own line.
 */
 
-.setting-item-email .setting-value {
+.setting-item-email > .setting-item-content > .setting-value {
     display: block;
     width: 100%;
     max-width: 100%;
@@ -480,7 +485,7 @@ Mobile
         margin-top: 6px;
     }
 
-    .setting-value {
+    .setting-item-action .setting-value {
         max-width: 105px;
         min-width: 0;
     }
@@ -508,7 +513,7 @@ Mobile
         flex-shrink: 1;
     }
 
-    .setting-item-email .setting-value {
+    .setting-item-email > .setting-item-content > .setting-value {
         display: block;
         width: 100%;
         max-width: 100%;
