@@ -84,38 +84,15 @@
                     {{-- Email Address --}}
                     <div class="setting-item setting-item-email">
 
-                        <div class="setting-item-info">
+                        < class="setting-item-info">
 
                             <h3>Email address</h3>
 
-                            @if($user->email)
 
-                                @if($user->hasVerifiedEmail())
 
-                                    <p>
-                                        Your email is verified and can be used
-                                        to help secure and recover your account.
-                                    </p>
 
-                                @else
 
-                                    <p>
-                                        Your email address has not been verified yet.
-                                        Please verify it to secure your account.
-                                    </p>
-
-                                @endif
-
-                            @else
-
-                                <p>
-                                    Add an email address to secure your account
-                                    and recover access when needed.
-                                </p>
-
-                            @endif
-
-                        </div>
+        
 
 
                         <div class="setting-item-action">
@@ -171,7 +148,36 @@
 
                         </div>
 
-                    </div>
+                        @if($user->email)
+
+                                @if($user->hasVerifiedEmail())
+
+                                    <p>
+                                        Your email is verified and can be used
+                                        to help secure and recover your account.
+                                    </p>
+
+                                @else
+
+                                    <p>
+                                        Your email address has not been verified yet.
+                                        Please verify it to secure your account.
+                                    </p>
+
+                                @endif
+
+                            @else
+
+                                <p>
+                                    Add an email address to secure your account
+                                    and recover access when needed.
+                                </p>
+                            @endif
+           
+            </div>
+             
+     </div>
+
 
 
                     {{-- Email Verification --}}
