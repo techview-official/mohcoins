@@ -73,7 +73,10 @@
                     <p class="referral-hint">Share this link with friends and earn rewards when they join and complete tasks.</p>
 
                     
-                    <a href="/referrals">Go to page</a>
+                    <a href="/referrals" class="referral-details-link">
+    View referrals
+    <i class="fas fa-arrow-right"></i>
+                    </a>
                 </div>
             </div>
         </div>
