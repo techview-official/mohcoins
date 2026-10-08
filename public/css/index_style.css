@@ -1,6 +1,6 @@
 /* =========================
    Bottom Content
-   ========================= */
+========================= */
 
 .container-s {
     width: 100%;
@@ -12,7 +12,7 @@
 
 /* =========================
    Main Header
-   ========================= */
+========================= */
 
 .main-header {
     background: linear-gradient(
@@ -20,29 +20,18 @@
         rgba(30, 42, 138, 0.98),
         rgba(39, 100, 231, 0.95)
     );
-
     padding: 20px;
-
     border-bottom-right-radius: 24px;
     border-bottom-left-radius: 24px;
-
     color: white;
-
     box-shadow: 0 10px 20px rgba(30, 58, 138, 0.1);
-
     margin-bottom: 25px;
 }
-
-
-/* =========================
-   Top Bar
-   ========================= */
 
 .top-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     margin-bottom: 20px;
 }
 
@@ -60,38 +49,30 @@
     font-size: 20px;
     cursor: pointer;
     opacity: 0.9;
-
-    transition:
-        opacity 0.2s ease,
-        transform 0.2s ease;
+    transition: opacity 0.2s;
 }
 
 .top-icons i:hover {
     opacity: 1;
-    transform: translateY(-1px);
 }
 
 
 /* =========================
    User Card
-   ========================= */
+========================= */
 
 .user-card {
     background: rgba(255, 255, 255, 0.1);
-
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-
     border-radius: 16px;
     padding: 15px;
-
     border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .user-info {
     display: flex;
     align-items: center;
-
     margin-bottom: 15px;
 }
 
@@ -101,82 +82,57 @@
 
 .user-details h3 {
     margin: 0;
-
     font-size: 16px;
     font-weight: bold;
 }
 
 .user-id {
     margin: 5px 0 0;
-
     font-size: 12px;
     color: #cbd5e0;
 }
 
-
-/* =========================
-   User Avatar
-   ========================= */
-
 .user-avatar {
     width: 55px;
     height: 55px;
-
     min-width: 55px;
     min-height: 55px;
-
     background-color: #ddd;
-
     border-radius: 50%;
-
     position: relative;
-
-    border: 2.5px solid #facc15;
-
+    border: 2.5px solid #3b82f6;
     display: flex;
     align-items: center;
     justify-content: center;
-
     flex-shrink: 0;
-
-    overflow: hidden;
 }
 
 .user-avatar img {
     width: 100%;
     height: 100%;
-
     object-fit: cover;
-
     display: block;
-
     border-radius: 50%;
 }
 
 .online-status {
     width: 11px;
     height: 11px;
-
     background: #4cd137;
-
     border-radius: 50%;
-
     position: absolute;
-
     bottom: 2px;
     right: 2px;
-
     border: 2px solid #1e2a8a;
 }
 
 
 /* =========================
    Balance
-   ========================= */
+========================= */
 
 .balance-section {
     text-align: center;
-
     margin-bottom: 15px;
 }
 
@@ -193,32 +149,23 @@
     display: flex;
     justify-content: center;
     align-items: center;
-
     width: 100%;
-
     position: relative;
-
     padding: 10px 0;
 }
 
 .coins-amoun {
     font-size: 28px;
     font-weight: bold;
-
     color: #fff;
-
     display: inline-block;
-
     position: relative;
 }
 
 .coin-amount small {
     font-size: 10px;
-
     margin: 0 0 -3.5px 5px;
-
     font-weight: bold;
-
     color: #facc15;
 }
 
@@ -229,7 +176,7 @@
 
 /* =========================
    Header Actions
-   ========================= */
+========================= */
 
 .header-actions {
     display: flex;
@@ -239,48 +186,34 @@
 .btn-deposit,
 .btn-refresh {
     flex: 1;
-
     padding: 12px;
-
     border: none;
     border-radius: 12px;
-
     cursor: pointer;
-
     font-weight: bold;
     font-size: 14px;
-
     transition: all 0.2s ease;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     gap: 6px;
-
     font-family: inherit;
 }
 
 .btn-deposit {
     background-color: #facc15;
-
     color: #1e3a8a;
-
-    box-shadow:
-        0 4px 10px rgba(250, 204, 21, 0.15);
+    box-shadow: 0 4px 10px rgba(250, 204, 21, 0.15);
 }
 
 .btn-deposit:hover {
     background-color: #eab308;
-
     transform: translateY(-1px);
 }
 
 .btn-refresh {
     background: rgba(255, 255, 255, 0.15);
-
     color: white;
-
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -291,180 +224,103 @@
 
 /* =========================
    Statistics
-   ========================= */
+========================= */
 
 .stats-grid {
     display: grid;
-
     grid-template-columns: 1fr 1fr;
-
     gap: 15px;
 }
 
 .stat-item {
     background: #ffffff;
-
     border: 1px solid #e2e8f0;
-
     border-radius: 15px;
-
     padding: 17px 15px;
-
     text-align: center;
-
-    box-shadow:
-        0 8px 25px rgba(0, 0, 0, 0.04);
-
-    transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease,
-        border-color 0.2s ease;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .stat-item:hover {
     transform: translateY(-2px);
-
-    border-color: #cbd5e1;
-
-    box-shadow:
-        0 10px 28px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
 }
 
 .stat-num {
     display: block;
-
     font-size: 1.4rem;
     font-weight: bold;
-
     color: #2764e7;
-
     margin-bottom: 3px;
 }
 
 .stat-desc {
     font-size: 0.8rem;
-
     color: #1e3a8a;
-
     font-weight: bold;
 }
 
 
 /* =========================
    Referral Box
-   ========================= */
+========================= */
 
 .referral-box {
     background: #ffffff;
-
     border: 1px solid #e2e8f0;
-
     padding: 20px;
-
     border-radius: 15px;
-
     margin-top: 20px;
-
-    box-shadow:
-        0 8px 25px rgba(0, 0, 0, 0.04);
-
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.referral-box:focus-within {
-    border-color: #cbd5e1;
-
-    box-shadow:
-        0 10px 28px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
 }
 
 .referral-label {
     display: block;
-
     font-size: 13px;
-
     color: #1e3a8a;
-
     font-weight: bold;
-
     margin-bottom: 10px;
 }
 
-
-/* =========================
-   Referral Input
-   ========================= */
-
 .input-group {
     display: flex;
-
     width: 100%;
-
     overflow: hidden;
-
-    border: 1px solid #cbd5e1;
-
-    border-radius: 12px;
-
     background: #ffffff;
-
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .input-group:focus-within {
-    border-color: #3b82f6;
-
-    box-shadow:
-        0 0 0 3px rgba(59, 130, 246, 0.08);
+    border-color: #2764e7;
+    box-shadow: 0 0 0 3px rgba(39, 100, 231, 0.08);
 }
 
 .input-group input {
+    flex: 1;
     min-width: 0;
-
     width: 100%;
-
     border: none;
-
     outline: none;
-
-    padding: 10px 12px;
-
     background: #f8fafc;
-
     color: #334155;
-
+    padding: 10px 12px;
     font-family: inherit;
-
     font-size: 12px;
 }
 
 .input-group button {
     flex-shrink: 0;
-
-    text-decoration: none;
-
     background-color: #2764e7;
-
-    color: white;
-
+    color: #ffffff;
     border: none;
-
     padding: 10px 18px;
-
     cursor: pointer;
-
     font-size: 13px;
-
     font-weight: bold;
-
-    transition:
-        background 0.2s ease,
-        transform 0.2s ease;
-
+    transition: background-color 0.2s ease, transform 0.2s ease;
     font-family: inherit;
 }
 
@@ -473,155 +329,178 @@
 }
 
 .input-group button:active {
-    transform: scale(0.97);
+    transform: scale(0.98);
 }
 
 
 /* =========================
-   Referral Link
-   ========================= */
+   Referral Details Button
+========================= */
 
-.referral-hint {
-    margin: 9px 0 0;
-
-    color: #64748b;
-
-    font-size: 11px;
-
-    line-height: 1.5;
-}
-
-.referral-box > a {
-    display: inline-block;
-
-    margin-top: 12px;
-
-    color: #2764e7;
-
-    font-size: 12px;
-
-    font-weight: 700;
-
-    text-decoration: none;
-
-    transition:
-        color 0.2s ease,
-        transform 0.2s ease;
-}
-
-.referral-box > a:hover {
+.referral-details-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 14px;
+    min-height: 35px;
+    padding: 0 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #ffffff;
     color: #1e3a8a;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
 
-    transform: translateX(2px);
+.referral-details-link:hover {
+    background: #eff6ff;
+    border-color: #3b82f6;
+    color: #1e3a8a;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.08);
+}
+
+.referral-details-link:active {
+    transform: translateY(0);
+}
+
+.referral-details-link i {
+    font-size: 10px;
 }
 
 
 /* =========================
-   Tutorial Cards
-   ========================= */
+   Tutorial
+========================= */
 
 .tutorial-container {
     width: 100%;
-
     display: flex;
     flex-direction: column;
     align-items: center;
-
     margin: 25px 0 80px;
-
     gap: 12px;
 }
 
 .tutorial-card {
     display: flex;
-
     width: 100%;
-
     align-items: center;
-
     background: #ffffff;
-
     border: 1px solid #e2e8f0;
-
     border-radius: 15px;
-
     padding: 12px 15px;
-
     text-decoration: none;
-
-    box-shadow:
-        0 8px 25px rgba(0, 0, 0, 0.04);
-
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
     transition:
         border-color 0.2s ease,
-        background 0.2s ease,
+        background-color 0.2s ease,
         transform 0.2s ease,
         box-shadow 0.2s ease;
-
     box-sizing: border-box;
 }
 
 .tutorial-card:hover {
-    border-color: #bfdbfe;
-
-    background: #f8fbff;
-
+    border-color: #2764e7;
+    background: #eff6ff;
     transform: translateX(-3px);
-
-    box-shadow:
-        0 10px 28px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
 }
 
 .play-icon {
     width: 40px;
     height: 40px;
-
     background: #ef4444;
-
     border-radius: 50%;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     margin-right: 12px;
-
-    box-shadow:
-        0 4px 10px rgba(239, 68, 68, 0.25);
-
+    box-shadow: 0 4px 10px rgba(239, 68, 68, 0.25);
     flex-shrink: 0;
 }
 
 .play-icon::after {
     content: '';
-
     border-style: solid;
-
     border-width: 6px 0 6px 10px;
-
-    border-color:
-        transparent
-        transparent
-        transparent
-        white;
-
+    border-color: transparent transparent transparent white;
     margin-right: -2px;
 }
 
 .tutorial-text h4 {
     margin: 0;
-
     color: #1e3a8a;
-
     font-size: 14px;
-
     font-weight: bold;
 }
 
 .tutorial-text p {
     margin: 4px 0 0;
-
     color: #64748b;
-
     font-size: 11px;
+}
+
+
+/* =========================
+   Mobile
+========================= */
+
+@media (max-width: 480px) {
+
+    .container-s {
+        padding: 0 14px 20px;
+    }
+
+    .main-header {
+        padding: 18px;
+    }
+
+    .user-avatar {
+        width: 52px;
+        height: 52px;
+        min-width: 52px;
+        min-height: 52px;
+    }
+
+    .stats-grid {
+        gap: 12px;
+    }
+
+    .stat-item {
+        padding: 15px 10px;
+    }
+
+    .referral-box {
+        padding: 17px;
+        border-radius: 14px;
+    }
+
+    .input-group input {
+        font-size: 11px;
+        padding: 10px;
+    }
+
+    .input-group button {
+        padding: 10px 13px;
+        font-size: 12px;
+    }
+
+    .referral-details-link {
+        width: 100%;
+        min-height: 36px;
+        margin-top: 13px;
+    }
+
+    .tutorial-card {
+        padding: 11px 13px;
+    }
 }
