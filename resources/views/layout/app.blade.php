@@ -14,7 +14,7 @@ body {
     margin: 0;
     padding: 0;
     font-family: 'Vazir', Tahoma, sans-serif;
-    background-color: #0f172a; /* بک‌گراند پشت کانتینر اصلی */
+    /* بک‌گراند پشت کانتینر اصلی */
 }
 
 @media (min-width: 768px){
