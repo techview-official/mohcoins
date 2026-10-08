@@ -41,24 +41,33 @@
                     {{-- Display Name --}}
                     <div class="setting-item">
 
-                        <div class="setting-item-info">
-                            <h3>Display name</h3>
-                            <p>Your name shown across MOHCoins.</p>
-                        </div>
+                        <div class="setting-item-content">
 
-                        <div class="setting-item-action">
+                            <div class="setting-item-header">
 
-                            <span class="setting-value">
-                                {{ $user->name ?: 'Not set' }}
-                            </span>
+                                <h3>Display name</h3>
 
-                            <button
-                                type="button"
-                                class="setting-button"
-                                onclick="openSettingsDialog('profile-dialog')"
-                            >
-                                Change
-                            </button>
+                                <div class="setting-item-action">
+
+                                    <span class="setting-value">
+                                        {{ $user->name ?: 'Not set' }}
+                                    </span>
+
+                                    <button
+                                        type="button"
+                                        class="setting-button"
+                                        onclick="openSettingsDialog('profile-dialog')"
+                                    >
+                                        Change
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                            <p>
+                                Your name shown across MOHCoins.
+                            </p>
 
                         </div>
 
@@ -84,71 +93,66 @@
                     {{-- Email Address --}}
                     <div class="setting-item setting-item-email">
 
-                        < class="setting-item-info">
+                        <div class="setting-item-content">
 
-                            <h3>Email address</h3>
+                            <div class="setting-item-header">
 
+                                <h3>Email address</h3>
 
+                                <div class="setting-item-action">
 
+                                    @if($user->email)
 
+                                        <span
+                                            class="setting-value"
+                                            title="{{ $user->email }}"
+                                        >
+                                            {{ $user->email }}
+                                        </span>
 
-        
+                                        @if($user->hasVerifiedEmail())
 
+                                            <span class="status-badge status-success">
+                                                Verified
+                                            </span>
 
-                        <div class="setting-item-action">
+                                        @else
+
+                                            <span class="status-badge status-warning">
+                                                Not verified
+                                            </span>
+
+                                        @endif
+
+                                        <button
+                                            type="button"
+                                            class="setting-button"
+                                            onclick="openSettingsDialog('email-dialog')"
+                                        >
+                                            Change email
+                                        </button>
+
+                                    @else
+
+                                        <span class="setting-value">
+                                            No email added
+                                        </span>
+
+                                        <button
+                                            type="button"
+                                            class="setting-button setting-button-primary"
+                                            onclick="openSettingsDialog('email-dialog')"
+                                        >
+                                            Add email
+                                        </button>
+
+                                    @endif
+
+                                </div>
+
+                            </div>
 
                             @if($user->email)
-
-                                <span
-                                    class="setting-value"
-                                    title="{{ $user->email }}"
-                                >
-                                    {{ $user->email }}
-                                </span>
-
-
-                                @if($user->hasVerifiedEmail())
-
-                                    <span class="status-badge status-success">
-                                        Verified
-                                    </span>
-
-                                @else
-
-                                    <span class="status-badge status-warning">
-                                        Not verified
-                                    </span>
-
-                                @endif
-
-
-                                <button
-                                    type="button"
-                                    class="setting-button"
-                                    onclick="openSettingsDialog('email-dialog')"
-                                >
-                                    Change email
-                                </button>
-
-                            @else
-
-                                <span class="setting-value">
-                                    No email added
-                                </span>
-
-                                <button
-                                    type="button"
-                                    class="setting-button setting-button-primary"
-                                    onclick="openSettingsDialog('email-dialog')"
-                                >
-                                    Add email
-                                </button>
-
-                            @endif
-
-                        </div>
-
-                        @if($user->email)
 
                                 @if($user->hasVerifiedEmail())
 
@@ -172,12 +176,12 @@
                                     Add an email address to secure your account
                                     and recover access when needed.
                                 </p>
-                            @endif
-           
-            </div>
-             
-     </div>
 
+                            @endif
+
+                        </div>
+
+                    </div>
 
 
                     {{-- Email Verification --}}
@@ -185,34 +189,37 @@
 
                         <div class="setting-item setting-item-secondary">
 
-                            <div class="setting-item-info">
+                            <div class="setting-item-content">
 
-                                <h3>Verify your email</h3>
+                                <div class="setting-item-header">
+
+                                    <h3>Verify your email</h3>
+
+                                    <div class="setting-item-action">
+
+                                        <form
+                                            method="POST"
+                                            action="{{ route('verification.send') }}"
+                                        >
+                                            @csrf
+
+                                            <button
+                                                type="submit"
+                                                class="setting-button"
+                                            >
+                                                Resend verification
+                                            </button>
+                                        </form>
+
+                                    </div>
+
+                                </div>
 
                                 <p>
                                     A verification link has been sent to
                                     <strong>{{ $user->email }}</strong>.
                                     Check your inbox or request a new link.
                                 </p>
-
-                            </div>
-
-                            <div class="setting-item-action">
-
-                                <form
-                                    method="POST"
-                                    action="{{ route('verification.send') }}"
-                                >
-                                    @csrf
-
-                                    <button
-                                        type="submit"
-                                        class="setting-button"
-                                    >
-                                        Resend verification
-                                    </button>
-
-                                </form>
 
                             </div>
 
@@ -239,44 +246,51 @@
 
                     <div class="setting-item">
 
-                        <div class="setting-item-info">
-                            <h3>Password</h3>
+                        <div class="setting-item-content">
+
+                            <div class="setting-item-header">
+
+                                <h3>Password</h3>
+
+                                <div class="setting-item-action">
+
+                                    @if($user->password_set_at)
+
+                                        <span class="setting-value">
+                                            Configured
+                                        </span>
+
+                                        <button
+                                            type="button"
+                                            class="setting-button"
+                                            onclick="openSettingsDialog('password-dialog')"
+                                        >
+                                            Change password
+                                        </button>
+
+                                    @else
+
+                                        <span class="setting-value">
+                                            Not configured
+                                        </span>
+
+                                        <button
+                                            type="button"
+                                            class="setting-button"
+                                            onclick="openSettingsDialog('password-dialog')"
+                                        >
+                                            Set password
+                                        </button>
+
+                                    @endif
+
+                                </div>
+
+                            </div>
+
                             <p>
                                 Use a password to secure access to your account.
                             </p>
-                        </div>
-
-                        <div class="setting-item-action">
-
-                            @if($user->password_set_at)
-
-                                <span class="setting-value">
-                                    Configured
-                                </span>
-
-                                <button
-                                    type="button"
-                                    class="setting-button"
-                                    onclick="openSettingsDialog('password-dialog')"
-                                >
-                                    Change password
-                                </button>
-
-                            @else
-
-                                <span class="setting-value">
-                                    Not configured
-                                </span>
-
-                                <button
-                                    type="button"
-                                    class="setting-button"
-                                    onclick="openSettingsDialog('password-dialog')"
-                                >
-                                    Set password
-                                </button>
-
-                            @endif
 
                         </div>
 
@@ -301,21 +315,28 @@
 
                     <div class="setting-item">
 
-                        <div class="setting-item-info">
-                            <h3>Notifications</h3>
+                        <div class="setting-item-content">
+
+                            <div class="setting-item-header">
+
+                                <h3>Notifications</h3>
+
+                                <div class="setting-item-action">
+
+                                    <button
+                                        type="button"
+                                        class="setting-button"
+                                    >
+                                        Manage
+                                    </button>
+
+                                </div>
+
+                            </div>
+
                             <p>
                                 Manage Telegram and email notifications.
                             </p>
-                        </div>
-
-                        <div class="setting-item-action">
-
-                            <button
-                                type="button"
-                                class="setting-button"
-                            >
-                                Manage
-                            </button>
 
                         </div>
 
@@ -340,23 +361,32 @@
 
                     <div class="setting-item">
 
-                        <div class="setting-item-info">
-                            <h3>Language</h3>
-                            <p>Choose your preferred language.</p>
-                        </div>
+                        <div class="setting-item-content">
 
-                        <div class="setting-item-action">
+                            <div class="setting-item-header">
 
-                            <span class="setting-value">
-                                English
-                            </span>
+                                <h3>Language</h3>
 
-                            <button
-                                type="button"
-                                class="setting-button"
-                            >
-                                Change
-                            </button>
+                                <div class="setting-item-action">
+
+                                    <span class="setting-value">
+                                        English
+                                    </span>
+
+                                    <button
+                                        type="button"
+                                        class="setting-button"
+                                    >
+                                        Change
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                            <p>
+                                Choose your preferred language.
+                            </p>
 
                         </div>
 
@@ -365,23 +395,32 @@
 
                     <div class="setting-item">
 
-                        <div class="setting-item-info">
-                            <h3>Theme</h3>
-                            <p>Choose how MOHCoins looks on your device.</p>
-                        </div>
+                        <div class="setting-item-content">
 
-                        <div class="setting-item-action">
+                            <div class="setting-item-header">
 
-                            <span class="setting-value">
-                                System
-                            </span>
+                                <h3>Theme</h3>
 
-                            <button
-                                type="button"
-                                class="setting-button"
-                            >
-                                Change
-                            </button>
+                                <div class="setting-item-action">
+
+                                    <span class="setting-value">
+                                        System
+                                    </span>
+
+                                    <button
+                                        type="button"
+                                        class="setting-button"
+                                    >
+                                        Change
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                            <p>
+                                Choose how MOHCoins looks on your device.
+                            </p>
 
                         </div>
 
@@ -407,28 +446,35 @@
                     {{-- Sign Out --}}
                     <div class="setting-item">
 
-                        <div class="setting-item-info">
-                            <h3>Sign out</h3>
+                        <div class="setting-item-content">
+
+                            <div class="setting-item-header">
+
+                                <h3>Sign out</h3>
+
+                                <div class="setting-item-action">
+
+                                    <form
+                                        method="POST"
+                                        action="{{ route('logout') }}"
+                                    >
+                                        @csrf
+
+                                        <button
+                                            type="submit"
+                                            class="setting-button"
+                                        >
+                                            Sign out
+                                        </button>
+                                    </form>
+
+                                </div>
+
+                            </div>
+
                             <p>
                                 Sign out of your current MOHCoins session.
                             </p>
-                        </div>
-
-                        <div class="setting-item-action">
-
-                            <form
-                                method="POST"
-                                action="{{ route('logout') }}"
-                            >
-                                @csrf
-
-                                <button
-                                    type="submit"
-                                    class="setting-button"
-                                >
-                                    Sign out
-                                </button>
-                            </form>
 
                         </div>
 
@@ -438,23 +484,30 @@
                     {{-- Delete Account --}}
                     <div class="setting-item">
 
-                        <div class="setting-item-info">
-                            <h3>Delete account</h3>
+                        <div class="setting-item-content">
+
+                            <div class="setting-item-header">
+
+                                <h3>Delete account</h3>
+
+                                <div class="setting-item-action">
+
+                                    <button
+                                        type="button"
+                                        class="setting-button setting-button-danger"
+                                        onclick="openSettingsDialog('delete-account-dialog')"
+                                    >
+                                        Delete account
+                                    </button>
+
+                                </div>
+
+                            </div>
+
                             <p>
                                 Permanently delete your MOHCoins account
                                 and associated data.
                             </p>
-                        </div>
-
-                        <div class="setting-item-action">
-
-                            <button
-                                type="button"
-                                class="setting-button setting-button-danger"
-                                onclick="openSettingsDialog('delete-account-dialog')"
-                            >
-                                Delete account
-                            </button>
 
                         </div>
 

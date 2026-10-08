@@ -14,6 +14,7 @@ Settings Page
     z-index: 2;
 }
 
+
 /* =========================
 Header
 ========================= */
@@ -50,6 +51,7 @@ Header
     line-height: 1.5;
 }
 
+
 /* =========================
 Sections
 ========================= */
@@ -77,6 +79,7 @@ Sections
     line-height: 1.45;
 }
 
+
 /* =========================
 Settings Card
 ========================= */
@@ -91,15 +94,13 @@ Settings Card
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
 }
 
+
 /* =========================
 Setting Item
 ========================= */
 
 .setting-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    width: 100%;
     padding: 17px 16px;
 }
 
@@ -107,12 +108,32 @@ Setting Item
     border-top: 1px solid #f1f5f9;
 }
 
-.setting-item-info {
+
+/* =========================
+Setting Item Content
+========================= */
+
+.setting-item-content {
+    width: 100%;
     min-width: 0;
-    flex: 1;
 }
 
-.setting-item-info h3 {
+
+/* =========================
+Setting Item Header
+========================= */
+
+.setting-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+}
+
+.setting-item-header h3 {
+    min-width: 0;
     margin: 0;
     color: #0f172a;
     font-size: 14px;
@@ -120,12 +141,23 @@ Setting Item
     line-height: 1.4;
 }
 
-.setting-item-info p {
+
+/* =========================
+Setting Description
+========================= */
+
+.setting-item-content > p {
+    width: 100%;
     margin: 4px 0 0;
     color: #64748b;
     font-size: 12px;
     line-height: 1.5;
 }
+
+
+/* =========================
+Setting Item Action
+========================= */
 
 .setting-item-action {
     display: flex;
@@ -136,7 +168,12 @@ Setting Item
     flex-shrink: 0;
 }
 
+.setting-item-action form {
+    margin: 0;
+}
+
 .setting-value {
+    display: inline-block;
     max-width: 145px;
     overflow: hidden;
     color: #64748b;
@@ -144,6 +181,7 @@ Setting Item
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
 
 /* =========================
 Buttons
@@ -196,6 +234,7 @@ Buttons
     background: #fef2f2;
 }
 
+
 /* =========================
 Status
 ========================= */
@@ -223,6 +262,7 @@ Status
     color: #b45309;
 }
 
+
 /* =========================
 Secondary Item
 ========================= */
@@ -230,6 +270,7 @@ Secondary Item
 .setting-item-secondary {
     background: #f8fafc;
 }
+
 
 /* =========================
 Danger Section
@@ -242,6 +283,7 @@ Danger Section
 .settings-section-danger .settings-card {
     border-color: #fee2e2;
 }
+
 
 /* =========================
 Settings Dialog
@@ -365,6 +407,7 @@ Settings Dialog
     margin-top: 20px;
 }
 
+
 /* =========================
 Mobile
 ========================= */
@@ -384,14 +427,18 @@ Mobile
     }
 
     .setting-item {
-        align-items: flex-start;
         padding: 15px 14px;
-        gap: 12px;
     }
 
-    .setting-item-info {
-        min-width: 0;
+    .setting-item-header {
+        gap: 10px;
+        align-items: flex-start;
+    }
+
+    .setting-item-header h3 {
         flex: 1;
+        min-width: 0;
+        font-size: 14px;
     }
 
     .setting-item-action {
@@ -399,6 +446,10 @@ Mobile
         justify-content: flex-end;
         flex-wrap: wrap;
         gap: 7px;
+    }
+
+    .setting-item-content > p {
+        margin-top: 6px;
     }
 
     .setting-value {
@@ -416,149 +467,25 @@ Mobile
         font-size: 9px;
     }
 
+
     /* =========================
     Email Item
     ========================= */
 
-    .setting-item-email {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 14px;
+    .setting-item-email .setting-item-header {
+        align-items: flex-start;
     }
 
     .setting-item-email .setting-item-action {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: nowrap !important;
-        gap: 8px;
-        flex: none;
         min-width: 0;
+        flex-shrink: 1;
     }
 
     .setting-item-email .setting-value {
-        flex: 1;
-        width: auto;
-        max-width: none;
+        max-width: 105px;
         min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
-    .setting-item-email .e-button {
-        flex-shrink: 0;
-    }
-
-    /* =========================
-    Dialog
-    ========================= */
-
-    .settings-dialog {
-        width: calc(100% - 24px);
-        max-width: none;
-        border-radius: 14px;
-    }
-
-    .settings-dialog-content {
-        padding: 17px;
-    }
-
-    .settings-dialog-header {
-        margin-bottom: 17px;
-    }
-
-    .settings-dialog-header h2 {
-        font-size: 16px;
-    }
-
-    .settings-dialog-actions {
-        justify-content: stretch;
-    }
-
-    .settings-dialog-actions .setting-button {
-        flex: 1;
-    }
-}
-
-
-/* ///////////////////////////////////////////////////// */
-
-
-
-@media (max-width: 480px) {
-
-    .settings-page {
-        padding: 18px 12px 100px;
-    }
-
-    .settings-header h1 {
-        font-size: 27px;
-    }
-
-    .settings-card {
-        border-radius: 14px;
-    }
-
-    /* ساختار کلی آیتم به صورت سطر (Flex) برای اینکه بالاها کنار هم قرار گیرند */
-    .setting-item {
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: flex-start;
-        justify-content: space-between;
-        padding: 16px 14px;
-        gap: 10px;
-    }
-
-    /* بخش اطلاعات بالا شامل عنوان و توضیحات */
-    .setting-item-info {
-        flex: 1;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-    }
-
-    /* عنوان در بالای بخش اطلاعات */
-    .setting-item-info h3 {
-        margin: 0;
-        font-size: 14px;
-        font-weight: 700;
-    }
-
-    /* توضیحات در خط پایینیِ خودِ بخش اطلاعات قرار می‌گیرد تا زیر عنوان و دکمه بیفتد */
-    .setting-item-info p {
-        margin: 6px 0 0 0;
-        width: 100%;
-        flex-basis: 100%;
-    }
-
-    /* بخش دکمه‌ها و مقادیر در خط بالا در کنار عنوان قرار می‌گیرد */
-    .setting-item-action {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        flex-wrap: wrap;
-        gap: 6px;
-        flex-shrink: 0;
-    }
-
-    .setting-value {
-        max-width: 110px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .setting-button {
-        min-height: 34px;
-        padding: 0 10px;
-        font-size: 11px;
-    }
-
-    .status-badge {
-        font-size: 9px;
-    }
 
     /* =========================
     Dialog
