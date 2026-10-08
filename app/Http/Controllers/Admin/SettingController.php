@@ -13,8 +13,15 @@ class SettingController extends Controller
 {
     public function index()
     {
-        $userCommission = Setting::get('user_task_commission_percent', 70);
-        $referralCommission = Setting::get('referral_commission_percent', 10);
+        $userCommission = Setting::get(
+            'user_task_commission_percent',
+            70
+        );
+
+        $referralCommission = Setting::get(
+            'referral_commission_percent',
+            10
+        );
 
         return view('admin.settings', compact(
             'userCommission',
@@ -69,6 +76,7 @@ class SettingController extends Controller
                         'user_task_commission_percent',
                         70
                     ),
+
                     'referralCommission' => Setting::get(
                         'referral_commission_percent',
                         10
@@ -104,6 +112,7 @@ class SettingController extends Controller
 
                 return view('admin.settings.partials.telegram', [
                     'telegramConfig' => SettingService::getTelegramConfig(),
+
                     'webhookStatus' => Setting::get(
                         'telegram_webhook_status',
                         'unknown'
@@ -142,11 +151,6 @@ class SettingController extends Controller
         |--------------------------------------------------------------------------
         | Get existing configuration
         |--------------------------------------------------------------------------
-        |
-        | The existing secret is never sent to the Blade view.
-        | If the admin leaves the secret field empty while editing,
-        | the previous secret is preserved.
-        |
         */
 
         $existingConfig = SettingService::getOfferwallNetwork($code);
@@ -242,19 +246,10 @@ class SettingController extends Controller
 
         if ($code === 'monlix') {
 
-            /*
-            |--------------------------------------------------------------------------
-            | Monlix
-            |--------------------------------------------------------------------------
-            */
-
             $config = [
                 'app_id' => trim($validated['app_id']),
-
                 'secret' => $newSecret,
-
                 'ips' => $ips,
-
                 'is_active' => (bool) (
                     $validated['is_active'] ?? false
                 ),
@@ -262,19 +257,10 @@ class SettingController extends Controller
 
         } elseif ($code === 'cpalead') {
 
-            /*
-            |--------------------------------------------------------------------------
-            | CPAlead
-            |--------------------------------------------------------------------------
-            */
-
             $config = [
                 'slug' => trim($validated['slug']),
-
                 'secret' => $newSecret,
-
                 'ips' => $ips,
-
                 'is_active' => (bool) (
                     $validated['is_active'] ?? false
                 ),
@@ -282,17 +268,9 @@ class SettingController extends Controller
 
         } else {
 
-            /*
-            |--------------------------------------------------------------------------
-            | Offerwall.GG
-            |--------------------------------------------------------------------------
-            */
-
             $config = [
                 'public_key' => trim($validated['public_key']),
-
                 'secret' => $newSecret,
-
                 'is_active' => (bool) (
                     $validated['is_active'] ?? false
                 ),
@@ -350,9 +328,11 @@ class SettingController extends Controller
             'name' => $validated['name'] ?? '',
             'api_key' => $validated['api_key'],
             'api_secret' => $validated['api_secret'],
+
             'additional_config' => [
                 'uid' => $validated['uid'] ?? null,
             ],
+
             'is_active' => (bool) (
                 $validated['is_active'] ?? false
             ),
@@ -379,169 +359,231 @@ class SettingController extends Controller
         ]);
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Telegram
+    |--------------------------------------------------------------------------
+    */
+
     public function saveTelegramConfig(Request $request)
-{
-    $validated = $request->validate([
-        'bot_token' => 'required|string',
-        'bot_username' => 'required|string',
-        'admin_chat_id' => 'required|string',
-        'support_username' => 'required|string',
-        'channel_username' => 'required|string',
-        'is_active' => 'nullable|boolean',
-    ]);
+    {
+        $validated = $request->validate([
+            'bot_token' => 'required|string',
+            'bot_username' => 'required|string',
+            'admin_chat_id' => 'required|string',
+            'support_username' => 'required|string',
+            'channel_username' => 'required|string',
+            'is_active' => 'nullable|boolean',
+        ]);
 
-    $config = [
-        'bot_token' => trim($validated['bot_token']),
-        'bot_username' => trim($validated['bot_username']),
-        'admin_chat_id' => trim($validated['admin_chat_id']),
-        'support_username' => ltrim(
-            trim($validated['support_username']),
-            '@'
-        ),
-        'channel_username' => ltrim(
-            trim($validated['channel_username']),
-            '@'
-        ),
-        'is_active' => (bool) (
-            $validated['is_active'] ?? false
-        ),
-    ];
+        $config = [
+            'bot_token' => trim($validated['bot_token']),
 
-    /*
-    |--------------------------------------------------------------------------
-    | Save Telegram configuration
-    |--------------------------------------------------------------------------
-    */
+            'bot_username' => trim(
+                $validated['bot_username']
+            ),
 
-    SettingService::saveTelegramConfig($config);
+            'admin_chat_id' => trim(
+                $validated['admin_chat_id']
+            ),
 
-    /*
-    |--------------------------------------------------------------------------
-    | Configure Telegram Webhook
-    |--------------------------------------------------------------------------
-    */
+            'support_username' => ltrim(
+                trim($validated['support_username']),
+                '@'
+            ),
 
-    $webhookStatus = 'failed';
+            'channel_username' => ltrim(
+                trim($validated['channel_username']),
+                '@'
+            ),
 
-    if ($config['is_active']) {
+            'is_active' => (bool) (
+                $validated['is_active'] ?? false
+            ),
+        ];
 
-        try {
+        /*
+        |--------------------------------------------------------------------------
+        | Save Telegram configuration
+        |--------------------------------------------------------------------------
+        */
 
-            $webhookUrl = route('telegram.webhook');
+        SettingService::saveTelegramConfig($config);
 
-            $response = Http::timeout(15)->post(
-                "https://api.telegram.org/bot{$config['bot_token']}/setWebhook",
-                [
-                    'url' => $webhookUrl,
-                ]
-            );
+        /*
+        |--------------------------------------------------------------------------
+        | Configure Telegram Webhook
+        |--------------------------------------------------------------------------
+        */
 
-            $telegramResponse = $response->json();
+        $webhookStatus = 'failed';
 
-            if (
-                $response->successful() &&
-                is_array($telegramResponse) &&
-                ($telegramResponse['ok'] ?? false) === true
-            ) {
-                $webhookStatus = 'active';
+        if ($config['is_active']) {
 
-                Log::info('Telegram webhook set successfully.', [
-                    'url' => $webhookUrl,
+            try {
+
+                $webhookUrl = route('telegram.webhook');
+
+                /*
+                |--------------------------------------------------------------------------
+                | Test bot token first
+                |--------------------------------------------------------------------------
+                */
+
+                $tokenTest = Http::timeout(15)->get(
+                    "https://api.telegram.org/bot{$config['bot_token']}/getMe"
+                );
+
+                Log::info('Telegram token test.', [
+                    'http_status' => $tokenTest->status(),
+                    'ok' => $tokenTest->json('ok'),
+                    'description' => $tokenTest->json('description'),
                 ]);
 
-            } else {
+                /*
+                |--------------------------------------------------------------------------
+                | Set webhook
+                |--------------------------------------------------------------------------
+                */
 
-                Log::error('Telegram webhook setup failed.', [
-                    'url' => $webhookUrl,
-                    'http_status' => $response->status(),
-                    'telegram_response' => $telegramResponse,
-                    'body' => $response->body(),
-                ]);
+                $response = Http::timeout(15)->post(
+                    "https://api.telegram.org/bot{$config['bot_token']}/setWebhook",
+                    [
+                        'url' => $webhookUrl,
+                    ]
+                );
+
+                $telegramResponse = $response->json();
+
+                if (
+                    $response->successful() &&
+                    is_array($telegramResponse) &&
+                    ($telegramResponse['ok'] ?? false) === true
+                ) {
+
+                    $webhookStatus = 'active';
+
+                    Log::info(
+                        'Telegram webhook set successfully.',
+                        [
+                            'url' => $webhookUrl,
+                        ]
+                    );
+
+                } else {
+
+                    Log::error(
+                        'Telegram webhook setup failed.',
+                        [
+                            'url' => $webhookUrl,
+                            'http_status' => $response->status(),
+                            'telegram_response' => $telegramResponse,
+                            'body' => $response->body(),
+                        ]
+                    );
+                }
+
+            } catch (\Throwable $e) {
+
+                Log::error(
+                    'Telegram webhook setup exception.',
+                    [
+                        'message' => $e->getMessage(),
+                        'url' => $webhookUrl ?? null,
+                    ]
+                );
             }
 
-        } catch (\Throwable $e) {
+        } else {
 
-            Log::error('Telegram webhook setup exception.', [
-                'message' => $e->getMessage(),
-                'url' => $webhookUrl ?? null,
-            ]);
-        }
+            try {
 
-    } else {
+                $response = Http::timeout(15)->post(
+                    "https://api.telegram.org/bot{$config['bot_token']}/deleteWebhook"
+                );
 
-        try {
+                $telegramResponse = $response->json();
 
-            $response = Http::timeout(15)->post(
-                "https://api.telegram.org/bot{$config['bot_token']}/deleteWebhook"
-            );
+                if (
+                    $response->successful() &&
+                    is_array($telegramResponse) &&
+                    ($telegramResponse['ok'] ?? false) === true
+                ) {
 
-            $telegramResponse = $response->json();
+                    $webhookStatus = 'inactive';
 
-            if (
-                $response->successful() &&
-                is_array($telegramResponse) &&
-                ($telegramResponse['ok'] ?? false) === true
-            ) {
-                $webhookStatus = 'inactive';
+                    Log::info(
+                        'Telegram webhook deleted successfully.'
+                    );
 
-                Log::info('Telegram webhook deleted successfully.');
+                } else {
 
-            } else {
+                    Log::error(
+                        'Telegram webhook deletion failed.',
+                        [
+                            'http_status' => $response->status(),
+                            'telegram_response' => $telegramResponse,
+                            'body' => $response->body(),
+                        ]
+                    );
+                }
 
-                Log::error('Telegram webhook deletion failed.', [
-                    'http_status' => $response->status(),
-                    'telegram_response' => $telegramResponse,
-                    'body' => $response->body(),
-                ]);
+            } catch (\Throwable $e) {
+
+                Log::error(
+                    'Telegram webhook deletion exception.',
+                    [
+                        'message' => $e->getMessage(),
+                    ]
+                );
             }
-
-        } catch (\Throwable $e) {
-
-            Log::error('Telegram webhook deletion exception.', [
-                'message' => $e->getMessage(),
-            ]);
         }
-    }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Save webhook status
-    |--------------------------------------------------------------------------
-    */
+        /*
+        |--------------------------------------------------------------------------
+        | Save webhook status
+        |--------------------------------------------------------------------------
+        */
 
-    Setting::set(
-        'telegram_webhook_status',
-        $webhookStatus,
-        'telegram'
-    );
+        Setting::set(
+            'telegram_webhook_status',
+            $webhookStatus,
+            'telegram'
+        );
 
-    /*
-    |--------------------------------------------------------------------------
-    | Return result
-    |--------------------------------------------------------------------------
-    */
+        /*
+        |--------------------------------------------------------------------------
+        | Return result
+        |--------------------------------------------------------------------------
+        */
 
-    if ($webhookStatus === 'active') {
+        if ($webhookStatus === 'active') {
+
+            return redirect()
+                ->route('admin.settings.index')
+                ->with(
+                    'success',
+                    'Telegram settings saved and webhook activated.'
+                );
+        }
+
+        if ($webhookStatus === 'inactive') {
+
+            return redirect()
+                ->route('admin.settings.index')
+                ->with(
+                    'success',
+                    'Telegram settings saved and webhook disabled.'
+                );
+        }
 
         return redirect()
             ->route('admin.settings.index')
-            ->with('success', 'Telegram settings saved and webhook activated.');
-
+            ->with(
+                'error',
+                'Telegram settings were saved, but webhook setup failed. Check the application log for the Telegram error.'
+            );
     }
-
-    if ($webhookStatus === 'inactive') {
-
-        return redirect()
-            ->route('admin.settings.index')
-            ->with('success', 'Telegram settings saved and webhook disabled.');
-
-    }
-
-    return redirect()
-        ->route('admin.settings.index')
-        ->with('error', 'Telegram settings were saved, but webhook setup failed. Check the application log for the Telegram error.');
-}
-                
 
     public function deleteTelegram()
     {
@@ -596,7 +638,9 @@ class SettingController extends Controller
         |
         */
 
-        $apiKey = trim((string) ($validated['api_key'] ?? ''));
+        $apiKey = trim(
+            (string) ($validated['api_key'] ?? '')
+        );
 
         if ($apiKey === '') {
 
@@ -621,8 +665,15 @@ class SettingController extends Controller
 
         $config = [
             'api_key' => $apiKey,
-            'from_address' => trim($validated['from_address']),
-            'from_name' => trim($validated['from_name']),
+
+            'from_address' => trim(
+                $validated['from_address']
+            ),
+
+            'from_name' => trim(
+                $validated['from_name']
+            ),
+
             'is_active' => (bool) (
                 $validated['is_active'] ?? false
             ),
