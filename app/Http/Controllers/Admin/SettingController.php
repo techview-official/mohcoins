@@ -424,28 +424,6 @@ class SettingController extends Controller
 
                 $webhookUrl = route('telegram.webhook');
 
-                /*
-                |--------------------------------------------------------------------------
-                | Test bot token first
-                |--------------------------------------------------------------------------
-                */
-
-                $tokenTest = Http::timeout(15)->get(
-                    "https://api.telegram.org/bot{$config['bot_token']}/getMe"
-                );
-
-                Log::info('Telegram token test.', [
-                    'http_status' => $tokenTest->status(),
-                    'ok' => $tokenTest->json('ok'),
-                    'description' => $tokenTest->json('description'),
-                ]);
-
-                /*
-                |--------------------------------------------------------------------------
-                | Set webhook
-                |--------------------------------------------------------------------------
-                */
-
                 $response = Http::timeout(15)->post(
                     "https://api.telegram.org/bot{$config['bot_token']}/setWebhook",
                     [
