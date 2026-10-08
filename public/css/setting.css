@@ -501,49 +501,50 @@ Mobile
         border-radius: 14px;
     }
 
-    /* تنظیم کلی آیتم به صورت ستونی */
+    /* ساختار کلی آیتم به صورت سطر (Flex) برای اینکه بالاها کنار هم قرار گیرند */
     .setting-item {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 16px 14px;
-        gap: 8px;
-    }
-
-    /* بخش اطلاعات را تبدیل به یک گرید یا فلکس می‌کنیم تا بتوانیم ترتیب عناصر را مدیریت کنیم */
-    .setting-item-info {
-        width: 100%;
-        display: flex;
+        flex-direction: row;
         flex-wrap: wrap;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
-        gap: 8px;
+        padding: 16px 14px;
+        gap: 10px;
     }
 
-    /* عنوان در یک طرف خط بالا قرار می‌گیرد */
+    /* بخش اطلاعات بالا شامل عنوان و توضیحات */
+    .setting-item-info {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* عنوان در بالای بخش اطلاعات */
     .setting-item-info h3 {
         margin: 0;
-        flex: 1;
+        font-size: 14px;
+        font-weight: 700;
     }
 
-    /* توضیحات به خط بعدی می‌رود و تمام عرض را می‌گیرد */
+    /* توضیحات در خط پایینیِ خودِ بخش اطلاعات قرار می‌گیرد تا زیر عنوان و دکمه بیفتد */
     .setting-item-info p {
+        margin: 6px 0 0 0;
         width: 100%;
-        margin: 0;
+        flex-basis: 100%;
     }
 
-    /* دکمه‌ها و مقادیر در بخش اکشن مدیریت می‌شوند یا اگر دکمه بالا رفت، اینجا قرار می‌گیرد */
+    /* بخش دکمه‌ها و مقادیر در خط بالا در کنار عنوان قرار می‌گیرد */
     .setting-item-action {
-        width: 100%;
         display: flex;
         align-items: center;
-        justify-content: flex-start;
+        justify-content: flex-end;
         flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 4px;
+        gap: 6px;
+        flex-shrink: 0;
     }
 
     .setting-value {
-        max-width: none;
+        max-width: 110px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
