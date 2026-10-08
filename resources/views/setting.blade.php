@@ -82,7 +82,7 @@
                 <div class="settings-card">
 
                     {{-- Email Address --}}
-                    <div class="setting-item">
+                    <div class="setting-item setting-item-email">
 
                         <div class="setting-item-info">
 
