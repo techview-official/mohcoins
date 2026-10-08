@@ -486,6 +486,7 @@ Mobile
 /* ///////////////////////////////////////////////////// */
 
 
+
 @media (max-width: 480px) {
 
     .settings-page {
@@ -500,29 +501,45 @@ Mobile
         border-radius: 14px;
     }
 
-    /* تغییر کلی تمام آیتم‌ها به ستونی در موبایل تا متن و دکمه تداخل نداشته باشند */
+    /* تنظیم کلی آیتم به صورت ستونی */
     .setting-item {
         flex-direction: column;
-        align-items: stretch !important;
-        justify-content: flex-start;
+        align-items: stretch;
         padding: 16px 14px;
-        gap: 12px;
+        gap: 8px;
     }
 
+    /* بخش اطلاعات را تبدیل به یک گرید یا فلکس می‌کنیم تا بتوانیم ترتیب عناصر را مدیریت کنیم */
     .setting-item-info {
         width: 100%;
-        max-width: 100%;
-        flex: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
     }
 
+    /* عنوان در یک طرف خط بالا قرار می‌گیرد */
+    .setting-item-info h3 {
+        margin: 0;
+        flex: 1;
+    }
+
+    /* توضیحات به خط بعدی می‌رود و تمام عرض را می‌گیرد */
+    .setting-item-info p {
+        width: 100%;
+        margin: 0;
+    }
+
+    /* دکمه‌ها و مقادیر در بخش اکشن مدیریت می‌شوند یا اگر دکمه بالا رفت، اینجا قرار می‌گیرد */
     .setting-item-action {
         width: 100%;
         display: flex;
         align-items: center;
-        justify-content: flex-end;
+        justify-content: flex-start;
         flex-wrap: wrap;
         gap: 8px;
-        flex: none;
+        margin-top: 4px;
     }
 
     .setting-value {
