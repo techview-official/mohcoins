@@ -122,11 +122,11 @@
         <div class="referral-input-group">
 
             <input
-                type="text"
-                id="refLink"
-                value="{{ 'https://t.me/MOHCoins_bot?startapp=' . $referral_code }}"
-                readonly
-            >
+       type="text"
+       id="refLink"
+       data-referral-code="{{ $referral_code }}"
+       readonly
+    >
 
             <button
                 type="button"
@@ -362,6 +362,64 @@ function copyLink() {
             alert('Referral link copied!');
         });
 }
+
+
+function getReferralLink() {
+    const input = document.getElementById('refLink');
+
+    if (!input) {
+        return '';
+    }
+
+    const code = input.dataset.referralCode;
+
+    if (!code) {
+        return '';
+    }
+
+    const isTelegram =
+        window.Telegram &&
+        window.Telegram.WebApp;
+
+    if (isTelegram) {
+        return `https://t.me/MOHCoins_bot?startapp=${encodeURIComponent(code)}`;
+    }
+
+    return `{{ url('/register') }}?ref=${encodeURIComponent(code)}`;
+}
+
+function setReferralLink() {
+    const input = document.getElementById('refLink');
+
+    if (!input) {
+        return;
+    }
+
+    input.value = getReferralLink();
+}
+
+function copyLink() {
+    const copyText = document.getElementById('refLink');
+
+    if (!copyText || !copyText.value) {
+        return;
+    }
+
+    navigator.clipboard.writeText(copyText.value)
+        .then(function () {
+            alert('Referral link copied!');
+        })
+        .catch(function () {
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+
+            document.execCommand('copy');
+
+            alert('Referral link copied!');
+        });
+}
+
+setReferralLink();
 </script>
 
 
