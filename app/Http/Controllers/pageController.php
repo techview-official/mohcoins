@@ -57,15 +57,28 @@ class pageController extends Controller
         $coinRate = config('app.coin_to_usd_rate', 100);
         return view('history', compact('transactions', 'coinRate'));
     }
-    public function referrals(){
-        $user = Auth::user();
-        $referrals = Referral::where('referrer_id', $user->id)
-            ->with('referred')
-            ->latest()
-            ->get();
-        $totalRewards = $referrals->sum('reward_amount');
-        return view('referrals', compact('referrals', 'totalRewards'));
-    }
+    public function referrals()
+{
+    $user = Auth::user();
+
+    $referrals = Referral::where('referrer_id', $user->id)
+        ->with('referred')
+        ->latest()
+        ->get();
+
+    $totalMembers = $referrals->count();
+
+    $totalRewards = $referrals->sum('reward_amount');
+
+    $referral_code = $user->referral_code;
+
+    return view('referrals', compact(
+        'referrals',
+        'totalMembers',
+        'totalRewards',
+        'referral_code'
+    ));
+}
     public function setting() {
         $user = Auth::user();
         return view('setting', compact('user'));

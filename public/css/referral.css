@@ -1,83 +1,735 @@
-.total-rewards-box {
-    background: #ecfdf5;
-    padding: 8px 16px;
-    border-radius: 12px;
-    text-align: center;
-    color: #059669;
+/* =========================
+   Referrals Page
+========================= */
+
+* {
+    box-sizing: border-box;
+}
+
+.referrals-page {
+    width: 100%;
+    max-width: 100%;
+    padding: 22px 14px 100px;
+    position: relative;
+    z-index: 2;
+}
+
+
+/* =========================
+   Header
+========================= */
+
+.referrals-header {
+    margin-bottom: 22px;
+    padding: 4px 4px;
+}
+
+.referrals-eyebrow {
+    display: block;
+    margin-bottom: 7px;
+    color: #3b82f6;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.referrals-header h1 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 29px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.referrals-header p {
+    margin: 8px 0 0;
+    color: #64748b;
     font-size: 14px;
+    line-height: 1.5;
 }
-.referral-link-box {
-    background: #f8fafc;
-    border-radius: 12px;
-    padding: 15px;
-    margin: 20px 0;
+
+
+/* =========================
+   Summary
+========================= */
+
+.referral-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
 }
-.referral-link-box .input-group {
+
+.summary-card {
+    min-width: 0;
+    padding: 17px 16px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
+}
+
+.summary-card-primary {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+}
+
+.summary-label {
+    display: block;
+    margin-bottom: 7px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.summary-card-primary .summary-label {
+    color: #047857;
+}
+
+.summary-value {
+    display: block;
+    color: #0f172a;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.summary-card-primary .summary-value {
+    color: #047857;
+}
+
+.summary-value small {
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+/* =========================
+   Shared Card
+========================= */
+
+.referral-link-card,
+.group-card {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
+}
+
+.card-heading {
     display: flex;
-    gap: 8px;
-    margin-top: 8px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
 }
-.referral-link-box input {
+
+.card-heading h2 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.card-heading p {
+    margin: 4px 0 0;
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+
+/* =========================
+   Referral Link
+========================= */
+
+.referral-input-group {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    background: #ffffff;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.referral-input-group:focus-within {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.08);
+}
+
+.referral-input-group input {
     flex: 1;
-    padding: 8px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-size: 13px;
+    min-width: 0;
+    width: 100%;
+    height: 40px;
+    padding: 0 11px;
+    border: 0;
+    outline: 0;
+    background: #f8fafc;
+    color: #334155;
+    font-family: inherit;
+    font-size: 11px;
 }
-.referral-link-box button {
-    background: #3498db;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 8px 16px;
+
+.referral-input-group button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-shrink: 0;
+
+    min-width: 76px;
+    padding: 0 13px;
+
+    border: 0;
+    background: #2764e7;
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+
     cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
 }
+
+.referral-input-group button:hover {
+    background: #1e3a8a;
+}
+
+.referral-input-group button:active {
+    transform: scale(0.98);
+}
+
+.referral-input-group button i {
+    font-size: 11px;
+}
+
+
+/* =========================
+   Group Overview
+========================= */
+
+.group-overview {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    min-height: 190px;
+}
+
+
+/* =========================
+   Donut Chart
+========================= */
+
+.referral-donut {
+    position: relative;
+    width: 165px;
+    height: 165px;
+    min-width: 165px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    background: var(--donut-background);
+
+    box-shadow:
+        0 8px 20px rgba(15, 23, 42, 0.06);
+}
+
+/*
+ * Creates the white center of the donut.
+ */
+.referral-donut::before {
+    content: '';
+    position: absolute;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+.donut-center {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+}
+
+.donut-center strong {
+    color: #0f172a;
+    font-size: 29px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.donut-center span {
+    margin-top: 5px;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+
+/* =========================
+   Chart Legend
+========================= */
+
+.referral-legend {
+    width: 100%;
+    max-width: 210px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 9px 0;
+
+    border-bottom: 1px solid #f1f5f9;
+
+    color: #475569;
+    font-size: 12px;
+}
+
+.legend-item:last-child {
+    border-bottom: 0;
+}
+
+.legend-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.legend-item strong {
+    color: #0f172a;
+    font-size: 12px;
+}
+
+.legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.legend-pending {
+    background: #f59e0b;
+}
+
+.legend-active {
+    background: #3b82f6;
+}
+
+.legend-rewarded {
+    background: #16a34a;
+}
+
+.legend-rejected {
+    background: #ef4444;
+}
+
+
+/* =========================
+   Members Section
+========================= */
+
+.members-section {
+    width: 100%;
+}
+
+.members-heading {
+    margin-bottom: 10px;
+    padding: 0 4px;
+}
+
+
+/* =========================
+   Referral List
+========================= */
+
 .referral-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    margin-top: 20px;
+    gap: 9px;
 }
-.referral-card {
-    background: #fff;
-    border-radius: 12px;
-    padding: 15px;
+
+.member-card {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    gap: 14px;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 14px 15px;
+
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.035);
+
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
-.ref-info {
+
+.member-card:hover {
+    transform: translateY(-1px);
+    border-color: #cbd5e1;
+    box-shadow: 0 9px 24px rgba(0, 0, 0, 0.05);
+}
+
+
+/* =========================
+   Member Info
+========================= */
+
+.member-info {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 11px;
+
+    min-width: 0;
+    flex: 1;
 }
-.ref-avatar {
-    font-size: 28px;
+
+.member-avatar {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #dbeafe;
+    border-radius: 50%;
+
+    background: #eff6ff;
+    color: #3b82f6;
+
+    font-size: 14px;
 }
-.ref-status {
+
+.member-details {
+    min-width: 0;
+}
+
+.member-details h3 {
+    margin: 0;
+
+    overflow: hidden;
+
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 700;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.member-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    margin-top: 4px;
+
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+.member-meta i {
+    font-size: 9px;
+}
+
+
+/* =========================
+   Member Result
+========================= */
+
+.member-result {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 5px;
+
+    flex-shrink: 0;
+}
+
+.member-status {
+    display: inline-flex;
+    align-items: center;
+    min-height: 21px;
+
+    padding: 0 7px;
+
+    border-radius: 999px;
+
+    font-size: 9px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #b45309;
+}
+
+.status-active {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+}
+
+.status-rewarded {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+}
+
+.status-rejected {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+}
+
+.status-default {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #64748b;
+}
+
+.member-reward {
+    color: #047857;
     font-size: 12px;
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-weight: 500;
+    font-weight: 700;
+    white-space: nowrap;
 }
-.ref-status.pending {
-    background: #fef3c7;
-    color: #92400e;
+
+.member-reward small {
+    font-size: 9px;
+    font-weight: 700;
 }
-.ref-status.active {
-    background: #dbeafe;
-    color: #1e40af;
+
+.member-no-reward {
+    color: #94a3b8;
+    font-size: 9px;
+    white-space: nowrap;
 }
-.ref-status.rewarded {
-    background: #d1fae5;
-    color: #065f46;
+
+
+/* =========================
+   Empty State
+========================= */
+
+.empty-referrals {
+    width: 100%;
+    padding: 40px 20px;
+
+    text-align: center;
+
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
 }
-.ref-status.rejected {
-    background: #fee2e2;
-    color: #991b1b;
+
+.empty-icon {
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 13px;
+
+    border-radius: 50%;
+
+    background: #eff6ff;
+    color: #3b82f6;
+
+    font-size: 20px;
 }
-.ref-reward {
-    font-weight: bold;
-    color: #2ecc71;
+
+.empty-referrals h3 {
+    margin: 0;
+
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.empty-referrals p {
+    max-width: 300px;
+
+    margin: 7px auto 0;
+
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* =========================
+   Mobile
+========================= */
+
+@media (max-width: 600px) {
+
+    .referrals-page {
+        padding: 18px 12px 100px;
+    }
+
+    .referrals-header h1 {
+        font-size: 27px;
+    }
+
+    .referral-summary {
+        gap: 10px;
+    }
+
+    .summary-card {
+        padding: 15px 13px;
+        border-radius: 14px;
+    }
+
+    .summary-value {
+        font-size: 20px;
+    }
+
+    .referral-link-card,
+    .group-card {
+        padding: 16px;
+        border-radius: 14px;
+    }
+
+    .group-overview {
+        flex-direction: column;
+        gap: 18px;
+        min-height: auto;
+    }
+
+    .referral-donut {
+        width: 155px;
+        height: 155px;
+        min-width: 155px;
+    }
+
+    .referral-donut::before {
+        width: 105px;
+        height: 105px;
+    }
+
+    .donut-center strong {
+        font-size: 27px;
+    }
+
+    .referral-legend {
+        width: 100%;
+        max-width: none;
+    }
+
+    .legend-item {
+        padding: 8px 2px;
+    }
+
+    .member-card {
+        padding: 13px;
+        gap: 9px;
+    }
+
+    .member-avatar {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+    }
+
+    .member-details h3 {
+        max-width: 145px;
+    }
+
+    .member-reward {
+        font-size: 11px;
+    }
+}
+
+
+/* =========================
+   Small Mobile
+========================= */
+
+@media (max-width: 380px) {
+
+    .referral-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .referral-input-group input {
+        font-size: 10px;
+    }
+
+    .referral-input-group button {
+        min-width: 68px;
+        padding: 0 10px;
+    }
+
+    .member-card {
+        align-items: flex-start;
+    }
+
+    .member-result {
+        gap: 4px;
+    }
+
+    .member-details h3 {
+        max-width: 110px;
+    }
+
+    .member-meta {
+        font-size: 9px;
+    }
+}
+
+
+/* =========================
+   Reduced Motion
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .member-card,
+    .referral-input-group,
+    .referral-input-group button {
+        transition: none;
+    }
 }
