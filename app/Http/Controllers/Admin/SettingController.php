@@ -380,84 +380,168 @@ class SettingController extends Controller
     }
 
     public function saveTelegramConfig(Request $request)
-    {
-        $validated = $request->validate([
-            'bot_token' => 'required|string',
-            'bot_username' => 'required|string',
-            'admin_chat_id' => 'required|string',
-            'support_username' => 'required|string',
-            'channel_username' => 'required|string',
-            'is_active' => 'nullable|boolean',
-        ]);
+{
+    $validated = $request->validate([
+        'bot_token' => 'required|string',
+        'bot_username' => 'required|string',
+        'admin_chat_id' => 'required|string',
+        'support_username' => 'required|string',
+        'channel_username' => 'required|string',
+        'is_active' => 'nullable|boolean',
+    ]);
 
-        $config = [
-            'bot_token' => $validated['bot_token'],
-            'bot_username' => $validated['bot_username'],
-            'admin_chat_id' => $validated['admin_chat_id'],
-            'support_username' => ltrim(
-                trim($validated['support_username']),
-                '@'
-            ),
-            'channel_username' => ltrim(
-                trim($validated['channel_username']),
-                '@'
-            ),
-            'is_active' => (bool) (
-                $validated['is_active'] ?? false
-            ),
-        ];
+    $config = [
+        'bot_token' => trim($validated['bot_token']),
+        'bot_username' => trim($validated['bot_username']),
+        'admin_chat_id' => trim($validated['admin_chat_id']),
+        'support_username' => ltrim(
+            trim($validated['support_username']),
+            '@'
+        ),
+        'channel_username' => ltrim(
+            trim($validated['channel_username']),
+            '@'
+        ),
+        'is_active' => (bool) (
+            $validated['is_active'] ?? false
+        ),
+    ];
 
-        SettingService::saveTelegramConfig($config);
+    /*
+    |--------------------------------------------------------------------------
+    | Save Telegram configuration
+    |--------------------------------------------------------------------------
+    */
 
-        $webhookStatus = 'failed';
+    SettingService::saveTelegramConfig($config);
 
-        if ($config['is_active']) {
+    /*
+    |--------------------------------------------------------------------------
+    | Configure Telegram Webhook
+    |--------------------------------------------------------------------------
+    */
 
-            try {
+    $webhookStatus = 'failed';
 
-                $webhookUrl = route('telegram.webhook');
+    if ($config['is_active']) {
 
-                $response = Http::post(
-                    "https://api.telegram.org/bot{$config['bot_token']}/setWebhook",
-                    [
-                        'url' => $webhookUrl,
-                    ]
-                );
+        try {
 
-                if ($response->ok()) {
-                    $webhookStatus = 'active';
-                }
+            $webhookUrl = route('telegram.webhook');
 
-            } catch (\Throwable $e) {
+            $response = Http::timeout(15)->post(
+                "https://api.telegram.org/bot{$config['bot_token']}/setWebhook",
+                [
+                    'url' => $webhookUrl,
+                ]
+            );
 
-                Log::error(
-                    'Telegram serWebhook failed: ' .
-                    $e->getMessage()
-                );
+            $telegramResponse = $response->json();
 
-                $webhookStatus = 'failed';
+            if (
+                $response->successful() &&
+                is_array($telegramResponse) &&
+                ($telegramResponse['ok'] ?? false) === true
+            ) {
+                $webhookStatus = 'active';
+
+                Log::info('Telegram webhook set successfully.', [
+                    'url' => $webhookUrl,
+                ]);
+
+            } else {
+
+                Log::error('Telegram webhook setup failed.', [
+                    'url' => $webhookUrl,
+                    'http_status' => $response->status(),
+                    'telegram_response' => $telegramResponse,
+                    'body' => $response->body(),
+                ]);
             }
 
-        } else {
+        } catch (\Throwable $e) {
 
-            Http::post(
+            Log::error('Telegram webhook setup exception.', [
+                'message' => $e->getMessage(),
+                'url' => $webhookUrl ?? null,
+            ]);
+        }
+
+    } else {
+
+        try {
+
+            $response = Http::timeout(15)->post(
                 "https://api.telegram.org/bot{$config['bot_token']}/deleteWebhook"
             );
 
-            $webhookStatus = 'inactive';
-        }
+            $telegramResponse = $response->json();
 
-        Setting::set(
-            'telegram_webhook_status',
-            $webhookStatus,
-            'telegram'
-        );
+            if (
+                $response->successful() &&
+                is_array($telegramResponse) &&
+                ($telegramResponse['ok'] ?? false) === true
+            ) {
+                $webhookStatus = 'inactive';
+
+                Log::info('Telegram webhook deleted successfully.');
+
+            } else {
+
+                Log::error('Telegram webhook deletion failed.', [
+                    'http_status' => $response->status(),
+                    'telegram_response' => $telegramResponse,
+                    'body' => $response->body(),
+                ]);
+            }
+
+        } catch (\Throwable $e) {
+
+            Log::error('Telegram webhook deletion exception.', [
+                'message' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Save webhook status
+    |--------------------------------------------------------------------------
+    */
+
+    Setting::set(
+        'telegram_webhook_status',
+        $webhookStatus,
+        'telegram'
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Return result
+    |--------------------------------------------------------------------------
+    */
+
+    if ($webhookStatus === 'active') {
 
         return redirect()
             ->route('admin.settings.index')
-            ->with('success', 'Telegram settings saved.')
-            ->with('webhook_status', $webhookStatus);
+            ->with('success', 'Telegram settings saved and webhook activated.');
+
     }
+
+    if ($webhookStatus === 'inactive') {
+
+        return redirect()
+            ->route('admin.settings.index')
+            ->with('success', 'Telegram settings saved and webhook disabled.');
+
+    }
+
+    return redirect()
+        ->route('admin.settings.index')
+        ->with('error', 'Telegram settings were saved, but webhook setup failed. Check the application log for the Telegram error.');
+}
+                
 
     public function deleteTelegram()
     {

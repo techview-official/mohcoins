@@ -4,25 +4,41 @@
     margin: 0 auto;
 }
 
-/* اصلاح هدر و خوانا شدن متن‌ها */
+/* =========================
+Page Header
+========================= */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
 .page-header h2 {
-    color: #1e293b !important; /* رنگ تیره و کاملاً خوانا */
+    color: #1e293b !important;
     font-size: 20px;
     font-weight: 700;
     margin: 0 0 4px 0;
 }
 
 .page-header p {
-    color: #64748b !important; /* رنگ خاکستری تیره برای زیرعنوان */
+    color: #64748b !important;
     font-size: 13px;
     margin: 0;
+    line-height: 1.5;
 }
 
-/* دکمه بازگشت به داشبورد */
+/* =========================
+Back Link
+========================= */
+
 .back-link {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    flex-shrink: 0;
     background: #f1f5f9;
     border: 1px solid #cbd5e1;
     color: #1e40af;
@@ -31,17 +47,218 @@
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
+    white-space: nowrap;
+    transition: 0.2s ease;
 }
 
-/* اصلاح باکس خالی تراکنش‌ها به تم روشن */
+.back-link:hover {
+    background: #eff6ff;
+    border-color: #3b82f6;
+}
+
+.back-link:active {
+    transform: translateY(1px);
+}
+
+/* =========================
+Transaction List
+========================= */
+
+.transaction-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* =========================
+Transaction Card
+========================= */
+
+.transaction-card {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    padding: 13px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    transition: 0.2s ease;
+}
+
+.transaction-card:hover {
+    border-color: #cbd5e1;
+    transform: translateY(-1px);
+}
+
+/* =========================
+Transaction Icon
+========================= */
+
+.tx-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    margin-right: 11px;
+    border-radius: 11px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+/* Deposit */
+
+.tx-deposit .tx-icon {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+}
+
+/* Withdraw */
+
+.tx-withdraw .tx-icon {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+}
+
+/* =========================
+Transaction Details
+========================= */
+
+.tx-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.tx-description {
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.tx-ref {
+    display: inline-block;
+    margin-left: 5px;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.tx-date {
+    margin-top: 4px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+/* =========================
+Transaction Amount
+========================= */
+
+.tx-amount {
+    flex-shrink: 0;
+    margin-left: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.tx-amount small {
+    font-size: 9px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.tx-deposit .tx-amount {
+    color: #047857;
+}
+
+.tx-withdraw .tx-amount {
+    color: #dc2626;
+}
+
+/* =========================
+Empty State
+========================= */
+
 .empty-state {
     text-align: center;
     padding: 40px 20px;
     color: #64748b !important;
     font-size: 14px;
-    background: #ffffff; /* تغییر از مشکی به سفید */
+    background: #ffffff;
     border-radius: 16px;
     border: 1px solid #e2e8f0;
     margin-top: 20px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+}
+
+/* =========================
+Mobile
+========================= */
+
+@media (max-width: 480px) {
+
+    .container {
+        padding: 12px;
+    }
+
+    .page-header {
+        gap: 8px;
+        align-items: flex-start;
+    }
+
+    .page-header h2 {
+        font-size: 19px;
+    }
+
+    .page-header p {
+        font-size: 12px;
+    }
+
+    .back-link {
+        padding: 7px 9px;
+        font-size: 11px;
+    }
+
+    .transaction-card {
+        padding: 12px;
+    }
+
+    .tx-icon {
+        width: 37px;
+        height: 37px;
+        margin-right: 9px;
+        border-radius: 10px;
+        font-size: 18px;
+    }
+
+    .tx-description {
+        font-size: 12px;
+    }
+
+    .tx-ref {
+        display: block;
+        margin: 3px 0 0;
+        font-size: 9px;
+    }
+
+    .tx-date {
+        font-size: 10px;
+    }
+
+    .tx-amount {
+        margin-left: 7px;
+        font-size: 12px;
+    }
+
+    .tx-amount small {
+        font-size: 8px;
+    }
 }
