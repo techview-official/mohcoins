@@ -23,7 +23,7 @@
             justify-content: center;
             background: #f5f5f5;
             font-family: Arial, sans-serif;
-            color: #222;
+            
         }
 
         .container {
