@@ -734,12 +734,15 @@
     }
 }
 
-/* =========================
-   Referral Light Background
-========================= */
-
 .referrals-page {
-    background-color: #f8fafc !important;
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
+    padding: 22px 14px 100px;
+    position: relative;
+    z-index: 2;
+
+    background-color: #f0f4f7 !important;
     color: #0f172a;
     color-scheme: light;
 }
