@@ -12,7 +12,7 @@
             <div class="header-text">
                 <h2>Commission Settings</h2>
                 <p>
-                    Configure commission rates for user tasks and referrals.
+                    Configure task reward distribution and referral commissions.
                 </p>
             </div>
 
@@ -27,12 +27,12 @@
         >
             @csrf
 
-            {{-- User Task Commission --}}
+            {{-- User Task Reward Percentage --}}
             <div class="form-group">
 
                 <label for="user_task_commission_percent">
                     <i class="fa-solid fa-wallet label-icon"></i>
-                    User Task Commission
+                    User Task Reward (%)
                 </label>
 
                 <div class="input-wrapper">
@@ -56,7 +56,7 @@
                 </div>
 
                 <small class="commission-help">
-                    Percentage deducted as commission from user task earnings.
+                    Percentage of the task reward paid to the user who completes the task.
                 </small>
 
             </div>
@@ -67,7 +67,7 @@
 
                 <label for="referral_commission_percent">
                     <i class="fa-solid fa-users label-icon"></i>
-                    Referral Commission
+                    Referral Commission (%)
                 </label>
 
                 <div class="input-wrapper">
@@ -91,7 +91,7 @@
                 </div>
 
                 <small class="commission-help">
-                    Percentage used to calculate referral commissions.
+                    Percentage used to calculate commissions earned through referrals.
                 </small>
 
             </div>

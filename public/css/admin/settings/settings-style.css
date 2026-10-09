@@ -3202,3 +3202,12 @@ input[type="number"] {
         padding: 30px 17px;
     }
 }
+/* Fix NOWPayments header alignment */
+.nowpayments-settings-card > .settings-header-flex {
+    direction: ltr;
+    justify-content: flex-start;
+}
+
+.nowpayments-settings-card .header-text {
+    text-align: left;
+}
