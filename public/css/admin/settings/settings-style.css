@@ -1569,3 +1569,363 @@ input::-webkit-inner-spin-button {
     background: rgba(239, 68, 68, 0.10);
     border-color: #ef4444;
 }
+
+/* resender  */
+/* =========================================
+   Resend Settings
+   Scoped styles only
+========================================= */
+
+.resend-settings {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Header */
+.resend-settings .resend-settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.resend-settings .header-text {
+    min-width: 0;
+}
+
+.resend-settings .header-text h2 {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.resend-settings .header-text p {
+    margin: 6px 0 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Status */
+.resend-settings .status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.resend-settings .status-active {
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.10);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.resend-settings .status-inactive {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.10);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.resend-settings .resend-status-dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Configured card */
+.resend-settings .resend-configured-card {
+    width: 100%;
+    max-width: 920px;
+    padding: 28px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+/* Setup card */
+.resend-settings .resend-setup-card {
+    width: 100%;
+    max-width: 920px;
+    padding: 28px;
+    margin: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+/* Service information */
+.resend-settings .card-main-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.resend-settings .card-main-info h3 {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.resend-settings .gateway-name {
+    display: block;
+    margin-top: 5px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.resend-settings .card-avatar-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border: 1px solid rgba(79, 70, 229, 0.3);
+    border-radius: 12px;
+    background: rgba(79, 70, 229, 0.12);
+    color: #818cf8;
+    font-size: 19px;
+}
+
+/* Details */
+.resend-settings .card-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-bottom: 24px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.resend-settings .detail-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 16px;
+    background: var(--input-bg);
+}
+
+.resend-settings .detail-item + .detail-item {
+    border-top: 1px solid var(--border-color);
+}
+
+.resend-settings .detail-item span {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.resend-settings .detail-item strong {
+    min-width: 0;
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* Action buttons */
+.resend-settings .card-actions-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.resend-settings .card-actions-area form {
+    margin: 0;
+}
+
+.resend-settings .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.resend-settings .edit-btn {
+    color: #a5b4fc;
+    background: rgba(79, 70, 229, 0.10);
+    border: 1px solid rgba(79, 70, 229, 0.35);
+}
+
+.resend-settings .edit-btn:hover {
+    background: rgba(79, 70, 229, 0.20);
+    border-color: var(--primary-color);
+}
+
+.resend-settings .delete-btn {
+    color: #f87171;
+    background: transparent;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.resend-settings .delete-btn:hover {
+    background: rgba(239, 68, 68, 0.10);
+    border-color: #ef4444;
+}
+
+/* Edit form */
+.resend-settings .resend-edit-form {
+    padding-top: 4px;
+}
+
+.resend-settings .gateway-edit-header {
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.resend-settings .gateway-edit-header h3 {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.resend-settings .gateway-edit-header small {
+    display: block;
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Forms */
+.resend-settings .settings-form {
+    width: 100%;
+    max-width: 760px;
+    gap: 22px;
+}
+
+.resend-settings .settings-form .form-group {
+    width: 100%;
+    margin: 0;
+}
+
+.resend-settings .settings-form .form-group > label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.resend-settings .settings-form .input-wrapper,
+.resend-settings .settings-form .input-wrapper input {
+    width: 100%;
+}
+
+.resend-settings .settings-form .input-wrapper input {
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text-main);
+    font-size: 13px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.resend-settings .settings-form .input-wrapper input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px var(--input-focus);
+    outline: none;
+}
+
+.resend-settings .settings-form .input-wrapper input::placeholder {
+    color: #778196;
+}
+
+.resend-settings .settings-form .form-hint {
+    display: block;
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Active toggle */
+.resend-settings .toggle-group {
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.resend-settings .toggle-group .checkbox-container {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.resend-settings .toggle-group input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--primary-color);
+}
+
+/* Save and cancel */
+.resend-settings .form-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.resend-settings .form-actions-row .btn-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 18px;
+    border: 1px solid var(--primary-color);
+    border-radius: 8px;
+    background: var(--primary-color);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.resend-settings .form-actions-row .btn-submit:hover {
+    background: var(--primary-hover);
+}
+
+.resend-settings .resend-cancel-btn {
+    min-height: 42px;
+    padding: 0 18px;
+}
