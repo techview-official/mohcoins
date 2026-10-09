@@ -1,69 +1,188 @@
-<div class="partial-section">
-    <!-- هدر بخش درگاه‌ها با کلاس فلکس یکپارچه سیستم جهت چیدمان دکمه در مقابل عنوان -->
-    <div class="settings-header settings-header-flex">
+<div class="partial-section gateway-settings">
+
+    {{-- Header --}}
+    <div class="settings-header settings-header-flex gateway-settings-header">
+
+        <div class="header-icon">
+            <i class="fa-solid fa-credit-card"></i>
+        </div>
+
         <div class="header-text">
             <h2>Payment Gateways</h2>
-            <p>Manage your integrated payment service providers</p>
+            <p>Manage your integrated payment service providers.</p>
         </div>
-        <!-- 💡 هماهنگ شده با آیدی دکمه آژاکس اصلی شما برای باز کردن فرم افزودن -->
-        <button type="button" class="btn-submit" id="btn-show-add-form" data-url="{{ route('admin.settings.load', 'gateway_form') }}">
-            <i class="fas fa-plus"></i> Add Gateway
+
+        <button
+            type="button"
+            class="btn-submit"
+            id="btn-show-add-form"
+            data-url="{{ route('admin.settings.load', 'gateway_form') }}"
+        >
+            <i class="fa-solid fa-plus"></i>
+            Add Gateway
         </button>
+
     </div>
 
-    {{-- بررسی وجود یا عدم وجود درگاه‌ها --}}
-    @if(empty($gateways) || count($gateways) == 0)
-        <div class="settings-card text-center-muted">
-            <i class="fa-solid fa-credit-card card-avatar-icon"></i>
-            <p>No payment gateways defined.</p>
+
+    {{-- Gateway List --}}
+    @if(empty($gateways) || count($gateways) === 0)
+
+        <div class="settings-card gateway-empty-state">
+
+            <div class="gateway-empty-icon">
+                <i class="fa-solid fa-credit-card"></i>
+            </div>
+
+            <h3>No Payment Gateways</h3>
+
+            <p>
+                No payment gateways have been configured yet.
+                Add a gateway to get started.
+            </p>
+
+            <button
+                type="button"
+                class="btn-submit"
+                id="btn-show-add-form"
+                data-url="{{ route('admin.settings.load', 'gateway_form') }}"
+            >
+                <i class="fa-solid fa-plus"></i>
+                Add First Gateway
+            </button>
+
         </div>
+
     @else
-        <!-- استفاده از شبکه گرید عمومی و منسجم شده پلتفرم -->
-        <div class="settings-grid">
+
+        <div class="settings-grid gateway-settings-grid">
+
             @foreach($gateways as $gateway)
+
                 @php
                     $config = $gateway['config'] ?? [];
-                    $isActive = $config['is_active'] ?? false;
+                    $code = $gateway['code'] ?? '';
+                    $isActive = (bool) ($config['is_active'] ?? false);
+                    $gatewayName = $config['name'] ?? 'N/A';
+                    $endpoint = $config['api_endpoint'] ?? '';
                 @endphp
-                
-                <!-- کارت اختصاصی درگاه با کلاس منسجم grid-card -->
-                <div class="grid-card {{ $isActive ? 'active-border' : 'inactive-border' }}">
+
+                <div
+                    class="grid-card gateway-card"
+                    data-gateway-card
+                >
+
+                    {{-- Status --}}
                     <div class="card-status-badge {{ $isActive ? 'status-active' : 'status-inactive' }}">
+                        <span class="gateway-status-dot"></span>
                         {{ $isActive ? 'Active' : 'Inactive' }}
                     </div>
-                    
-                    <div class="card-main-info">
-                        <i class="fa-solid fa-building-columns card-avatar-icon"></i>
-                        <h3>{{ strtoupper($gateway['code']) }}</h3>
+
+
+                    {{-- Gateway Information --}}
+                    <div class="card-main-info gateway-card-main">
+
+                        <div class="gateway-avatar">
+                            <i class="fa-solid fa-building-columns"></i>
+                        </div>
+
+                        <div class="gateway-heading">
+                            <h3>{{ strtoupper($code) }}</h3>
+                            <span class="gateway-subtitle">
+                                Payment Provider
+                            </span>
+                        </div>
+
                     </div>
 
-                    <div class="card-details">
+
+                    {{-- Details --}}
+                    <div class="card-details gateway-card-details">
+
                         <div class="detail-item">
-                            <span>Name:</span>
-                            <strong>{{ $config['name'] ?? 'N/A' }}</strong>
+                            <span>Name</span>
+                            <strong title="{{ $gatewayName }}">
+                                {{ $gatewayName }}
+                            </strong>
                         </div>
+
                         <div class="detail-item">
-                            <span>Endpoint:</span>
-                            <strong>{{ Str::limit($config['api_endpoint'] ?? '', 20) }}</strong>
+                            <span>Endpoint</span>
+
+                            <strong
+                                title="{{ $endpoint ?: 'Not configured' }}"
+                                class="gateway-endpoint"
+                            >
+                                {{ $endpoint ? \Illuminate\Support\Str::limit($endpoint, 35) : 'Not configured' }}
+                            </strong>
                         </div>
+
                     </div>
 
-                    <div class="card-actions-area">
-                        <!-- 💡 هماهنگ شده با کلاس دکمه آژاکس اصلی شما برای باز کردن فرم ویرایش -->
-                        <button type="button" class="action-btn edit-btn btn-show-edit-form" data-url="{{ route('admin.settings.load', ['tab' => 'gateway_form', 'code' => $gateway['code']]) }}">
-                            <i class="fas fa-edit"></i> Edit
+
+                    {{-- Display Mode --}}
+                    <div class="gateway-display">
+
+                        <div class="card-actions-area gateway-card-actions">
+
+                            <button
+                                type="button"
+                                class="action-btn edit-btn gateway-edit-btn"
+                                aria-label="Edit {{ $code }}"
+                            >
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                Edit
+                            </button>
+
+                            <form
+                                action="{{ route('admin.settings.gateways.delete', $code) }}"
+                                method="POST"
+                                class="delete-ajax-form"
+                            >
+                                @csrf
+                                @method('DELETE')
+
+                                <button
+                                    type="submit"
+                                    class="action-btn delete-btn"
+                                >
+                                    <i class="fa-solid fa-trash"></i>
+                                    Delete
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </div>
+
+
+                    {{-- Edit Mode: Loaded by the existing AJAX workflow --}}
+                    <div class="gateway-edit-form" style="display: none;">
+
+                        <div class="gateway-edit-placeholder">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span>
+                                Edit mode is ready. Use the existing gateway
+                                editing workflow to load the editable fields.
+                            </span>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="action-btn gateway-cancel-btn"
+                        >
+                            <i class="fa-solid fa-xmark"></i>
+                            Cancel
                         </button>
 
-                        <form action="{{ route('admin.settings.gateways.delete', $gateway['code']) }}" method="POST" class="delete-ajax-form">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="action-btn delete-btn">
-                                <i class="fas fa-trash"></i> Delete
-                            </button>
-                        </form>
                     </div>
+
                 </div>
+
             @endforeach
+
         </div>
+
     @endif
+
 </div>

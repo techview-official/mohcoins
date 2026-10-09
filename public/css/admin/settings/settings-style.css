@@ -2019,3 +2019,1194 @@ input[type="number"] {
         overflow-wrap: anywhere;
     }
 }
+
+/* NOWPayments full-width layout */
+
+.nowpayments-settings-card {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.nowpayments-settings-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 100%;
+}
+
+.nowpayments-settings-grid > [data-gateway-card] {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.nowpayments-settings-grid .card-details,
+.nowpayments-settings-grid .detail-item {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 576px) {
+    .nowpayments-settings-card {
+        padding: 16px;
+    }
+
+    .nowpayments-settings-grid > [data-gateway-card] {
+        padding: 16px;
+    }
+}
+
+/* =========================================================
+   OFFERWALL SETTINGS
+========================================================= */
+
+.offerwall-settings {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.offerwall-settings-card {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.offerwall-settings-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 0 24px;
+}
+
+.offerwall-settings-header .header-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.offerwall-settings-header .header-text h2 {
+    margin: 0;
+}
+
+.offerwall-settings-header .header-text p {
+    margin: 6px 0 0;
+}
+
+.offerwall-settings-header .btn-submit {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* Network Grid */
+
+.offerwall-settings-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 0;
+}
+
+.offerwall-network-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 24px;
+    transition: border-color 0.2s ease;
+}
+
+.offerwall-network-card:hover {
+    transform: none;
+}
+
+/* Network Heading */
+
+.offerwall-network-card .card-main-info {
+    min-width: 0;
+    padding-right: 100px;
+}
+
+.offerwall-network-heading {
+    min-width: 0;
+}
+
+.offerwall-network-heading h3 {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.offerwall-network-heading .gateway-name {
+    display: inline-block;
+    margin-top: 5px;
+}
+
+/* Details */
+
+.offerwall-network-card .card-details {
+    width: 100%;
+    min-width: 0;
+    margin-top: 22px;
+}
+
+.offerwall-network-card .detail-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.offerwall-network-card .detail-item:last-child {
+    border-bottom: none;
+}
+
+.offerwall-network-card .detail-item span {
+    flex-shrink: 0;
+    color: var(--text-muted);
+}
+
+.offerwall-network-card .detail-item strong {
+    min-width: 0;
+    max-width: 70%;
+    text-align: right;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* Actions */
+
+.offerwall-network-card .card-actions-area {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.offerwall-network-card .card-actions-area form {
+    margin: 0;
+}
+
+.offerwall-network-card .action-btn {
+    min-height: 38px;
+}
+
+/* Empty State */
+
+.offerwall-empty-state {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 10px;
+    padding: 32px 20px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.offerwall-empty-state .card-avatar-icon {
+    margin-bottom: 12px;
+}
+
+.offerwall-empty-state h3 {
+    margin: 0 0 8px;
+}
+
+.offerwall-empty-state p {
+    margin: 0;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+/* Mobile */
+
+@media (max-width: 576px) {
+
+    .offerwall-settings-card {
+        padding: 16px;
+    }
+
+    .offerwall-settings-header {
+        display: flex;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .offerwall-settings-header .header-icon {
+        flex-shrink: 0;
+    }
+
+    .offerwall-settings-header .header-text {
+        flex: 1;
+    }
+
+    .offerwall-settings-header .btn-submit {
+        width: 100%;
+        justify-content: center;
+        margin-top: 4px;
+    }
+
+    .offerwall-settings-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .offerwall-network-card {
+        padding: 16px;
+    }
+
+    .offerwall-network-card .card-main-info {
+        padding-right: 0;
+        padding-top: 28px;
+    }
+
+    .offerwall-network-card .detail-item {
+        gap: 10px;
+        font-size: 13px;
+    }
+
+    .offerwall-network-card .detail-item strong {
+        max-width: 62%;
+    }
+
+    .offerwall-network-card .card-actions-area {
+        justify-content: stretch;
+    }
+
+    .offerwall-network-card .card-actions-area > button,
+    .offerwall-network-card .card-actions-area > form {
+        flex: 1;
+    }
+
+    .offerwall-network-card .card-actions-area > form .action-btn {
+        width: 100%;
+    }
+}
+
+/* =========================================================
+   OFFERWALL ADD / EDIT FORM
+========================================================= */
+
+.offerwall-form-settings {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.offerwall-form-card {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 28px;
+}
+
+.offerwall-form-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 0 0 28px;
+}
+
+.offerwall-form-header .header-icon {
+    flex-shrink: 0;
+}
+
+.offerwall-form-header .header-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.offerwall-form-header .header-text h2 {
+    margin: 0;
+}
+
+.offerwall-form-header .header-text p {
+    margin: 6px 0 0;
+    line-height: 1.6;
+}
+
+/* Form */
+
+.offerwall-form {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+}
+
+.offerwall-form .form-group {
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 22px;
+}
+
+.offerwall-form .form-group > label:not(.checkbox-label) {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.offerwall-form .form-group input:not([type="checkbox"]),
+.offerwall-form .form-group select,
+.offerwall-form .form-group textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 12px 14px;
+    box-sizing: border-box;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    outline: none;
+    background: var(--input-bg);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 13px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.offerwall-form .form-group input:not([type="checkbox"]):focus,
+.offerwall-form .form-group select:focus,
+.offerwall-form .form-group textarea:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px var(--input-focus);
+}
+
+.offerwall-form .form-group input[readonly] {
+    opacity: 0.75;
+    cursor: not-allowed;
+}
+
+.offerwall-form .form-group input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.8;
+}
+
+.offerwall-form .form-help {
+    display: block;
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Active checkbox */
+
+.offerwall-form .offerwall-active-group {
+    padding: 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--input-bg);
+}
+
+.offerwall-form .checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.offerwall-form .checkbox-label input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--primary-color);
+    cursor: pointer;
+}
+
+.offerwall-form .offerwall-active-group .form-help {
+    margin-left: 27px;
+}
+
+/* Form actions */
+
+.offerwall-form .form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.offerwall-form .form-actions button {
+    min-height: 42px;
+}
+
+/* Mobile */
+
+@media (max-width: 576px) {
+
+    .offerwall-form-card {
+        padding: 17px;
+    }
+
+    .offerwall-form-header {
+        align-items: flex-start;
+        gap: 11px;
+        margin-bottom: 22px;
+    }
+
+    .offerwall-form-header .header-text h2 {
+        font-size: 18px;
+        line-height: 1.4;
+    }
+
+    .offerwall-form-header .header-text p {
+        font-size: 12px;
+    }
+
+    .offerwall-form .form-group {
+        margin-bottom: 19px;
+    }
+
+    .offerwall-form .form-group input:not([type="checkbox"]),
+    .offerwall-form .form-group select {
+        min-height: 44px;
+        padding: 11px 12px;
+        font-size: 13px;
+    }
+
+    .offerwall-form .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .offerwall-form .form-actions button {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* ========================================
+   Commission Settings
+======================================== */
+
+.commission-settings {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.commission-settings-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 28px;
+    box-sizing: border-box;
+}
+
+/* Header */
+
+.commission-settings-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 0 0 30px;
+}
+
+.commission-settings-header .header-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(79, 70, 229, 0.3);
+    border-radius: 13px;
+    background: rgba(79, 70, 229, 0.15);
+    color: #818cf8;
+    font-size: 19px;
+}
+
+.commission-settings-header .header-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.commission-settings-header .header-text h2 {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.commission-settings-header .header-text p {
+    margin: 6px 0 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Form */
+
+.commission-settings-form {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+}
+
+.commission-settings-form .form-group {
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 25px;
+}
+
+.commission-settings-form .form-group > label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 10px;
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.commission-settings-form .label-icon {
+    color: #818cf8;
+    font-size: 14px;
+}
+
+/* Input Wrapper */
+
+.commission-settings-form .input-wrapper {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--input-bg);
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.commission-settings-form .input-wrapper:focus-within {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px var(--input-focus);
+}
+
+.commission-settings-form .input-wrapper input {
+    display: block;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.commission-settings-form .input-wrapper input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.7;
+}
+
+/* Remove default number input arrows where desired */
+
+.commission-settings-form .input-wrapper input::-webkit-inner-spin-button,
+.commission-settings-form .input-wrapper input::-webkit-outer-spin-button {
+    opacity: 0.7;
+}
+
+.commission-settings-form .input-addon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    border-left: 1px solid var(--border-color);
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+/* Help Text */
+
+.commission-settings-form .commission-help {
+    display: block;
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Form Actions */
+
+.commission-settings-form .form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+    margin-top: 30px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border-color);
+}
+
+.commission-settings-form .btn-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 9px;
+    background: var(--primary-color);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.commission-settings-form .btn-submit:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 15px rgba(79, 70, 229, 0.2);
+}
+
+.commission-settings-form .btn-submit:active {
+    transform: translateY(0);
+}
+
+.commission-settings-form .btn-submit:focus-visible {
+    outline: 2px solid #818cf8;
+    outline-offset: 3px;
+}
+
+/* Mobile */
+
+@media (max-width: 576px) {
+
+    .commission-settings-card {
+        padding: 18px 15px;
+    }
+
+    .commission-settings-header {
+        align-items: flex-start;
+        gap: 11px;
+        margin-bottom: 25px;
+    }
+
+    .commission-settings-header .header-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        font-size: 16px;
+    }
+
+    .commission-settings-header .header-text h2 {
+        font-size: 17px;
+    }
+
+    .commission-settings-header .header-text p {
+        font-size: 12px;
+    }
+
+    .commission-settings-form .form-group {
+        margin-bottom: 22px;
+    }
+
+    .commission-settings-form .input-wrapper input {
+        min-height: 45px;
+        padding: 11px 12px;
+        font-size: 13px;
+    }
+
+    .commission-settings-form .input-addon {
+        width: 42px;
+    }
+
+    .commission-settings-form .form-actions {
+        margin-top: 25px;
+        padding-top: 18px;
+    }
+
+    .commission-settings-form .btn-submit {
+        width: 100%;
+        min-height: 44px;
+    }
+}
+
+/* ========================================
+   Payment Gateway Settings
+======================================== */
+
+.gateway-settings {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.gateway-settings-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.gateway-settings-header .header-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border: 1px solid rgba(79, 70, 229, 0.3);
+    border-radius: 12px;
+    background: rgba(79, 70, 229, 0.15);
+    color: #818cf8;
+    font-size: 18px;
+}
+
+.gateway-settings-header .header-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.gateway-settings-header .header-text h2 {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.gateway-settings-header .header-text p {
+    margin: 5px 0 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.gateway-settings-header > .btn-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    min-height: 42px;
+    padding: 0 16px;
+    white-space: nowrap;
+}
+
+/* Grid */
+
+.gateway-settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 0;
+}
+
+/* Gateway Card */
+
+.gateway-settings .gateway-card {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 24px;
+    box-sizing: border-box;
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+}
+
+.gateway-settings .gateway-card:hover {
+    transform: none;
+}
+
+.gateway-settings .gateway-card.active-border {
+    border-color: rgba(16, 185, 129, 0.4);
+}
+
+.gateway-settings .gateway-card.inactive-border {
+    border-color: var(--border-color);
+}
+
+/* Status */
+
+.gateway-settings .card-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    min-height: 27px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.gateway-settings .status-active {
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    background: rgba(16, 185, 129, 0.1);
+    color: #34d399;
+}
+
+.gateway-settings .status-inactive {
+    border: 1px solid rgba(156, 163, 175, 0.25);
+    background: rgba(156, 163, 175, 0.08);
+    color: var(--text-muted);
+}
+
+.gateway-settings .gateway-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Gateway Heading */
+
+.gateway-settings .gateway-card-main {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    margin: 8px 0 22px;
+    padding-right: 75px;
+}
+
+.gateway-settings .gateway-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(79, 70, 229, 0.25);
+    border-radius: 13px;
+    background: rgba(79, 70, 229, 0.12);
+    color: #818cf8;
+    font-size: 19px;
+}
+
+.gateway-settings .gateway-heading {
+    min-width: 0;
+}
+
+.gateway-settings .gateway-heading h3 {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 16px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.gateway-settings .gateway-subtitle {
+    display: block;
+    margin-top: 5px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+/* Details */
+
+.gateway-settings .gateway-card-details {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.gateway-settings .gateway-card-details .detail-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.gateway-settings .gateway-card-details .detail-item:last-child {
+    border-bottom: none;
+}
+
+.gateway-settings .gateway-card-details .detail-item > span {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.gateway-settings .gateway-card-details .detail-item > strong {
+    min-width: 0;
+    max-width: 72%;
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 500;
+    text-align: right;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.gateway-settings .gateway-endpoint {
+    overflow-wrap: anywhere;
+}
+
+/* Actions */
+
+.gateway-settings .gateway-card-actions {
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.gateway-settings .gateway-card-actions form {
+    display: flex;
+    margin: 0;
+}
+
+.gateway-settings .gateway-card-actions .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 13px;
+    border-radius: 8px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.gateway-settings .gateway-card-actions .edit-btn {
+    border: 1px solid rgba(79, 70, 229, 0.3);
+    background: rgba(79, 70, 229, 0.1);
+    color: #a5b4fc;
+}
+
+.gateway-settings .gateway-card-actions .edit-btn:hover {
+    background: rgba(79, 70, 229, 0.2);
+}
+
+.gateway-settings .gateway-card-actions .delete-btn {
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    background: rgba(239, 68, 68, 0.08);
+    color: #f87171;
+}
+
+.gateway-settings .gateway-card-actions .delete-btn:hover {
+    background: rgba(239, 68, 68, 0.16);
+}
+
+/* Edit Mode */
+
+.gateway-settings .gateway-edit-form {
+    width: 100%;
+    min-width: 0;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-color);
+}
+
+.gateway-settings .gateway-edit-placeholder {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 15px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.gateway-settings .gateway-edit-placeholder i {
+    margin-top: 3px;
+    color: #818cf8;
+}
+
+.gateway-settings .gateway-cancel-btn {
+    min-height: 36px;
+    padding: 0 13px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-main);
+    cursor: pointer;
+}
+
+/* Empty State */
+
+.gateway-settings .gateway-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    padding: 40px 22px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.gateway-settings .gateway-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 17px;
+    border: 1px solid rgba(79, 70, 229, 0.25);
+    border-radius: 16px;
+    background: rgba(79, 70, 229, 0.12);
+    color: #818cf8;
+    font-size: 23px;
+}
+
+.gateway-settings .gateway-empty-state h3 {
+    margin: 0 0 8px;
+    color: var(--text-main);
+    font-size: 17px;
+}
+
+.gateway-settings .gateway-empty-state p {
+    max-width: 380px;
+    margin: 0 0 20px;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+    .gateway-settings-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 576px) {
+    .gateway-settings-header {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .gateway-settings-header .header-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+
+    .gateway-settings-header .header-text {
+        flex: 1;
+    }
+
+    .gateway-settings-header .header-text h2 {
+        font-size: 17px;
+    }
+
+    .gateway-settings-header .header-text p {
+        font-size: 12px;
+    }
+
+    .gateway-settings-header > .btn-submit {
+        width: 100%;
+        margin-top: 4px;
+    }
+
+    .gateway-settings-grid {
+        gap: 14px;
+    }
+
+    .gateway-settings .gateway-card {
+        padding: 17px;
+    }
+
+    .gateway-settings .card-status-badge {
+        top: 14px;
+        right: 14px;
+    }
+
+    .gateway-settings .gateway-card-main {
+        gap: 11px;
+        padding-right: 0;
+        padding-top: 28px;
+        margin-bottom: 18px;
+    }
+
+    .gateway-settings .gateway-avatar {
+        width: 42px;
+        height: 42px;
+        font-size: 17px;
+    }
+
+    .gateway-settings .gateway-heading h3 {
+        font-size: 15px;
+    }
+
+    .gateway-settings .gateway-card-details .detail-item {
+        gap: 10px;
+    }
+
+    .gateway-settings .gateway-card-details .detail-item > strong {
+        max-width: 65%;
+    }
+
+    .gateway-settings .gateway-card-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .gateway-settings .gateway-card-actions form,
+    .gateway-settings .gateway-card-actions .action-btn {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .gateway-settings .gateway-card-actions .action-btn {
+        padding: 0 8px;
+        font-size: 11px;
+    }
+
+    .gateway-settings .gateway-empty-state {
+        padding: 30px 17px;
+    }
+}
