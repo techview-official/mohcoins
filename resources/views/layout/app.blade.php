@@ -41,7 +41,7 @@ body {
 
                
 .main-content {
-background-color: #fff;
+background-color: red;
 
 }
 
