@@ -207,7 +207,133 @@
         .content {
             padding: 30px;
         }
-        
+        .admin-dropdown {
+    position: relative;
+}
+
+.admin-profile-wrapper {
+    font-family: Tahoma, sans-serif;
+    text-align: left;
+}
+
+.admin-profile-wrapper .dropdown-arrow {
+    margin-left: 12px;
+}
+
+.admin-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 1000;
+
+    width: 235px;
+    padding: 8px;
+
+    background-color: #171a21;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+
+    animation: dropdownFade 0.18s ease;
+}
+
+.admin-dropdown-menu[hidden] {
+    display: none;
+}
+
+.dropdown-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px;
+
+    color: #ffffff;
+}
+
+.dropdown-header > i {
+    font-size: 25px;
+    color: #45f3ff;
+}
+
+.dropdown-header div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.dropdown-header strong {
+    font-size: 13px;
+}
+
+.dropdown-header small {
+    font-size: 11px;
+    color: #85929e;
+}
+
+.dropdown-divider {
+    height: 1px;
+    margin: 5px 0;
+
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    padding: 12px;
+
+    border: none;
+    border-radius: 7px;
+
+    background: transparent;
+    color: #c5cbd3;
+
+    font-family: Tahoma, sans-serif;
+    font-size: 12px;
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.dropdown-item i {
+    width: 18px;
+
+    font-size: 14px;
+    text-align: center;
+}
+
+.dropdown-item:hover {
+    background-color: #252e3c;
+    color: #45f3ff;
+}
+
+.dropdown-item.logout-item:hover {
+    background-color: rgba(231, 76, 60, 0.12);
+    color: #ff6b6b;
+}
+
+@keyframes dropdownFade {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+      }
+
+
     </style>
     @stack('style')
 </head>
@@ -255,15 +381,56 @@
                     </a>
                 </div>
 
-                <div class="admin-profile-wrapper">
-                    <div class="admin-avatar-box">
-                        <i class="fas fa-user-circle"></i>
-                    </div>
-                    <div class="admin-meta-info">
-                        <span class="admin-username">Super Admin</span>
-                        <span class="admin-role">Administrator</span>
-                    </div>
-                    <i class="fas fa-chevron-down"></i>
+                <div class="admin-dropdown"><button type="button"
+        class="admin-profile-wrapper"
+        id="adminDropdownBtn"
+        aria-expanded="false"
+        aria-controls="adminDropdownMenu">
+
+    <div class="admin-avatar-box">
+        <i class="fas fa-user-circle"></i>
+    </div>
+
+    <div class="admin-meta-info">
+        <span class="admin-username">Super Admin</span>
+        <span class="admin-role">Administrator</span>
+    </div>
+
+    <i class="fas fa-chevron-down dropdown-arrow"
+       id="adminDropdownArrow"></i>
+</button>
+
+<div class="admin-dropdown-menu" id="adminDropdownMenu" hidden>
+
+    <div class="dropdown-header">
+        <i class="fas fa-user-shield"></i>
+        <div>
+            <strong>Super Admin</strong>
+            <small>Administrator</small>
+        </div>
+    </div>
+
+    <div class="dropdown-divider"></div>
+
+    <button type="button" class="dropdown-item">
+        <i class="fas fa-user"></i>
+        <span>My Profile</span>
+    </button>
+
+    <button type="button" class="dropdown-item">
+        <i class="fas fa-cog"></i>
+        <span>Account Settings</span>
+    </button>
+
+    <div class="dropdown-divider"></div>
+
+    <button type="button" class="dropdown-item logout-item">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+    </button>
+
+</div>
+
                 </div>
             </div>
         </div>
@@ -277,5 +444,58 @@
 
     {{-- @stack('admin_scripts') --}}
     @stack('script')
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const button = document.getElementById('adminDropdownBtn');
+        const menu = document.getElementById('adminDropdownMenu');
+        const arrow = document.getElementById('adminDropdownArrow');
+
+        if (!button || !menu || !arrow) {
+            return;
+        }
+
+        function closeMenu() {
+            menu.hidden = true;
+
+            button.setAttribute('aria-expanded', 'false');
+
+            arrow.style.transform = 'rotate(0deg)';
+        }
+
+        button.addEventListener('click', function (event) {
+            event.stopPropagation();
+
+            const isOpen = !menu.hidden;
+
+            menu.hidden = isOpen;
+
+            button.setAttribute('aria-expanded', String(!isOpen));
+
+            arrow.style.transform = isOpen
+                ? 'rotate(0deg)'
+                : 'rotate(180deg)';
+        });
+
+        menu.addEventListener('click', function (event) {
+            event.stopPropagation();
+        });
+
+        document.addEventListener('click', function () {
+            closeMenu();
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeMenu();
+
+                button.focus();
+            }
+        });
+    });
+</script>
+
+
+
 </body>
 </html>
