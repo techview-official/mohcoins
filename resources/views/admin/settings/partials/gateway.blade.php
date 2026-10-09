@@ -121,27 +121,24 @@
                         </button>
 
 
-                        @if($gateway)
+                        {{-- Delete Gateway --}}
+                        <form
+                            action="{{ route('admin.settings.gateways.delete', 'nowpayments') }}"
+                            method="POST"
+                            class="delete-ajax-form"
+                        >
+                            @csrf
+                            @method('DELETE')
 
-                            <form
-                                action="{{ route('admin.settings.gateways.delete', 'nowpayments') }}"
-                                method="POST"
-                                class="delete-ajax-form"
+                            <button
+                                type="submit"
+                                class="action-btn delete-btn"
                             >
-                                @csrf
-                                @method('DELETE')
+                                <i class="fas fa-trash"></i>
+                                Delete
+                            </button>
 
-                                <button
-                                    type="submit"
-                                    class="action-btn delete-btn"
-                                >
-                                    <i class="fas fa-trash"></i>
-                                    Delete
-                                </button>
-
-                            </form>
-
-                        @endif
+                        </form>
 
                     </div>
 
