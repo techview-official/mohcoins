@@ -40,11 +40,6 @@ body {
 }              
 
                
-.main-content {
-background-color: red;
-
-}
-
 
     </style>
 

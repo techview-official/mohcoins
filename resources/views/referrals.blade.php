@@ -341,8 +341,16 @@
 </div>
 
 
-<script>
+<script>      
 (function () {
+
+
+    console.log('Telegram:', window.Telegram);
+console.log('WebApp:', window.Telegram?.WebApp);
+console.log('initData:', window.Telegram?.WebApp?.initData);
+console.log('initDataUnsafe:', window.Telegram?.WebApp?.initDataUnsafe);
+
+    
     const input = document.getElementById('refLink');
 
     if (!input) {
