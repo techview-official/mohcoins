@@ -2509,9 +2509,8 @@ input[type="number"] {
 .commission-settings-card {
     width: 100%;
     max-width: 100%;
-    min-width: 0;
-    padding: 28px;
     box-sizing: border-box;
+    padding: 28px;
 }
 
 /* Header */
@@ -2520,7 +2519,7 @@ input[type="number"] {
     display: flex;
     align-items: center;
     gap: 15px;
-    margin: 0 0 30px;
+    margin-bottom: 30px;
 }
 
 .commission-settings-header .header-icon {
@@ -2528,13 +2527,13 @@ input[type="number"] {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 48px;
-    height: 48px;
+    width: 46px;
+    height: 46px;
     border: 1px solid rgba(79, 70, 229, 0.3);
-    border-radius: 13px;
+    border-radius: 12px;
     background: rgba(79, 70, 229, 0.15);
     color: #818cf8;
-    font-size: 19px;
+    font-size: 18px;
 }
 
 .commission-settings-header .header-text {
@@ -2547,8 +2546,6 @@ input[type="number"] {
     color: var(--text-main);
     font-size: 20px;
     font-weight: 700;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
 }
 
 .commission-settings-header .header-text p {
@@ -2578,30 +2575,27 @@ input[type="number"] {
     gap: 9px;
     margin-bottom: 10px;
     color: var(--text-main);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
-    line-height: 1.5;
 }
 
 .commission-settings-form .label-icon {
     color: #818cf8;
-    font-size: 14px;
+    font-size: 15px;
 }
 
 /* Input Wrapper */
 
 .commission-settings-form .input-wrapper {
     display: flex;
-    align-items: stretch;
+    align-items: center;
     width: 100%;
     min-width: 0;
     overflow: hidden;
     border: 1px solid var(--border-color);
     border-radius: 10px;
     background: var(--input-bg);
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .commission-settings-form .input-wrapper:focus-within {
@@ -2609,19 +2603,23 @@ input[type="number"] {
     box-shadow: 0 0 0 3px var(--input-focus);
 }
 
+/* Input Text */
+
 .commission-settings-form .input-wrapper input {
     display: block;
     flex: 1;
     width: 100%;
     min-width: 0;
-    min-height: 48px;
-    padding: 12px 14px;
+    height: 48px;
+    padding: 0 14px;
     border: none;
     outline: none;
     background: transparent;
     color: var(--text-main);
     font-family: inherit;
-    font-size: 14px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: normal;
     box-sizing: border-box;
 }
 
@@ -2630,23 +2628,21 @@ input[type="number"] {
     opacity: 0.7;
 }
 
-/* Remove default number input arrows where desired */
-
-.commission-settings-form .input-wrapper input::-webkit-inner-spin-button,
-.commission-settings-form .input-wrapper input::-webkit-outer-spin-button {
-    opacity: 0.7;
-}
+/* Percentage Symbol */
 
 .commission-settings-form .input-addon {
     display: flex;
     align-items: center;
     justify-content: center;
+    align-self: stretch;
     flex-shrink: 0;
     width: 48px;
+    min-height: 48px;
     border-left: 1px solid var(--border-color);
     background: rgba(255, 255, 255, 0.025);
     color: var(--text-muted);
-    font-size: 14px;
+    font-size: 16px;
+    line-height: 1;
 }
 
 /* Help Text */
@@ -2655,12 +2651,11 @@ input[type="number"] {
     display: block;
     margin-top: 8px;
     color: var(--text-muted);
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.6;
-    overflow-wrap: anywhere;
 }
 
-/* Form Actions */
+/* Actions */
 
 .commission-settings-form .form-actions {
     display: flex;
@@ -2687,10 +2682,7 @@ input[type="number"] {
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition:
-        background 0.2s ease,
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
+    transition: 0.2s ease;
 }
 
 .commission-settings-form .btn-submit:hover {
@@ -2701,11 +2693,6 @@ input[type="number"] {
 
 .commission-settings-form .btn-submit:active {
     transform: translateY(0);
-}
-
-.commission-settings-form .btn-submit:focus-visible {
-    outline: 2px solid #818cf8;
-    outline-offset: 3px;
 }
 
 /* Mobile */
@@ -2725,12 +2712,12 @@ input[type="number"] {
     .commission-settings-header .header-icon {
         width: 40px;
         height: 40px;
-        border-radius: 11px;
         font-size: 16px;
     }
 
     .commission-settings-header .header-text h2 {
-        font-size: 17px;
+        font-size: 18px;
+        line-height: 1.4;
     }
 
     .commission-settings-header .header-text p {
@@ -2742,13 +2729,15 @@ input[type="number"] {
     }
 
     .commission-settings-form .input-wrapper input {
-        min-height: 45px;
-        padding: 11px 12px;
-        font-size: 13px;
+        height: 46px;
+        padding: 0 12px;
+        font-size: 15px;
     }
 
     .commission-settings-form .input-addon {
-        width: 42px;
+        width: 44px;
+        min-height: 46px;
+        font-size: 16px;
     }
 
     .commission-settings-form .form-actions {
@@ -2761,6 +2750,9 @@ input[type="number"] {
         min-height: 44px;
     }
 }
+
+
+
 
 /* ========================================
    Payment Gateway Settings
