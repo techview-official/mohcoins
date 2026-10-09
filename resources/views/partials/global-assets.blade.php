@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="{{ asset('css/menu.css') }}"> 
 <link rel="stylesheet" href="{{ asset('css/popup-style.css') }}">
 
-
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <!-- <link rel="stylesheet" href=" {{ asset('css/task_list.css') }}">
 <link rel="stylesheet" href=" {{ asset('css/withdrawal.css') }}">
