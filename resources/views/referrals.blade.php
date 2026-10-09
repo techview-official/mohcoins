@@ -343,20 +343,6 @@
 
 <script>      
 (function () {
-
-
-    console.log('Telegram:', window.Telegram);
-console.log('WebApp:', window.Telegram?.WebApp);
-console.log('initData:', window.Telegram?.WebApp?.initData);
-console.log('initDataUnsafe:', window.Telegram?.WebApp?.initDataUnsafe);
-
-alert(
-    'Telegram: ' + typeof window.Telegram +
-    '\nWebApp: ' + typeof window.Telegram?.WebApp +
-    '\ninitData: ' + (window.Telegram?.WebApp?.initData ? 'Exists' : 'Empty')
-);
-
-    
     const input = document.getElementById('refLink');
 
     if (!input) {

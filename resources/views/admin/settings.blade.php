@@ -3,9 +3,9 @@
 @section('title', 'Setting')
 
 @push('style')
-<link rel="stylesheet" href="{{ asset('css/admin/setting.css') }}">
+
 <link rel="stylesheet" href="{{ asset('css/admin/settings/settings-style.css') }}">
-{{-- <link rel="stylesheet" href="{{ asset('css/admin/settings/offerwall-style.css') }}"> --}}
+
 @endpush
 
 @section('content')

@@ -1337,3 +1337,235 @@ input::-webkit-inner-spin-button {
     flex: 0 0 auto;
     font-size: 0.9rem;
 }
+
+
+
+/* =========================================
+   Telegram Bot Settings
+   Scoped styles: Telegram form only
+========================================= */
+
+.telegram-settings {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Card */
+.telegram-settings .telegram-settings-card {
+    width: 100%;
+    max-width: 920px;
+    padding: 28px;
+    margin: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+/* Header */
+.telegram-settings .telegram-settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.telegram-settings .header-text {
+    min-width: 0;
+}
+
+.telegram-settings .header-text h2 {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.telegram-settings .header-text p {
+    margin: 6px 0 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Status badge */
+.telegram-settings .status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.telegram-settings .status-active {
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.10);
+    border-color: rgba(16, 185, 129, 0.25);
+}
+
+.telegram-settings .status-inactive {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.10);
+    border-color: rgba(239, 68, 68, 0.25);
+}
+
+.telegram-settings .telegram-status-dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Form width and spacing */
+.telegram-settings .telegram-settings-form {
+    width: 100%;
+    max-width: 760px;
+    gap: 22px;
+}
+
+.telegram-settings .telegram-settings-form .form-group {
+    width: 100%;
+    margin: 0;
+}
+
+.telegram-settings .telegram-settings-form .form-group > label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Inputs */
+.telegram-settings .telegram-settings-form .input-wrapper {
+    width: 100%;
+}
+
+.telegram-settings .telegram-settings-form .input-wrapper input {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text-main);
+    font-size: 13px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.telegram-settings .telegram-settings-form .input-wrapper input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px var(--input-focus);
+    outline: none;
+}
+
+.telegram-settings .telegram-settings-form .input-wrapper input::placeholder {
+    color: #778196;
+}
+
+/* Hints */
+.telegram-settings .telegram-settings-form .form-hint {
+    display: block;
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.telegram-settings .telegram-settings-form .form-hint i {
+    margin-right: 4px;
+}
+
+.telegram-settings .telegram-settings-form .form-hint a {
+    color: #818cf8;
+    text-decoration: none;
+}
+
+.telegram-settings .telegram-settings-form .form-hint a:hover {
+    color: #a5b4fc;
+    text-decoration: underline;
+}
+
+/* Active bot */
+.telegram-settings .telegram-toggle-group {
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.telegram-settings .telegram-toggle-group .checkbox-container {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.telegram-settings .telegram-toggle-group input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--primary-color);
+    cursor: pointer;
+}
+
+/* Buttons */
+.telegram-settings .telegram-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.telegram-settings .telegram-form-actions .btn-submit,
+.telegram-settings .telegram-form-actions .btn-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.telegram-settings .telegram-form-actions .btn-submit {
+    background: var(--primary-color);
+    border: 1px solid var(--primary-color);
+    color: #ffffff;
+}
+
+.telegram-settings .telegram-form-actions .btn-submit:hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+
+.telegram-settings .telegram-form-actions .btn-delete {
+    background: transparent;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #f87171;
+}
+
+.telegram-settings .telegram-form-actions .btn-delete:hover {
+    background: rgba(239, 68, 68, 0.10);
+    border-color: #ef4444;
+}
