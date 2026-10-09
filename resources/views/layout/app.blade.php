@@ -37,8 +37,17 @@ body {
     background-size: cover;
     background-position: center;
     transition: background-image 0.5s ease, color 0.3s ease; /* انیمیشن نرم هنگام تغییر بک‌گراند بازی */
+}              
+
+               
+.main-content {
+background-color: #fff;
+
 }
+
+
     </style>
+
 </head>
 <body>
 
