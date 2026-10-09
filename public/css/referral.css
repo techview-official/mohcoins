@@ -733,3 +733,18 @@
         transition: none;
     }
 }
+/* =========================
+   Referral Page Background
+========================= */
+
+html,
+body {
+    background: #f8fafc !important;
+}
+
+.referrals-page {
+    background: #f8fafc;
+    color: #0f172a;
+    min-height: 100vh;
+    color-scheme: light;
+}

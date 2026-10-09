@@ -342,86 +342,80 @@
 
 
 <script>
-function copyLink() {
-    const copyText = document.getElementById('refLink');
-
-    if (!copyText || !copyText.value) {
-        return;
-    }
-
-    navigator.clipboard.writeText(copyText.value)
-        .then(function () {
-            alert('Referral link copied!');
-        })
-        .catch(function () {
-            copyText.select();
-            copyText.setSelectionRange(0, 99999);
-
-            document.execCommand('copy');
-
-            alert('Referral link copied!');
-        });
-}
-
-
-function getReferralLink() {
+(function () {
     const input = document.getElementById('refLink');
 
     if (!input) {
-        return '';
+        return;
     }
 
     const code = input.dataset.referralCode;
 
     if (!code) {
-        return '';
-    }
-
-    const isTelegram =
-        window.Telegram &&
-        window.Telegram.WebApp;
-
-    if (isTelegram) {
-        return `https://t.me/MOHCoins_bot?startapp=${encodeURIComponent(code)}`;
-    }
-
-    return `{{ url('/register') }}?ref=${encodeURIComponent(code)}`;
-}
-
-function setReferralLink() {
-    const input = document.getElementById('refLink');
-
-    if (!input) {
         return;
     }
 
-    input.value = getReferralLink();
-}
+    function getReferralLink() {
+        const webApp = window.Telegram?.WebApp;
 
-function copyLink() {
-    const copyText = document.getElementById('refLink');
+        // Telegram Mini App
+        if (webApp && webApp.initData) {
+            return `https://t.me/MOHCoins_bot?startapp=${encodeURIComponent(code)}`;
+        }
 
-    if (!copyText || !copyText.value) {
-        return;
+        // Normal browser
+        return @json(url('/register')) + '?ref=' + encodeURIComponent(code);
     }
 
-    navigator.clipboard.writeText(copyText.value)
-        .then(function () {
+    function setReferralLink() {
+        input.value = getReferralLink();
+    }
+
+    window.copyLink = async function () {
+        const link = input.value;
+
+        if (!link) {
+            return;
+        }
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(link);
+            } else {
+                input.focus();
+                input.select();
+                input.setSelectionRange(0, input.value.length);
+
+                if (!document.execCommand('copy')) {
+                    throw new Error('Copy failed');
+                }
+            }
+
             alert('Referral link copied!');
-        })
-        .catch(function () {
-            copyText.select();
-            copyText.setSelectionRange(0, 99999);
+        } catch (error) {
+            input.focus();
+            input.select();
 
-            document.execCommand('copy');
+            alert('Unable to copy automatically. Please copy the selected link.');
+        }
+    };
 
-            alert('Referral link copied!');
-        });
-}
+    // Set the initial link.
+    setReferralLink();
 
-setReferralLink();
+    // Update the link if Telegram becomes available shortly afterward.
+    let attempts = 0;
+
+    const telegramCheck = setInterval(function () {
+        attempts++;
+
+        if (window.Telegram?.WebApp?.initData || attempts >= 20) {
+            setReferralLink();
+            clearInterval(telegramCheck);
+        }
+    }, 250);
+})();
 </script>
-
 
 @include('partials.notification-popup')
 
