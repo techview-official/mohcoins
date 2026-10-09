@@ -285,7 +285,7 @@
                 <button
                     type="button"
                     class="btn-cancel"
-                    id="btn-cancel-offerwall-form"
+                    id="btn-cancel-form"
                 >
                     <i class="fas fa-times"></i>
                     Cancel
