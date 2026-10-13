@@ -424,10 +424,14 @@
 
     <div class="dropdown-divider"></div>
 
-    <button type="button" class="dropdown-item logout-item">
+    <form action="{{ route('logout') }}" method="POST" id="adminLogoutForm">
+    @csrf
+
+    <button type="submit" class="dropdown-item logout-item">
         <i class="fas fa-sign-out-alt"></i>
         <span>Logout</span>
     </button>
+    </form>
 
 </div>
 
