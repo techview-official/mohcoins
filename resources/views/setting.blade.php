@@ -511,7 +511,7 @@
                             </div>
 
                             <p>
-                                Permanently delete your {{ $appname }} account
+                                Permanently delete your MOHCoins account
                                 and associated data.
                             </p>
 
