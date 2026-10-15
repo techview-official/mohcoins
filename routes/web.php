@@ -8,7 +8,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
-
+use App\Http\Controllers\Admin\AdminProfileController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\pageController;
 use App\Http\Controllers\TaskController;
@@ -83,6 +83,7 @@ Route::prefix('admin')
         Route::get('/dashboard', [AdminController::class, 'dashboard'])
             ->name('dashboard');
 
+
         Route::get('/users', [AdminController::class, 'users'])
             ->name('users');
 
@@ -121,6 +122,22 @@ Route::prefix('admin')
         // Notifications
         Route::get('/notifications', [AdminController::class, 'notifications'])
             ->name('notifications');
+
+
+        // Admin Profile
+        Route::get('/profile', [AdminProfileController::class, 'edit'])
+            ->name('profile');
+
+        Route::put('/profile', [AdminProfileController::class, 'updateProfile'])
+            ->name('profile.update');
+
+        Route::put('/profile/email', [AdminProfileController::class, 'updateEmail'])
+             ->name('profile.email.update');
+
+        Route::put('/profile/password', [AdminProfileController::class, 'updatePassword'])
+             ->name('profile.password.update');
+
+
 
 
         /*
