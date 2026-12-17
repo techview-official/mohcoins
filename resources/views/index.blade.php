@@ -58,31 +58,84 @@
         </div>
 
         <div class="invite">
-            <div class="referral-box">
-                <label class="referral-label">Your referral link</label>
-                <div class="input-group">
-                    <input
-    type="text"
-    id="refLink"
-    data-referral-code="{{ $referral_code }}"
-    readonly
->
-                    <button type="button" onclick="copyLink()">
-                        <i class="fas fa-copy"></i>Copy</button>
-                    </div>
-                    <button type="button" id="telegramReferralBtn" class="telegram-invite-button">
-                        <i class="fab fa-telegram-plane"></i>
-                        <span>Invite via Telegram</span>
-                    </button>
-                    <p class="referral-hint">Share this link with friends and earn rewards when they join and complete tasks.</p>
+    <div class="referral-box">
 
-                    
-                    <a href="/referrals" class="referral-details-link">
-    View referrals
-    <i class="fas fa-arrow-right"></i>
-                    </a>
-                </div>
+        {{-- 🆕 NEW: header --}}
+        <div class="referral-header">
+            <div class="referral-title">
+                <i class="fas fa-gift"></i>
+                <span>Invite Friends &amp; Earn</span>
             </div>
+            <div class="reward-badge">
+                <i class="fas fa-coins"></i>
+                <span>+{{ number_format($referralReward ?? 0, 0) }} $</span>
+            </div>
+        </div>
+
+        {{-- ✅ EXISTING - فقط onclick حذف شد (از JS وصل می‌شود) --}}
+        <label class="referral-label">Your referral link</label>
+        <div class="input-group">
+            <input
+                type="text"
+                id="refLink"
+                data-referral-code="{{ $referral_code }}"
+                readonly
+            >
+            <button type="button" id="copyLinkBtn">
+                <i class="fas fa-copy"></i>Copy
+            </button>
+        </div>
+
+        {{-- 🆕 NEW: share options --}}
+        <div class="share-options">
+            <span class="share-label">Share via</span>
+            <div class="share-buttons">
+                <button type="button" class="share-btn share-telegram" data-share="telegram" title="Telegram">
+                    <i class="fab fa-telegram-plane"></i>
+                </button>
+                <button type="button" class="share-btn share-whatsapp" data-share="whatsapp" title="WhatsApp">
+                    <i class="fab fa-whatsapp"></i>
+                </button>
+                <button type="button" class="share-btn share-twitter" data-share="twitter" title="X / Twitter">
+                    <i class="fab fa-x-twitter"></i>
+                </button>
+                <button type="button" class="share-btn share-email" data-share="email" title="Email">
+                    <i class="fas fa-envelope"></i>
+                </button>
+                <button type="button" class="share-btn share-native" data-share="native" title="More">
+                    <i class="fas fa-share-nodes"></i>
+                </button>
+            </div>
+        </div>
+
+        {{-- 🆕 NEW: QR section --}}
+        <div class="qr-section">
+            <button type="button" id="qrToggleBtn" class="qr-toggle">
+                <i class="fas fa-qrcode"></i>
+                <span>Show QR Code</span>
+            </button>
+            <div id="qrContainer" class="qr-container hidden">
+                <img id="qrImage" alt="Referral QR Code">
+            </div>
+        </div>
+
+        {{-- ✅ EXISTING - بدون تغییر --}}
+        <button type="button" id="telegramReferralBtn" class="telegram-invite-button">
+            <i class="fab fa-telegram-plane"></i>
+            <span>Invite via Telegram</span>
+        </button>
+
+        <p class="referral-hint">
+            Share this link with friends and earn rewards when they join and complete tasks.
+        </p>
+
+        <a href="/referrals" class="referral-details-link">
+            View referrals
+            <i class="fas fa-arrow-right"></i>
+        </a>
+
+    </div>
+        </div>
         </div>
 
 <!--
