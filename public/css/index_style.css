@@ -504,7 +504,7 @@
 
 .ref-toast.error {
     background: #b91c1c;
-r    box-shadow: 0 10px 30px rgba(185, 28, 28, 0.35);
+    box-shadow: 0 10px 30px rgba(185, 28, 28, 0.35);
 }
 
 .input-group input {
