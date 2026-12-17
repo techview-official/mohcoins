@@ -70,6 +70,10 @@
                     <button type="button" onclick="copyLink()">
                         <i class="fas fa-copy"></i>Copy</button>
                     </div>
+                    <button type="button" id="telegramReferralBtn" class="telegram-invite-button">
+                        <i class="fab fa-telegram-plane"></i>
+                        <span>Invite via Telegram</span>
+                    </button>
                     <p class="referral-hint">Share this link with friends and earn rewards when they join and complete tasks.</p>
 
                     
@@ -180,7 +184,18 @@ function copyLink() {
 
 setReferralLink();
 
+document.getElementById('telegramReferralBtn').addEventListener('click', async function () {
+    const telegramLink = `https://t.me/MOHCoins_bot?startapp=${encodeURIComponent(code)}`;
 
+    try {
+        await navigator.clipboard.writeText(telegramLink);
+
+        // از سیستم اعلان فعلی صفحه استفاده کن
+        showNotification('Telegram referral link copied!');
+    } catch (error) {
+        console.error('Copy failed:', error);
+    }
+});
 
 
   </script>

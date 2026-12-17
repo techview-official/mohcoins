@@ -8,19 +8,20 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
-use App\Http\Controllers\Admin\AdminProfileController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\pageController;
-use App\Http\Controllers\TaskController;
-use App\Http\Controllers\UserSettingsController;
-use App\Http\Controllers\TelegramController;
-use App\Http\Controllers\GlobalTaskController;
-use App\Http\Controllers\WithdrawalController;
-use App\Http\Controllers\AdminWithdrawalController;
 
+use App\Http\Controllers\Admin\AdminProfileController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdminTaskController;
 use App\Http\Controllers\Admin\SettingController;
+
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\pageController;
+use App\Http\Controllers\TaskController;
+use App\Http\Controllers\GlobalTaskController;
+use App\Http\Controllers\UserSettingsController;
+use App\Http\Controllers\TelegramController;
+use App\Http\Controllers\WithdrawalController;
+use App\Http\Controllers\AdminWithdrawalController;
 
 use App\Http\Controllers\Api\PostbackController;
 use App\Http\Controllers\Api\GameProductController;
@@ -49,19 +50,20 @@ Route::middleware('guest')->group(function () {
 
     // Password Reset
     Route::get('/forgot-password', function () {
-        return view('auth.forgot-password');
+        return view('Auth.forgot-password');
     })->name('password.request');
 
     Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
         ->name('password.email');
 
     Route::get('/reset-password/{token}', function (string $token) {
-        return view('auth.reset-password', ['token' => $token]);
+        return view('Auth.reset-password', ['token' => $token]);
     })->name('password.reset');
 
     Route::post('/reset-password', [NewPasswordController::class, 'store'])
         ->name('password.update');
 });
+
 
 // Secure Logout
 Route::post('/logout', [LoginController::class, 'logout'])
@@ -83,7 +85,7 @@ Route::prefix('admin')
         Route::get('/dashboard', [AdminController::class, 'dashboard'])
             ->name('dashboard');
 
-
+        // Users
         Route::get('/users', [AdminController::class, 'users'])
             ->name('users');
 
@@ -123,7 +125,6 @@ Route::prefix('admin')
         Route::get('/notifications', [AdminController::class, 'notifications'])
             ->name('notifications');
 
-
         // Admin Profile
         Route::get('/profile', [AdminProfileController::class, 'edit'])
             ->name('profile');
@@ -132,12 +133,10 @@ Route::prefix('admin')
             ->name('profile.update');
 
         Route::put('/profile/email', [AdminProfileController::class, 'updateEmail'])
-             ->name('profile.email.update');
+            ->name('profile.email.update');
 
         Route::put('/profile/password', [AdminProfileController::class, 'updatePassword'])
-             ->name('profile.password.update');
-
-
+            ->name('profile.password.update');
 
 
         /*
@@ -195,6 +194,7 @@ Route::prefix('admin')
 
 Route::middleware(['auth', 'check.status'])->group(function () {
 
+    // Main Pages
     Route::get('/', [pageController::class, 'index'])
         ->name('home');
 
@@ -227,7 +227,12 @@ Route::middleware(['auth', 'check.status'])->group(function () {
         ->name('about');
 
 
-    // Tasks
+    /*
+    |--------------------------------------------------------------------------
+    | User Tasks
+    |--------------------------------------------------------------------------
+    */
+
     Route::get('/tasks', [TaskController::class, 'index'])
         ->name('task.list');
 
@@ -249,7 +254,12 @@ Route::middleware(['auth', 'check.status'])->group(function () {
         ->name('tasks.offerwall.redirect');
 
 
-    // Withdrawals
+    /*
+    |--------------------------------------------------------------------------
+    | Withdrawals
+    |--------------------------------------------------------------------------
+    */
+
     Route::post('/withdraw/store', [WithdrawalController::class, 'store'])
         ->middleware('throttle:2,1')
         ->name('withdraw.store');
@@ -271,7 +281,7 @@ Route::middleware(['auth', 'check.status'])->group(function () {
 Route::middleware('auth')->group(function () {
 
     Route::get('/email/verify', function () {
-        return view('auth.verify-email');
+        return view('Auth.verify-email');
     })->name('verification.notice');
 
     Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {

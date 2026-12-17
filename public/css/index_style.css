@@ -547,3 +547,47 @@
         padding: 11px 13px;
     }
 }
+
+
+/* =========================
+   Telegram Invite Button
+========================= */
+
+.telegram-invite-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: 100%;
+    min-height: 42px;
+    margin-top: 12px;
+    padding: 10px 15px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: #229ED9;
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.telegram-invite-button:hover {
+    background: #168ac2;
+    transform: translateY(-1px);
+    box-shadow: 0 5px 12px rgba(34, 158, 217, 0.2);
+}
+
+.telegram-invite-button:active {
+    transform: scale(0.98);
+}
+
+.telegram-invite-button i {
+    font-size: 16px;
+}
