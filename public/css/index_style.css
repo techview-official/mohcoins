@@ -295,10 +295,12 @@
 
 .input-group:focus-within {
     border-color: #2764e7;
-    box-shadow: 0 0 0 3px rgba(39, 100, 231, 0.08)/* ============================================
-   ADVANCED REFERRAL - LIGHT THEME (ADDITIVE)
-   هماهنگ با تم فعلی - بدون override کلاس‌های موجود
-   ============================================ */
+    box-shadow: 0 0 0 3px rgba(39, 100, 231, 0.08);
+    }
+    /* ============================================
+    ADVANCED REFERRAL - LIGHT THEME (ADDITIVE)
+    هماهنگ با تم فعلی - بدون override کلاس‌های موجود
+    ============================================ */
 
 /* ---- Header (NEW) ---- */
 .referral-header {
@@ -502,8 +504,7 @@
 
 .ref-toast.error {
     background: #b91c1c;
-    box-shadow: 0 10px 30px rgba(185, 28, 28, 0.35);
-};
+r    box-shadow: 0 10px 30px rgba(185, 28, 28, 0.35);
 }
 
 .input-group input {
