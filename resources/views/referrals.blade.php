@@ -16,14 +16,22 @@
     $rewardedCount = $referrals->where('status', 'rewarded')->count();
     $rejectedCount = $referrals->where('status', 'rejected')->count();
 
-    /*
-     * Rewarded referrals are considered completed/earning members.
-     * If a referral has a reward amount but another status is used,
-     * it will still appear correctly in the member list.
-     */
     $earningCount = $referrals->filter(function ($referral) {
         return (float) $referral->reward_amount > 0;
     })->count();
+
+    $noEarningCount = totalMembers - $earningCount;
+
+    $totalEarningAmount = (float) $referrals->sum('reward_amount');
+
+    if($totalMembers > 0) {
+        $earningPercent = ($earningCount / $totalMembers) * 100;
+        $noEarningPercent = ($noEarningCount / $totalMembers) * 100;
+    } else {
+        $earningPercent = 0;
+        $noEarningPercent = 0;
+    }
+        
 
     if ($totalMembers > 0) {
         $pendingPercent = ($pendingCount / $totalMembers) * 100;
@@ -80,7 +88,7 @@
             <h1>My Referrals</h1>
 
             <p>
-                Invite friends and earn rewards from their activity.
+                Build your referral group and earn USDT commission from completed tasks.
             </p>
         </div>
     </header>
@@ -116,7 +124,7 @@
         <div class="card-heading">
             <div>
                 <h2>Your Referral Link</h2>
-                <p>Share your link and grow your group.</p>
+                <p>Invite new members and earn commission from their completed tasks.</p>
             </div>
         </div>
 
@@ -148,7 +156,7 @@
         <div class="card-heading">
             <div>
                 <h2>Group Overview</h2>
-                <p>See the current status of your referrals.</p>
+                <p>Track your invited members and their activity.</p>
             </div>
         </div>
 
@@ -193,7 +201,7 @@
                 <div class="legend-item">
                     <span class="legend-left">
                         <span class="legend-dot legend-rewarded"></span>
-                        Rewarded
+                        Earning
                     </span>
 
                     <strong>{{ $rewardedCount }}</strong>
@@ -225,7 +233,7 @@
                 <p>
                     {{ $totalMembers }}
                     {{ $totalMembers === 1 ? 'member' : 'members' }}
-                    invited by you.
+                    in your referral group.
                 </p>
             </div>
         </div>
@@ -242,7 +250,7 @@
                 <h3>No referrals yet</h3>
 
                 <p>
-                    Share your referral link with friends to start building your group.
+                    Share your referral link to invite members and start earning USDT commission from their completed tasks.
                 </p>
 
             </div>
@@ -257,19 +265,19 @@
                         $sub = $referral->referred;
 
                         $statusClass = match ($referral->status) {
-                            'pending' => 'status-pending',
-                            'active' => 'status-active',
-                            'rewarded' => 'status-rewarded',
-                            'rejected' => 'status-rejected',
-                            default => 'status-default',
+                            'pending'   => 'status-pending',
+                            'active'    => 'status-active',
+                            'rewarded'  => 'status-rewarded',
+                            'rejected'  => 'status-rejected',
+                            default     => 'status-default',
                         };
 
                         $statusLabel = match ($referral->status) {
-                            'pending' => 'Pending',
-                            'active' => 'Active',
-                            'rewarded' => 'Commission Earned',
-                            'rejected' => 'Rejected',
-                            default => ucfirst($referral->status),
+                            'pending'   => 'Pending',
+                            'active'    => 'Active',
+                            'rewarded'  => 'Earned',
+                            'rejected'  => 'Rejected',
+                            default     => ucfirst($referral->status),
                         };
                     @endphp
 
@@ -319,7 +327,7 @@
                             @else
 
                                 <span class="member-no-reward">
-                                    No commission yet
+                                    No earning yet
                                 </span>
 
                             @endif
