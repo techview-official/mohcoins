@@ -20,7 +20,7 @@
         return (float) $referral->reward_amount > 0;
     })->count();
 
-    $noEarningCount = totalMembers - $earningCount;
+    $noEarningCount = $totalMembers - $earningCount;
 
     $totalEarningAmount = (float) $referrals->sum('reward_amount');
 
@@ -217,6 +217,48 @@
                     <strong>{{ $rejectedCount }}</strong>
                 </div>
 
+            </div>
+
+            {{-- Earning Donut --}}
+            <div class="earning-chart-section">
+                
+                <div class="chart-section-heading">
+                    <h3>Earning Overview</h3>
+                    <span>Referral performance</span>
+                </div>
+
+                <div class="referral-donut earning-donut" style="--donut-background: conic-gradient(#10b981 0%
+                {{ $earningPercent }}%, #cbd5e1 {{ $earningPercent }}% 100% );">
+
+                    <div class="donut-center">
+                        <strong>{{ number_format($earningPercent, 0) }}%</strong>
+                        <span>Earning</span> 
+                    </div>
+                </div>
+
+                <div class="referral-legend">
+
+                    <div class="legend-item">
+                        <span class="legend-left">
+                            <span class="legend-dot legend-earning"></span>
+                            Earning Members
+                        </span>
+                        <strong>{{ $earningCount }}</strong>
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-left">
+                            <span class="legend-dot legend-no-earning"></span>
+                            No Earnings
+                        </span>
+                        <strong>{{ $noEarningCount }}</strong>
+                    </div>
+
+                    <div class="legend-item earning-total">
+                        <span>Total Commission</span>
+                        <strong>{{ number_format($totalEarningAmount, 2) }} USDT</strong>
+                    </div>
+                </div>
             </div>
 
         </div>
