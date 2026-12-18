@@ -367,11 +367,12 @@
 
 .share-buttons {
     display: flex;
+    align-items: center;
     gap: 8px;
     flex-wrap: wrap;
 }
 
-.share-btn {
+/* .share-btn {
     width: 36px;
     height: 36px;
     padding: 0;
@@ -402,45 +403,96 @@
 .share-whatsapp { background: #25d366; }
 .share-twitter  { background: #0f172a; }
 .share-email    { background: #ea4335; }
-.share-native   { background: #6366f1; }
+.share-native   { background: #6366f1; } */
 
-/* ---- QR (NEW) ---- */
-.qr-section {
-    margin: 12px 0;
+
+.referral-box .share-buttons .share-btn {
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease; 
+}
+.referral-box .share-buttons .share-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+.referral-box .share-buttons .share-btn:active {
+    transform: scale(0.95);
+}
+.referral-box .share-telegram {
+    background: #229ED9;
+}
+.referral-box .share-whatsapp {
+    background: #25D366;
+}
+.referral-box .share-twitter {
+    background: #111827;
+}
+.referral-box .share-email {
+    background: #EA4335;
+}
+.referral-box .share-native {
+    background: #6366F1;
 }
 
-.qr-toggle {
+/* ---- QR (NEW) ---- */
+
+.referral-box .qr-section {
+    margin: 14px 0;
+}
+
+.referral-box .qr-toggle {
+    box-sizing: border-box;
     width: 100%;
+    min-height: 42px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 10px;
+    padding: 10px 14px;
+
     font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 700;
     color: #2764e7;
     background: #eff6ff;
     border: 1px dashed #93c5fd;
     border-radius: 10px;
     cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: all 0.2s ease;
 }
 
-.qr-toggle:hover {
+.referral-box .qr-toggle:hover {
     background: #dbeafe;
     border-color: #2764e7;
+    transform: translateY(-1px);
 }
 
-.qr-toggle:active {
+.referral-box .qr-toggle:active {
     transform: scale(0.99);
 }
 
-.qr-toggle i {
+.referral-box .qr-toggle i {
     font-size: 14px;
 }
 
-.qr-container {
+.referral-box .qr-container {
     display: flex;
     justify-content: center;
     margin-top: 10px;
@@ -449,18 +501,18 @@
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
-    animation: refQrSlide 0.25s ease;
 }
 
-.qr-container.hidden {
+.referral-box .qr-container.hidden {
     display: none;
 }
 
-.qr-container img {
+.referral-box .qr-container img {
     width: 200px;
     height: 200px;
     display: block;
     border-radius: 6px;
+    object-fit: contain;
 }
 
 @keyframes refQrSlide {

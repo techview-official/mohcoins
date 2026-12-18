@@ -162,22 +162,21 @@
 
 {{-- @include('partials.notification-popup') --}}
 
-    <script>
-        // اصلاح نام تابع و بهبود کپی
-        function copyLink(){
-            var copyText = document.getElementById("refLink");
-            if(copyText && copyText.value){
-                copyText.select();
-                copyText.setSelectionRange(0, 99999);
-                navigator.clipboard.writeText(copyText.value).then(() => {
-                    alert("Invitation link copied successfully!");
-                }).catch(err => {
-                    alert("Error copying the link.");
-                });
-            }
-        }
+<script>
   
-
+const copyLinkBtn = document.getElementById('copyLinkBtn');
+if(copyLinkBtn) {
+    copyLinkBtn.addEventListener('click', async function () {
+        const referralLink = getReferralLink();
+        try {
+            await navigator.clipboard.writeText(referralLink);
+            showNotification('Referral link copied!');
+        } catch (error) {
+            console.error('Copy failed:', error);
+            showNotification('Unable to copy referral link.');
+        }
+    });
+}
 
 
 function getReferralLink() {
@@ -212,27 +211,6 @@ function setReferralLink() {
     }
 
     input.value = getReferralLink();
-}
-
-function copyLink() {
-    const copyText = document.getElementById('refLink');
-
-    if (!copyText || !copyText.value) {
-        return;
-    }
-
-    navigator.clipboard.writeText(copyText.value)
-        .then(function () {
-            alert('Referral link copied!');
-        })
-        .catch(function () {
-            copyText.select();
-            copyText.setSelectionRange(0, 99999);
-
-            document.execCommand('copy');
-
-            alert('Referral link copied!');
-        });
 }
 
 setReferralLink();

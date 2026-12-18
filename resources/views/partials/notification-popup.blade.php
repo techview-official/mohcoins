@@ -89,6 +89,35 @@
                 }
             });
         });
+        
+function showNotification(message, type = 'success') {
+    const overlay = document.getElementById('notificationPopupOverlay');
+
+    if (!overlay) return;
+
+    const popup = overlay.querySelector('.notification-popup');
+    const messages = overlay.querySelector('.popup-messages');
+
+    if (!popup || !messages) return;
+
+    popup.classList.remove('popup-success', 'popup-error');
+    popup.classList.add(type === 'error' ? 'popup-error' : 'popup-success');
+
+    messages.innerHTML = '';
+
+    const paragraph = document.createElement('p');
+    paragraph.textContent = message;
+    messages.appendChild(paragraph);
+
+    overlay.style.display = '';
+    overlay.classList.remove('notification-closing');
+
+    clearTimeout(window.notificationPopupTimer);
+
+    window.notificationPopupTimer = setTimeout(function () {
+        closeNotificationPopup();
+    }, 15000);
+}
     </script>
 
 @endif
