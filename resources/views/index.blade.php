@@ -165,15 +165,22 @@
 <script>
   
 const copyLinkBtn = document.getElementById('copyLinkBtn');
-if(copyLinkBtn) {
+
+if (copyLinkBtn) {
     copyLinkBtn.addEventListener('click', async function () {
         const referralLink = getReferralLink();
+
+        if (!referralLink) {
+            showNotification('Referral link not found.', 'error');
+            return;
+        }
+
         try {
             await navigator.clipboard.writeText(referralLink);
-            showNotification('Referral link copied!');
+            showNotification('Referral link copied!', 'success');
         } catch (error) {
             console.error('Copy failed:', error);
-            showNotification('Unable to copy referral link.');
+            showNotification('Unable to copy referral link.', 'error');
         }
     });
 }
@@ -235,6 +242,89 @@ if (telegramReferralBtn) {
     });
 }
 
+document.querySelectorAll('[data-share]').forEach(button => {
+    button.addEventListener('click', async function () {
+        const link = getReferralLink();
+        const text = 'Join MOHCoins and earn rewards!';
+
+        if (!link) {
+            showNotification('Referral link not found.', 'error');
+            return;
+        }
+
+        const shareType = this.dataset.share;
+
+        const shareUrls = {
+            telegram: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`,
+            whatsapp: `https://api.whatsapp.com/send?text=${encodeURIComponent(text + ' ' + link)}`,
+            twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}`,
+            email: `mailto:?subject=${encodeURIComponent('Join MOHCoins')}&body=${encodeURIComponent(text + '\n' + link)}`
+        };
+
+        if (shareType === 'native') {
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'MOHCoins',
+                        text: text,
+                        url: link
+                    });
+                } catch (error) {
+                    if (error.name !== 'AbortError') {
+                        showNotification('Unable to share referral link.', 'error');
+                    }
+                }
+            } else {
+                try {
+                    await navigator.clipboard.writeText(link);
+                    showNotification('Referral link copied!', 'success');
+                } catch (error) {
+                    showNotification('Unable to copy referral link.', 'error');
+                }
+            }
+
+            return;
+        }
+
+        if (shareUrls[shareType]) {
+            window.open(shareUrls[shareType], '_blank', 'noopener,noreferrer');
+        }
+    });
+});
+
+const qrToggleBtn = document.getElementById('qrToggleBtn');
+const qrContainer = document.getElementById('qrContainer');
+const qrImage = document.getElementById('qrImage');
+
+if (qrToggleBtn && qrContainer && qrImage) {
+    qrToggleBtn.addEventListener('click', function () {
+        const isHidden = qrContainer.classList.contains('hidden');
+
+        if (isHidden) {
+            const referralLink = getReferralLink();
+
+            if (!referralLink) {
+                showNotification('Referral link not found.', 'error');
+                return;
+            }
+
+            if (!qrImage.src || qrImage.dataset.link !== referralLink) {
+                qrImage.dataset.link = referralLink;
+                qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(referralLink)}`;
+            }
+
+            qrImage.onerror = function () {
+                showNotification('Unable to generate QR Code.', 'error');
+            };
+
+            qrContainer.classList.remove('hidden');
+            qrToggleBtn.querySelector('span').textContent = 'Hide QR Code';
+        } else {
+            qrContainer.classList.add('hidden');
+            qrToggleBtn.querySelector('span').textContent = 'Show QR Code';
+        }
+    });
+}
   </script>
 
     @include('partials.notification-popup')

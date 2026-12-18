@@ -1,5 +1,3 @@
-@if ($errors->any() || session('success') || session('message'))
-
     @php
         $isSuccess = session()->has('success') || session()->has('message');
 
@@ -119,5 +117,3 @@ function showNotification(message, type = 'success') {
     }, 15000);
 }
     </script>
-
-@endif
