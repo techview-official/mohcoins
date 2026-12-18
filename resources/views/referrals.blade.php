@@ -202,9 +202,9 @@
                 <div class="legend-item">
                     <span class="legend-left">
                         <span class="legend-dot legend-rewarded"></span>
-                        Earning
+                        Rewarded
                     </span>
-                    <strong>{{ $earningCount }}</strong>
+                    <strong>{{ $rewardedCount }}</strong>
                 </div>
 
                 <div class="legend-item">
@@ -260,7 +260,10 @@
                 </div>
 
                 <div class="legend-item earning-total">
-                    <span>Total Commission</span>
+                    <span class="legend-left">
+                        <span class="legend-dot legend-no-earning"></span>
+                        Total Commission
+                    </span>
                     <strong>
                         {{ number_format($totalEarningAmount, 2) }} USDT
                     </strong>
@@ -328,7 +331,7 @@
                         $statusLabel = match ($referral->status) {
                             'pending'   => 'Pending',
                             'active'    => 'Active',
-                            'rewarded'  => 'Earned',
+                            'rewarded'  => 'Rewarded',
                             'rejected'  => 'Rejected',
                             default     => ucfirst($referral->status),
                         };

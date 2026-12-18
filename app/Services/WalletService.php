@@ -110,6 +110,54 @@ class WalletService
         });
     }
 
+    public function refund(
+        User $user,
+        float $amount,
+        string $description,
+        ?string $referenceType = null,
+        ?int $referenceId = null
+    ): ?Transaction {
+        $amount = round($amount, 2);
+        if($amount <= 0) {
+            throw new WalletException('Invalid refund amount.');
+        }
+        
+        return DB::transaction(function () use (
+            $user,
+            $amount,
+            $description,
+            $referenceType,
+            $referenceId,
+        ) {
+            $wallet = $user->wallet()
+                ->lockForUpdate()
+                ->first();
+
+            if (!$wallet) {
+                throw new WalletException('Wallet not found.');
+            }
+            $wallet->balance += $amount;
+            $wallet->save();
+
+            $transaction = Transaction::create([
+                'user_id'       => $user->id,
+                'amount'        => $amount,
+                'type'          => 'refund',
+                'description'   => $description,
+                'reference_type'=> $referenceType,
+                'reference_id'  => $referenceId,
+            ]);
+
+            Log::info('Wallet refund completed.', [
+                'user_id'           => $user->id,
+                'amount'            => $amount,
+                'reference_type'    => $referenceType,
+                'reference_id'      => $referenceId,
+            ]);
+            return $transaction;
+        });
+    }
+
     public function withdraw(
         User $user,
         float $amount,
@@ -361,10 +409,7 @@ class WalletService
                 2
             );
 
-            $actualBalance = round(
-                (float) $wallet->balance,
-                2
-            );
+            $actualBalance = round((float) $wallet->balance, 2);
 
             if ($actualBalance !== $expectedBalance) {
                 Log::alert('Wallet balance integrity discrepancy detected.', [

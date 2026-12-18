@@ -781,6 +781,12 @@
     flex: 1;
     min-width: 0;
 }
+.legend-earning {
+    background: #10b981;
+}
+.legend-no-earning {
+    background: #cbd5e1;
+}
 @media (max-width: 700px) {
     .group-overview {
         grid-template-columns: 1fr;

@@ -10,12 +10,9 @@
 <div class="container">
     <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
         <div>
-            <h2>📊 Transaction History</h2>
+            <h2><i class="fas fa-receipt"></i>Transaction History</h2>
             <p>Your recent deposits, withdrawals & rewards.</p>
         </div>
-        <a href="{{ route('home') }}" class="back-link">
-            <i class="fas fa-arrow-left"></i> Dashboard
-        </a>
     </div>
 
     @if($transactions->isEmpty())

@@ -262,3 +262,9 @@ Mobile
         font-size: 8px;
     }
 }
+
+.page-header h2 i {
+    color: #3b82f6;
+    font-size: 18px;
+    margin-right: 5px;
+}
