@@ -67,8 +67,8 @@
                 <span>Invite Friends &amp; Earn</span>
             </div>
             <div class="reward-badge">
-                <i class="fas fa-coins"></i>
-                <span>+{{ number_format($referralReward ?? 0, 0) }} $</span>
+                <i class="fas fa-percent"></i>
+                <span>{{ $referralCommission }} %</span>
             </div>
         </div>
 
@@ -304,7 +304,7 @@ if (qrToggleBtn && qrContainer && qrImage) {
 
             if (!referralLink) {
                 showNotification('Referral link not found.', 'error');
-                return;
+                return;   
             }
 
             qrImage.onerror = function () {

@@ -90,12 +90,13 @@
     <section class="referral-summary">
 
         <div class="summary-card summary-card-primary">
-            <span class="summary-label">Total Earned</span>
+            <span class="summary-label">Referral Earnings</span>
 
             <strong class="summary-value">
-                {{ number_format($totalRewards * config('app.coin_to_usd_rate', 100), 0) }}
-                <small>Coins</small>
+                {{ number_format($totalRewards, 2) }}
+                {{-- <small>Coins</small> --}}
             </strong>
+            <span class="summary-label">Earned from members' task activity</span>
         </div>
 
         <div class="summary-card">

@@ -7,6 +7,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Models\Referral;
 use App\Models\Transaction;
+use App\Models\Setting;
 use Illuminate\Support\Facades\Auth;
 
 
@@ -23,12 +24,15 @@ class pageController extends Controller
         $referralsCount = $user->referrals()->count();
         $referral_code = $user->referral_code;
         
+        $referralCommission = Setting::get('referral_commission_percent', 10);
+
         $completedTasksCount = $user->tasks()->wherePivot('status', 'completed')->count();
 
         $balanceInUsd = $wallet ? $wallet->balance : 0;
         return view('index', compact(
             'user', 
             'referralsCount', 
+            'referralCommission',
             'completedTasksCount', 
             'balanceInUsd', 
             'referral_code',
