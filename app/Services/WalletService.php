@@ -145,14 +145,14 @@ class WalletService
                 'type'          => 'refund',
                 'description'   => $description,
                 'reference_type'=> $referenceType,
-                'reference_id'  => $referenceId,
+                'reference_id'  => $referenceId
             ]);
 
             Log::info('Wallet refund completed.', [
                 'user_id'           => $user->id,
                 'amount'            => $amount,
                 'reference_type'    => $referenceType,
-                'reference_id'      => $referenceId,
+                'reference_id'      => $referenceId
             ]);
             return $transaction;
         });
@@ -388,6 +388,13 @@ class WalletService
                 ->where('type', 'deposit')
                 ->sum('amount');
 
+            $totalRefund = Transaction::where(
+                'user_id',
+                $user->id,
+            )
+                ->where('type', 'refund')
+                ->sum('amount');
+
             $totalWithdraw = Transaction::where(
                 'user_id',
                 $user->id
@@ -403,7 +410,8 @@ class WalletService
                 ->sum('amount');
 
             $expectedBalance = round(
-                $totalDeposit -
+                $totalDeposit +
+                $totalRefund -
                 $totalWithdraw -
                 $totalReversal,
                 2
