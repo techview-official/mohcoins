@@ -215,19 +215,25 @@ function setReferralLink() {
 
 setReferralLink();
 
-document.getElementById('telegramReferralBtn').addEventListener('click', async function () {
-    const telegramLink = `https://t.me/MOHCoins_bot?startapp=${encodeURIComponent(code)}`;
-
-    try {
-        await navigator.clipboard.writeText(telegramLink);
-
-        // از سیستم اعلان فعلی صفحه استفاده کن
-        showNotification('Telegram referral link copied!');
-    } catch (error) {
-        console.error('Copy failed:', error);
-    }
-});
-
+const telegramReferralBtn = document.getElementById('telegramReferralBtn');
+if (telegramReferralBtn) {
+    telegramReferralBtn.addEventListener('click', async function () {
+        document.getElementById('refLink');
+        const code = input?.dataset.referralCode;
+        if(!code) {
+            showNotification('Referral code not found.', 'error');
+            return;
+        }
+        const telegramLink = `https://t.me/MOHCoins_bot?startapp=${encodeURIComponent(code)}`;
+        try {
+            await navigator.clipboard.writeText(telegramLink);
+            showNotification('Telegram referral link copied!', 'success');
+        } catch (error) {
+            console.error('Copy failed:', error);
+            showNotification('Unable to copy Telegram referral link.', 'error');
+        }
+    });
+}
 
   </script>
 
