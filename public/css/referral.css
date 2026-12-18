@@ -746,3 +746,43 @@
     color: #0f172a;
     color-scheme: light;
 }
+
+.group-overview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 18px;
+}
+.chart-panel {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background-color: #fff;
+}
+.chart-title {
+    display: block;
+    margin-bottom: 12px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+}
+.chart-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.chart-panel .referral-donut {
+    width: 125px;
+    height: 125px;
+    min-width: 125px;
+}
+.chart-panel .referral-donut::before {
+    flex: 1;
+    min-width: 0;
+}
+@media (max-width: 700px) {
+    .group-overview {
+        grid-template-columns: 1fr;
+    }
+}

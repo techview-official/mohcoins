@@ -161,9 +161,16 @@
         </div>
 
 
-        <div class="group-overview">
+        
+<div class="group-overview">
 
-            {{-- Donut --}}
+    {{-- Referral Status --}}
+    <div class="chart-panel">
+
+        <span class="chart-title">Referral Status</span>
+
+        <div class="chart-content">
+
             <div
                 class="referral-donut"
                 style="--donut-background: {{ $donutBackground }};"
@@ -174,8 +181,6 @@
                 </div>
             </div>
 
-
-            {{-- Legend --}}
             <div class="referral-legend">
 
                 <div class="legend-item">
@@ -183,85 +188,91 @@
                         <span class="legend-dot legend-pending"></span>
                         Pending
                     </span>
-
                     <strong>{{ $pendingCount }}</strong>
                 </div>
-
 
                 <div class="legend-item">
                     <span class="legend-left">
                         <span class="legend-dot legend-active"></span>
                         Active
                     </span>
-
                     <strong>{{ $activeCount }}</strong>
                 </div>
-
 
                 <div class="legend-item">
                     <span class="legend-left">
                         <span class="legend-dot legend-rewarded"></span>
                         Earning
                     </span>
-
-                    <strong>{{ $rewardedCount }}</strong>
+                    <strong>{{ $earningCount }}</strong>
                 </div>
-
 
                 <div class="legend-item">
                     <span class="legend-left">
                         <span class="legend-dot legend-rejected"></span>
                         Rejected
                     </span>
-
                     <strong>{{ $rejectedCount }}</strong>
                 </div>
 
             </div>
 
-            {{-- Earning Donut --}}
-            <div class="earning-chart-section">
-                
-                <div class="chart-section-heading">
-                    <h3>Earning Overview</h3>
-                    <span>Referral performance</span>
-                </div>
+        </div>
+    </div>
 
-                <div class="referral-donut earning-donut" style="--donut-background: conic-gradient(#10b981 0%
-                {{ $earningPercent }}%, #cbd5e1 {{ $earningPercent }}% 100% );">
 
-                    <div class="donut-center">
-                        <strong>{{ number_format($earningPercent, 0) }}%</strong>
-                        <span>Earning</span> 
-                    </div>
-                </div>
+    {{-- Earning Overview --}}
+    <div class="chart-panel">
 
-                <div class="referral-legend">
+        <span class="chart-title">Earning Overview</span>
 
-                    <div class="legend-item">
-                        <span class="legend-left">
-                            <span class="legend-dot legend-earning"></span>
-                            Earning Members
-                        </span>
-                        <strong>{{ $earningCount }}</strong>
-                    </div>
+        <div class="chart-content">
 
-                    <div class="legend-item">
-                        <span class="legend-left">
-                            <span class="legend-dot legend-no-earning"></span>
-                            No Earnings
-                        </span>
-                        <strong>{{ $noEarningCount }}</strong>
-                    </div>
-
-                    <div class="legend-item earning-total">
-                        <span>Total Commission</span>
-                        <strong>{{ number_format($totalEarningAmount, 2) }} USDT</strong>
-                    </div>
+            <div
+                class="referral-donut earning-donut"
+                style="--donut-background: conic-gradient(
+                    #10b981 0% {{ $earningPercent }}%,
+                    #cbd5e1 {{ $earningPercent }}% 100%
+                );"
+            >
+                <div class="donut-center">
+                    <strong>{{ number_format($earningPercent, 0) }}%</strong>
+                    <span>Earning</span>
                 </div>
             </div>
 
+            <div class="referral-legend">
+
+                <div class="legend-item">
+                    <span class="legend-left">
+                        <span class="legend-dot legend-earning"></span>
+                        Earning Members
+                    </span>
+                    <strong>{{ $earningCount }}</strong>
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-left">
+                        <span class="legend-dot legend-no-earning"></span>
+                        No Earnings
+                    </span>
+                    <strong>{{ $noEarningCount }}</strong>
+                </div>
+
+                <div class="legend-item earning-total">
+                    <span>Total Commission</span>
+                    <strong>
+                        {{ number_format($totalEarningAmount, 2) }} USDT
+                    </strong>
+                </div>
+
+            </div>
+
         </div>
+    </div>
+
+</div>
+
 
     </section>
 
