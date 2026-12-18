@@ -94,7 +94,7 @@
 
             <strong class="summary-value">
                 {{ number_format($totalRewards, 2) }}
-                {{-- <small>Coins</small> --}}
+                <small>USDT</small>
             </strong>
             <span class="summary-label">Earned from members' task activity</span>
         </div>
@@ -267,7 +267,7 @@
                         $statusLabel = match ($referral->status) {
                             'pending' => 'Pending',
                             'active' => 'Active',
-                            'rewarded' => 'Rewarded',
+                            'rewarded' => 'Commission Earned',
                             'rejected' => 'Rejected',
                             default => ucfirst($referral->status),
                         };
@@ -312,17 +312,14 @@
                             @if((float) $referral->reward_amount > 0)
 
                                 <strong class="member-reward">
-                                    +{{ number_format(
-                                        $referral->reward_amount * config('app.coin_to_usd_rate', 100),
-                                        0
-                                    ) }}
-                                    <small>Coins</small>
+                                    +{{ number_format($referral->reward_amount, 2) }}
+                                    <small>USDT</small>
                                 </strong>
 
                             @else
 
                                 <span class="member-no-reward">
-                                    No reward yet
+                                    No commission yet
                                 </span>
 
                             @endif
@@ -392,12 +389,12 @@
                 }
             }
 
-            alert('Referral link copied!');
+            showNotification('Referral link copied!', 'success');
         } catch (error) {
             input.focus();
             input.select();
 
-            alert('Unable to copy automatically. Please copy the selected link.');
+            showNotification('Unable to copy automatically. Please copy the selected link.', 'error');
         }
     };
 

@@ -67,7 +67,6 @@
                 <span>Invite Friends &amp; Earn</span>
             </div>
             <div class="reward-badge">
-                <i class="fas fa-percent"></i>
                 <span>{{ $referralCommission }} %</span>
             </div>
         </div>
