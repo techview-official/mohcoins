@@ -9,6 +9,7 @@
     <div
         class="notification-popup-overlay"
         id="notificationPopupOverlay"
+        style="{{ empty($messages) ? 'display: none;' : '' }}"
     >
         <div
             class="notification-popup {{ $isSuccess ? 'popup-success' : 'popup-error' }}"
