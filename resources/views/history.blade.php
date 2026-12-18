@@ -62,5 +62,5 @@
     @endif
 </div>
 
-@include('partials.notification-popup')
+
 @endsection

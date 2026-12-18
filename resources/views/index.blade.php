@@ -160,7 +160,6 @@
     </div>
 </div> 
 
-{{-- @include('partials.notification-popup') --}}
 
 <script>
   
@@ -225,7 +224,7 @@ setReferralLink();
 const telegramReferralBtn = document.getElementById('telegramReferralBtn');
 if (telegramReferralBtn) {
     telegramReferralBtn.addEventListener('click', async function () {
-        document.getElementById('refLink');
+        const input = document.getElementById('refLink');
         const code = input?.dataset.referralCode;
         if(!code) {
             showNotification('Referral code not found.', 'error');
@@ -308,14 +307,16 @@ if (qrToggleBtn && qrContainer && qrImage) {
                 return;
             }
 
+            qrImage.onerror = function () {
+                qrContainer.classList.add('hidden');
+                qrToggleBtn.querySelector('span').textContent = 'Show QR Code';
+                showNotification('Unable to generate QR Code.', 'error');
+            };
+
             if (!qrImage.src || qrImage.dataset.link !== referralLink) {
                 qrImage.dataset.link = referralLink;
                 qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(referralLink)}`;
             }
-
-            qrImage.onerror = function () {
-                showNotification('Unable to generate QR Code.', 'error');
-            };
 
             qrContainer.classList.remove('hidden');
             qrToggleBtn.querySelector('span').textContent = 'Hide QR Code';
@@ -327,6 +328,6 @@ if (qrToggleBtn && qrContainer && qrImage) {
 }
   </script>
 
-    @include('partials.notification-popup')
+    
 
 @endsection

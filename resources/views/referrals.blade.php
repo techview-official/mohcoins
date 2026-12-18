@@ -417,6 +417,6 @@
 })();
 </script>
 
-@include('partials.notification-popup')
+
 
 @endsection

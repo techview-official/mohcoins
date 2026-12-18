@@ -936,7 +936,7 @@ Delete Account Dialog
 </dialog>
 
 
-@include('partials.notification-popup')
+
 
 @endsection
 

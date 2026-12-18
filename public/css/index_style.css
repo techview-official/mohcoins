@@ -4,7 +4,7 @@
 
 .container-s {
     width: 100%;
-    padding: 0 20px 20px 20px;
+    padding: 0 20px 100px 20px;
     box-sizing: border-box;
     flex: 1;
 }
@@ -718,7 +718,7 @@
 @media (max-width: 480px) {
 
     .container-s {
-        padding: 0 14px 20px;
+        padding: 0 14px 100px;
     }
 
     .main-header {

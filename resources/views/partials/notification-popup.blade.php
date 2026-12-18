@@ -67,7 +67,8 @@
             overlay.classList.add('notification-closing');
 
             setTimeout(function () {
-                overlay.remove();
+                overlay.style.display = 'none';
+                overlay.classList.remove('notification-closeing');
             }, 300);
         }
 

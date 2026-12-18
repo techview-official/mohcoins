@@ -47,10 +47,10 @@ body {
 <body>
 
     {{-- محتوای اصلی صفحه --}}
-    {{-- <div class="main-content"> --}}
     @yield('content')
-    {{-- </div> --}}
 
+    @include('partials.notification-popup')
+    
     @include('layout.bottom-menu')
 
     @stack('scripts')       
