@@ -102,8 +102,8 @@
                 name="amount"
                 id="amount"
                 step="0.01"
-                min="10"
-                placeholder="10.00"
+                min="20"
+                placeholder="20.00"
                 required
                 inputmode="decimal"
             >
@@ -140,7 +140,7 @@
         <i class="fas fa-info-circle"></i>
 
         Withdrawal requests are processed within 12-24 hours.
-        Minimum withdrawal: 10 USDT.
+        Minimum withdrawal: 20 USDT.
     </div>
 
 

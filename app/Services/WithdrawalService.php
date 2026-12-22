@@ -48,6 +48,10 @@ class WithdrawalService
             throw new Exception('Invalid withdrawal amount.');
         }
 
+        if ($amount < 20) {
+            throw new Exception('Minimum withdrawal amount is 20 USDT.')
+        }
+
         // فقط USDT
         if ($currency !== 'USDT') {
             throw new Exception('Unsupported currency.');

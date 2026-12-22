@@ -101,7 +101,7 @@ class AdminWithdrawalController extends Controller
                 /*
                  * بازگرداندن مبلغ برداشت به کیف پول کاربر
                  */
-                $this->walletService->deposit(
+                $this->walletService->refund(
                     $user,
                     $withdrawal->usd_amount,
                     'Refund for rejected withdrawal #' . $withdrawal->id,

@@ -127,7 +127,7 @@ class WalletService
             $amount,
             $description,
             $referenceType,
-            $referenceId,
+            $referenceId
         ) {
             $wallet = $user->wallet()
                 ->lockForUpdate()
@@ -390,7 +390,7 @@ class WalletService
 
             $totalRefund = Transaction::where(
                 'user_id',
-                $user->id,
+                $user->id
             )
                 ->where('type', 'refund')
                 ->sum('amount');
