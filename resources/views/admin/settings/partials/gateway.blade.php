@@ -239,7 +239,7 @@
                                 autocomplete="new-password"
                                 placeholder="Enter account password"
                             >
-                            
+
                         </div>
 
                         {{-- API Secret --}}
@@ -250,6 +250,8 @@
                             <input
                                 type="password"
                                 name="api_secret"
+                                autocomplete="new-password"
+                                placeholder="Leave blank to keep the current API Secret"
                                 value="{{ $apiSecret }}"
                                 required
                             >
