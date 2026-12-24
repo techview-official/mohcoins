@@ -316,20 +316,43 @@ class SettingController extends Controller
     public function saveGateway(Request $request)
     {
         $validated = $request->validate([
-            'code' => 'required|string|max:50',
-            'name' => 'nullable|string|max:100',
-            'api_key' => 'required|string',
-            'api_secret' => 'required|string',
-            'uid' => 'nullable|string|max:100',
-            'is_active' => 'nullable|boolean',
+            'code'              => 'required|string|in:nowpayments',
+            'name'              => 'nullable|string|max:100',
+            'api_key'           => 'required|string',
+            'api_secret'        => 'required|string',
+            'account_email'     => 'required|email|max:255',
+            'account_password'  => 'nullable|string',
+            'uid'               => 'nullable|string|max:100',
+            'is_active'         => 'nullable|boolean',
         ]);
 
-        $config = [
-            'name' => $validated['name'] ?? '',
-            'api_key' => $validated['api_key'],
-            'api_secret' => $validated['api_secret'],
+        $existingConfig = SettingService::getPayoutGateway(
+            $validated['code']
+        );
 
-            'additional_config' => [
+        $accountPassword = trim(
+            (string) ($validated['account_password'] ?? '')
+        );
+
+        if ($accountPassword === '') {
+            $accountPassword = $existingConfig['account_password'] ?? '';
+        }
+
+        if ($accountPassword === '') {
+            return response()->json([
+                'success'   => false,
+                'message'   => 'NOWPayments account password is required.'
+            ], 422);
+        }
+
+        $config = [
+            'name'              => $validated['name'] ?? '',
+            'api_key'           => $validated['api_key'],
+            'api_secret'        => $validated['api_secret'],
+            'account_email'     => trim($validated['account_email']),
+            'account_password'  => $accountPassword
+
+            'additional_33config' => [
                 'uid' => $validated['uid'] ?? null,
             ],
 

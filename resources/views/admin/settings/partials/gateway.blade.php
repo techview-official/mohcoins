@@ -215,6 +215,33 @@
                         </div>
 
 
+                        {{-- NOWPayments Account Email --}}
+                        <div class="form-group">
+                            <label>NOWPayments Account Email</label>
+
+                            <input 
+                                type="email"
+                                name="account_email"
+                                value="{{ $config['account_email'] ?? '' }}"
+                                placeholder="Your NOWPayments login email"
+                                required
+                            >
+
+                        </div>
+
+                        {{-- NOWPayments Account password --}}
+                        <div class="form-group">
+                            <label>NOWPayments Account Password</label>
+
+                            <input 
+                                type="password"
+                                name="account_password"
+                                autocomplete="new-password"
+                                placeholder="Enter account password"
+                            >
+                            
+                        </div>
+
                         {{-- API Secret --}}
                         <div class="form-group">
 
