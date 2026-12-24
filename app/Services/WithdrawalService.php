@@ -49,7 +49,7 @@ class WithdrawalService
         }
 
         if ($amount < 20) {
-            throw new Exception('Minimum withdrawal amount is 20 USDT.')
+            throw new Exception('Minimum withdrawal amount is 20 USDT.');
         }
 
         // فقط USDT

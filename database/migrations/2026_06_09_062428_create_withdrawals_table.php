@@ -23,6 +23,8 @@ return new class extends Migration
 
             // وضعیت و مدیریت
             $table->string('status', 20)->default('pending')->index();
+            $table->string('nowpayments_payout_id')->nullable()->index();
+            $table->text('payout_error')->nullable();
             $table->text('admin_message')->nullable();
             $table->text('rejection_reason')->nullable();
             $table->foreignId('approved_by')->nullable()->constrained('users')->nullOnDelete();

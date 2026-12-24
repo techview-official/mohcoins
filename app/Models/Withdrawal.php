@@ -23,6 +23,8 @@ class Withdrawal extends Model
         'processed_at',
         'transaction_id',
         'transaction_hash',
+        'nowpayments_payout_id',
+        'payout_error',
         'ip_address',
         'user_agent',
         'device_fingerprint',
