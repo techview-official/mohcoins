@@ -13,9 +13,9 @@
     @endphp
 
 
-    {{-- =========================================================
+    {{--==========================================================
          NOWPAYMENTS SETTINGS
-    ========================================================== --}}
+        ========================================================== --}}
 
     <div class="settings-card nowpayments-settings-card">
 
@@ -206,9 +206,10 @@
                             <label>API Key</label>
 
                             <input
-                                type="text"
+                                type="password"
                                 name="api_key"
-                                value="{{ $apiKey }}"
+                                autocomplete="new-password"
+                                placeholder="Leave blank to keep the current API Key"
                                 required
                             >
 
@@ -252,8 +253,6 @@
                                 name="api_secret"
                                 autocomplete="new-password"
                                 placeholder="Leave blank to keep the current API Secret"
-                                value="{{ $apiSecret }}"
-                                required
                             >
 
                         </div>

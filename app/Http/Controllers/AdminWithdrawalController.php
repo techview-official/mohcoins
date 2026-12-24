@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Withdrawal;
 use App\Services\WalletService;
-use App\Jobs\ProcessPayout;
+// use App\Jobs\ProcessPayout;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -53,11 +53,11 @@ class AdminWithdrawalController extends Controller
                 /*
                  * Job بعد از موفقیت transaction اجرا می‌شود.
                  */
-                ProcessPayout::dispatch($withdrawal)->afterCommit();
+                // ProcessPayout::dispatch($withdrawal)->afterCommit();
 
                 return response()->json([
-                    'status'  => 'success',
-                    'message' => 'Withdrawal approved and queued for payout.'
+                    'status'  => 'processing',
+                    'message' => 'Withdrawal approved Awaiting manual payment.'
                 ]);
             });
 

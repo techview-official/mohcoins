@@ -333,7 +333,7 @@ class SettingController extends Controller
         $apiKey = trim((string) ($validated['api_key'] ?? ''));
 
         if ($apiKey === '') {
-            $existingConfig['api_key'] ?? '';
+            $apiKey = $existingConfig['api_key'] ?? '';
         }
 
         if ($apiKey === '') {
