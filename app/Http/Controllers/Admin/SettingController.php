@@ -319,7 +319,7 @@ class SettingController extends Controller
             'code'              => 'required|string|in:nowpayments',
             'name'              => 'nullable|string|max:100',
             'api_key'           => 'required|string',
-            'api_secret'        => 'required|string',
+            'api_secret'        => 'nullable|string',
             'account_email'     => 'required|email|max:255',
             'account_password'  => 'nullable|string',
             'uid'               => 'nullable|string|max:100',
@@ -329,6 +329,19 @@ class SettingController extends Controller
         $existingConfig = SettingService::getPayoutGateway(
             $validated['code']
         );
+
+        $apiSecret = trim((string) ($validated['api_secret'] ?? ''));
+
+        if ($apiSecret === '') {
+            $apiSecret = $existingConfig['api_secret'] ?? '';
+        }
+
+        if ($apiSecret === '') {
+            return response()->json([
+                'success'   => false,
+                'message'   => 'NOWPayments API Secret is required.'
+            ], 422);
+        }
 
         $accountPassword = trim(
             (string) ($validated['account_password'] ?? '')
@@ -350,9 +363,9 @@ class SettingController extends Controller
             'api_key'           => $validated['api_key'],
             'api_secret'        => $validated['api_secret'],
             'account_email'     => trim($validated['account_email']),
-            'account_password'  => $accountPassword
+            'account_password'  => $accountPassword,
 
-            'additional_33config' => [
+            'additional_config' => [
                 'uid' => $validated['uid'] ?? null,
             ],
 
