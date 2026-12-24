@@ -99,6 +99,9 @@ Route::prefix('admin')
         Route::post('/withdrawals/{id}/reject', [AdminWithdrawalController::class, 'reject'])
             ->name('withdrawals.reject');
 
+        Route::post('/withdrawals/{id}/paid', [AdminWithdrawalController::class, 'markPaid'])
+            ->name('withdrawals.paid');
+
         // Tasks
         Route::get('/tasks', [AdminTaskController::class, 'index'])
             ->name('tasks.index');

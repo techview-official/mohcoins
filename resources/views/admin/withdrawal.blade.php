@@ -42,8 +42,13 @@
                         {{ number_format($item->usd_amount, 2) }} USDT
                     </td>
                     <td>
-                        <button class="btn btn-approve" onclick="processWithdraw({{ $item->id }}, 'approve')">Approve</button>
-                        <button class="btn btn-reject" onclick="processWithdraw({{ $item->id }}, 'reject')">Reject</button>
+                        @if($item->status === 'pending')
+                            <button class="btn btn-approve" onclick="processWithdraw({{ $item->id }}, 'approve')">Approve</button>
+                        
+                            <button class="btn btn-reject" onclick="processWithdraw({{ $item->id }}, 'reject')">Reject</button>
+                        @else
+                            <span>Awaiting manual payment</span>
+                        @endif  
                     </td>
                 </tr>
                 @endforeach

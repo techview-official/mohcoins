@@ -23,7 +23,7 @@ class AdminWithdrawalController extends Controller
     public function index()
     {
         $withdrawals = Withdrawal::with('user')
-            ->where('status', 'pending')
+            ->where('status', ['pending', 'processing'])
             ->latest()
             ->get();
 
@@ -46,7 +46,7 @@ class AdminWithdrawalController extends Controller
                 }
 
                 $withdrawal->update([
-                    'status'      => 'approved',
+                    'status'      => 'processing',
                     'approved_by' => Auth::id(),
                 ]);
 
@@ -75,6 +75,34 @@ class AdminWithdrawalController extends Controller
             ], 500);
         }
     }
+
+    public function markPaid(Request $request, $id) {
+        $validated = $request->validate([
+            'transaction_hash'  => 'required|string|max:255',
+        ]);
+
+        return DB::transaction(function () use ($id, $validated) {
+            $withdrawal = Withdrawal::lockForUpdate()
+                ->findOrFail($id);
+
+            if ($withdrawal->status !== 'processing' || $withdrawal->transaction_hash) {
+                return response()->json([
+                    'status'    => 'error',
+                    'message'   => 'This withdrawal cannot be marked as paid.',
+                ], 400);
+            }
+            $withdrawal->update([
+                'status'            => 'paid',
+                'transaction_hash'  => $validated['transaction_hash'],
+                'processed_at'      => now(),
+            ]);
+            return response()->json([
+                'status'    => 'success',
+                'message'   => 'Withdrawal marked as paid successfully.'
+            ]);
+        });
+    }
+    
 
     public function reject(Request $request, $id)
     {
