@@ -557,6 +557,8 @@
 
     <script src="{{ asset('js/jquery-4.0.0.min.js') }}"></script>
 
+    @include('partials.notification-popup')
+
     @stack('script')
 
     <script>

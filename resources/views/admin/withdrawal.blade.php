@@ -47,7 +47,8 @@
                         
                             <button class="btn btn-reject" onclick="processWithdraw({{ $item->id }}, 'reject')">Reject</button>
                         @else
-                            <span>Awaiting manual payment</span>
+                            <input type="text" id="txid-{{ $item->id }}" placeholder="Enter TXID" class="txid-input">
+                            <button class="btn btn-approve" onclick="markWithdrawPaid({{ $item->id }})">Mark as Paid</button>
                         @endif  
                     </td>
                 </tr>
@@ -101,6 +102,37 @@
                     msg = 'Your session has expired. Please refresh the page.';
                 }
                 alert(msg);
+            }
+        });
+    }
+
+    function markWithdawPaid(id) {
+        const input = document.getElementById('txid-' + id);
+        const transactionHash = input ? input.value.trim() : '';
+        
+        if (!transactionHash) {
+            showNotification('Transaction hash is required.', 'error');
+            return;
+        }
+        $.ajax({
+            url: '{{ route("admin.withdrawals.paid", ":id") }}'.replace(':id', id),
+            type: 'POST',
+            data: {
+                _token: '{{ csrf_token() }}',
+                transactionHash: transactionHash
+            },
+            success: function(response) {
+                showNotification(response.message, 'success');
+
+                if (response.status === 'success') {
+                    $('#row-' + id).fadeOut(500, function () {
+                        $(this).remove();
+                    });
+                }
+            },
+            error: function(xhr) {
+                const message = xhr.responseJSON?.message || 'An error occured.';
+                showNotification(message, 'error');
             }
         });
     }
