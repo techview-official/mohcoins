@@ -57,13 +57,36 @@
         </table>
         @endif
     </div>
+
+
+    <div id="withdrawActionModal" class="withdraw-modal-overlay" style="display: none;">
+        <div class="withdraw-modal">
+            <h3 id="withdrawModalTitle">Confirm Withdrawal</h3>
+            <p id="withdrawModalMessage"></p>
+            <div id="rejectionReasonBox" style="display: none;">
+                <textarea id="withdrawRejectionReason" placeholder="Enter rejection reason..."></textarea>
+            </div>
+
+            <div class="withdraw-modal-actions">
+                <button type="button" onclick="closeWithdrawModal()">Cancel</button>
+                <button type="button" onclick="confirmWithdrawAction">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+
 </div>
 @endsection
 
 @push('script')
 <script>
     function processWithdraw(id, action) {
-        if (!confirm('Are you sure you want to perform this action?')) return;
+        let reason = prompt('Please enter the reason for rejection:');
+        if(!reason || reason.trim() === '') {
+            alert('Rejection reason is required.');
+            return;
+        }
+        data.rejection_reason = reason.trim();
 
         let data = {
             _token: '{{ csrf_token() }}'
