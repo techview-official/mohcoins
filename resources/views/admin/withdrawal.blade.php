@@ -69,7 +69,7 @@
 
             <div class="withdraw-modal-actions">
                 <button type="button" onclick="closeWithdrawModal()">Cancel</button>
-                <button type="button" onclick="confirmWithdrawAction">Confirm</button>
+                <button type="button" onclick="confirmWithdrawAction()">Confirm</button>
             </div>
         </div>
     </div>
@@ -80,53 +80,27 @@
 
 @push('script')
 <script>
+    let selectedWithdrawalId = null;
+    let selectedWithdrawalAction = null;
+
     function processWithdraw(id, action) {
-        let reason = prompt('Please enter the reason for rejection:');
-        if(!reason || reason.trim() === '') {
-            alert('Rejection reason is required.');
-            return;
-        }
-        data.rejection_reason = reason.trim();
+        selectedWithdrawalId = id;
+        selectedWithdrawalAction = action;
 
-        let data = {
-            _token: '{{ csrf_token() }}'
-        };
+        const isReject = action === 'reject';
 
-        if (action === 'reject') {
-            let reason = prompt('Please enter the reason for rejection:');
-            if (!reason || reason.trim() === '') {
-                alert('Rejection reason is required.');
-                return;
-            }
-            data.rejection_reason = reason.trim();
-        }
+        document.getElementById('withdrawModalTitle').textContent = isReject ? 'Reject Withdrawal' : 'Approve Withdrawal';
+        document.getElementById('withdrawModalMessage').textContent = isReject ? 'Enter a reason for rejecting this withdrawal.'
+            : 'Are your sure you want to approve this withdrawal?';
 
-        let url = action === 'approve'
-            ? '{{ route("admin.withdrawals.approve", ":id") }}'.replace(':id', id)
-            : '{{ route("admin.withdrawals.reject", ":id") }}'.replace(':id', id);
-
-        $.ajax({
-            url: url,
-            type: 'POST',
-            data: data,
-            success: function(response) {
-                alert(response.message);
-                if (response.status === 'success') {
-                    $('#row-' + id).fadeOut(500, function() {
-                        $(this).remove();
-                    });
-                }
-            },
-            error: function(xhr) {
-                let msg = 'An error occurred.';
-                if (xhr.responseJSON && xhr.responseJSON.message) {
-                    msg = xhr.responseJSON.message;
-                } else if (xhr.status === 419) {
-                    msg = 'Your session has expired. Please refresh the page.';
-                }
-                alert(msg);
-            }
-        });
+        document.getElementById('rejectionReasonBox').style.display = isReject ? 'block' : 'none';
+        document.getElementById('withdrawRejectionReason').value = '';
+        document.getElementById('withdrawActionModal').style.display = 'flex';
+    }
+    function closeWithdrawModal() {
+        document.getElementById('withdrawActionModal').style.display = 'none';
+        selectedWithdrawalId = null;
+        selectedWithdrawalAction = null;
     }
 
     function markWithdrawPaid(id) {
