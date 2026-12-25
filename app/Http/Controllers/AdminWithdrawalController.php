@@ -23,7 +23,7 @@ class AdminWithdrawalController extends Controller
     public function index()
     {
         $withdrawals = Withdrawal::with('user')
-            ->where('status', ['pending', 'processing'])
+            ->whereIn('status', ['pending', 'processing'])
             ->latest()
             ->get();
 
@@ -56,7 +56,7 @@ class AdminWithdrawalController extends Controller
                 // ProcessPayout::dispatch($withdrawal)->afterCommit();
 
                 return response()->json([
-                    'status'  => 'processing',
+                    'status'  => 'success',
                     'message' => 'Withdrawal approved Awaiting manual payment.'
                 ]);
             });
@@ -102,7 +102,7 @@ class AdminWithdrawalController extends Controller
             ]);
         });
     }
-    
+
 
     public function reject(Request $request, $id)
     {

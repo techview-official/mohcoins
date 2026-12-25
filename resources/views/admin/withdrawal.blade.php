@@ -60,7 +60,7 @@
 </div>
 @endsection
 
-@push('admin_scripts')
+@push('script')
 <script>
     function processWithdraw(id, action) {
         if (!confirm('Are you sure you want to perform this action?')) return;
@@ -106,7 +106,7 @@
         });
     }
 
-    function markWithdawPaid(id) {
+    function markWithdrawPaid(id) {
         const input = document.getElementById('txid-' + id);
         const transactionHash = input ? input.value.trim() : '';
         
@@ -119,7 +119,7 @@
             type: 'POST',
             data: {
                 _token: '{{ csrf_token() }}',
-                transactionHash: transactionHash
+                transaction_hash: transactionHash
             },
             success: function(response) {
                 showNotification(response.message, 'success');
