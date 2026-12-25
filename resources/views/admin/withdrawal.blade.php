@@ -103,6 +103,50 @@
         selectedWithdrawalAction = null;
     }
 
+    function confirmWithdrawAction() {
+        const id = selectedWithdrawalId;
+        const action = selectedWithdrawalAction;
+
+        if (!id || !action) return;
+
+        const data = {
+            _token: '{{ csrf_token() }}'
+        };
+        if (action === 'reject') {
+            const reason = document.getElementById('withdrawRejectionReason').value.trim();
+
+            if (!reason) {
+                showNotification('Rejection reason is required.', 'error');
+                return;
+            }
+            data.rejection_reason = reason;
+        }
+        const url = action === 'approve' ? '{{ route("admin.withdrawals.approve", ":id") }}'.replace(':id', id)
+            : '{{ route("admin.withdrawals.reject", ":id") }}'.replace(':id', id);
+
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: data,
+            success: function(response) {
+                closeWithdrawModal();
+
+                if(response.status === 'success') {
+                    showNotification(response.message, 'success');
+                    $('#row-' + id).fadeOut(500, function() {
+                        $(this).remove();
+                    });
+                } else {
+                    showNotification(response.message 'error');
+                }
+            },
+            error: function(xhr) {
+                const message = xhr.responseJSON?.message || 'An error occurred.';
+                showNotification(message, 'error');
+            }
+        });
+    }
+
     function markWithdrawPaid(id) {
         const input = document.getElementById('txid-' + id);
         const transactionHash = input ? input.value.trim() : '';
