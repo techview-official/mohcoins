@@ -69,7 +69,7 @@
 
             <div class="withdraw-modal-actions">
                 <button type="button" onclick="closeWithdrawModal()">Cancel</button>
-                <button type="button" onclick="confirmWithdrawAction()">Confirm</button>
+                <button type="button" id="confirmWithdrawAction" onclick="confirmWithdrawAction()">Confirm</button>
             </div>
         </div>
     </div>
@@ -99,6 +99,8 @@
     }
     function closeWithdrawModal() {
         document.getElementById('withdrawActionModal').style.display = 'none';
+        document.getElementById('confirmWithdrawAction').disabled = false;
+        document.getElementById('withdrawRejectionReason').value = '';
         selectedWithdrawalId = null;
         selectedWithdrawalAction = null;
     }
@@ -109,6 +111,9 @@
 
         if (!id || !action) return;
 
+        const confirmButton = document.getElementById('confirmWithdrawAction');
+        confirmButton.disabled = true;
+
         const data = {
             _token: '{{ csrf_token() }}'
         };
@@ -117,6 +122,7 @@
 
             if (!reason) {
                 showNotification('Rejection reason is required.', 'error');
+                confirmButton.disabled = false;
                 return;
             }
             data.rejection_reason = reason;
@@ -137,7 +143,8 @@
                         $(this).remove();
                     });
                 } else {
-                    showNotification(response.message 'error');
+                    confirmButton.disabled = false;
+                    showNotification(response.message, 'error');
                 }
             },
             error: function(xhr) {
